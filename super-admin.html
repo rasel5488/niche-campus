@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>সুপার অ্যাডমিন — Niche Campus</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif; background:#f3f6f4; color:#17301f; }
+  .wrap { max-width:720px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:24px; margin:18px 0 4px; }
+  .sub { color:#4c6653; margin:0 0 20px; font-size:14px; }
+  .card { background:#fff; border:1px solid #dbe7dd; border-radius:14px; padding:18px; margin-bottom:16px; }
+  .card h2 { font-size:17px; margin:0 0 12px; }
+  label { display:block; font-size:14px; margin:10px 0 4px; }
+  input[type="text"], input[type="password"] {
+    width:100%; padding:11px 12px; border:1px solid #c4d6c8; border-radius:9px; font-size:15px; font-family:inherit;
+  }
+  button {
+    font-family:inherit; font-size:15px; border:0; border-radius:9px; padding:11px 18px;
+    background:#16713c; color:#fff; cursor:pointer; margin-top:14px;
+  }
+  button.secondary { background:#e6efe8; color:#17301f; }
+  button.danger { background:#b3261e; }
+  button.small { padding:7px 12px; font-size:13px; margin-top:0; }
+  .msg { margin-top:12px; font-size:14px; min-height:20px; }
+  .msg.err { color:#b3261e; }
+  .msg.ok { color:#16713c; }
+  .account { border:1px solid #dbe7dd; border-radius:11px; padding:14px; margin-bottom:12px; }
+  .account .head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .account .name { font-weight:700; font-size:16px; }
+  .account .key { color:#4c6653; font-size:14px; margin-top:4px; word-break:break-all; }
+  .account .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center; }
+  .switch { display:inline-flex; align-items:center; gap:8px; font-size:14px; cursor:pointer; }
+  .switch input { width:20px; height:20px; accent-color:#16713c; }
+  .hidden { display:none; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .hint { font-size:13px; color:#4c6653; margin-top:8px; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>সুপার অ্যাডমিন</h1>
+  <p class="sub">Niche Campus — এআই সাপোর্ট ও API Key ব্যবস্থাপনা</p>
+
+  <div id="loading" class="card">লোড হচ্ছে…</div>
+
+  <!-- প্রথম সেটআপ -->
+  <div id="setupCard" class="card hidden">
+    <h2>প্রথম সেটআপ — নিজের পাসওয়ার্ড বসান</h2>
+    <p class="hint">এই পাসওয়ার্ড দিয়েই পরে সুপার অ্যাডমিনে ঢুকবেন। পাসওয়ার্ডটি কোথাও লিখে রাখুন, ভুলে গেলে ফেরত পাওয়া যাবে না।</p>
+    <label for="setupPassword">নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label>
+    <input type="password" id="setupPassword" autocomplete="new-password">
+    <label for="setupPassword2">আবার লিখুন</label>
+    <input type="password" id="setupPassword2" autocomplete="new-password">
+    <button id="setupBtn">পাসওয়ার্ড সেট করুন</button>
+    <div class="msg" id="setupMsg"></div>
+  </div>
+
+  <!-- লগইন -->
+  <div id="loginCard" class="card hidden">
+    <h2>লগইন</h2>
+    <label for="loginPassword">পাসওয়ার্ড</label>
+    <input type="password" id="loginPassword" autocomplete="current-password">
+    <button id="loginBtn">ঢুকুন</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <!-- প্যানেল -->
+  <div id="panel" class="hidden">
+    <div class="card">
+      <div class="topbar">
+        <h2 style="margin:0">এআই সাপোর্ট</h2>
+        <button class="secondary small" id="logoutBtn">লগআউট</button>
+      </div>
+      <label class="switch" style="margin-top:14px">
+        <input type="checkbox" id="supportToggle"> সাপোর্ট চ্যাট চালু
+      </label>
+      <label for="modelInput">মডেলের নাম</label>
+      <input type="text" id="modelInput" placeholder="gemini-3.5-flash-lite">
+      <button id="saveModelBtn">সেভ করুন</button>
+      <div class="msg" id="panelMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Pro অ্যাকাউন্ট ও API Key</h2>
+      <p class="hint">যত খুশি অ্যাকাউন্ট যোগ করা যাবে। চ্যাটে প্রথম চালু অ্যাকাউন্টের key ব্যবহার হবে; সেটা ব্যর্থ হলে পরের চালু অ্যাকাউন্ট দিয়ে চেষ্টা হবে। Key এখানে পুরোটা দেখানো হয় না, শুধু শেষ ৪ অক্ষর।</p>
+      <div id="accountList"></div>
+      <button id="addAccountBtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="vertical-align:-3px" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Account</button>
+
+      <div id="addForm" class="hidden" style="margin-top:16px">
+        <label for="newLabel">অ্যাকাউন্টের নাম (যেমন: Pro ১)</label>
+        <input type="text" id="newLabel" placeholder="Pro অ্যাকাউন্টের নাম">
+        <label for="newKey">API Key</label>
+        <input type="password" id="newKey" placeholder="Google AI Studio থেকে নেওয়া API key" autocomplete="off">
+        <button id="saveAccountBtn">সেভ করুন</button>
+        <button class="secondary" id="cancelAddBtn">বাতিল</button>
+        <div class="msg" id="addMsg"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>পাসওয়ার্ড বদলান</h2>
+      <label for="curPassword">বর্তমান পাসওয়ার্ড</label>
+      <input type="password" id="curPassword" autocomplete="current-password">
+      <label for="newPassword">নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label>
+      <input type="password" id="newPassword" autocomplete="new-password">
+      <button id="changePasswordBtn">পাসওয়ার্ড বদলান</button>
+      <div class="msg" id="passwordMsg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let currentSettings = null;
+
+async function api(method, body) {
+  const r = await fetch("/api/super-admin", {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  let data = {};
+  try { data = await r.json(); } catch {}
+  return { ok: r.ok, data };
+}
+
+function show(id) {
+  ["loading", "setupCard", "loginCard", "panel"].forEach((x) =>
+    $(x).classList.toggle("hidden", x !== id)
+  );
+}
+
+function setMsg(id, text, ok) {
+  const el = $(id);
+  el.textContent = text || "";
+  el.className = "msg " + (ok ? "ok" : "err");
+}
+
+function renderAccounts() {
+  const list = $("accountList");
+  list.innerHTML = "";
+  const accounts = currentSettings.accounts || [];
+  if (accounts.length === 0) {
+    list.innerHTML = '<p class="hint">এখনো কোনো অ্যাকাউন্ট যোগ করা হয়নি। নিচের Add Account বাটনে ক্লিক করে প্রথম Pro অ্যাকাউন্টের API key বসান।</p>';
+    return;
+  }
+  accounts.forEach((acc) => {
+    const div = document.createElement("div");
+    div.className = "account";
+    div.innerHTML = `
+      <div class="head">
+        <span class="name"></span>
+        <label class="switch"><input type="checkbox" ${acc.enabled ? "checked" : ""}> চালু</label>
+      </div>
+      <div class="key">API Key: ${acc.hasKey ? "••••••••" + (acc.last4 || "") : "বসানো হয়নি"}</div>
+      <div class="row">
+        <button class="secondary small replaceBtn">Key বদলান</button>
+        <button class="danger small removeBtn">অ্যাকাউন্ট মুছুন</button>
+      </div>
+      <div class="replaceForm hidden" style="margin-top:10px">
+        <label>নতুন API Key</label>
+        <input type="password" class="replaceKey" autocomplete="off" placeholder="নতুন API key বসান">
+        <button class="small saveReplaceBtn" style="margin-top:10px">সেভ করুন</button>
+      </div>`;
+    div.querySelector(".name").textContent = acc.label;
+    div.querySelector('input[type="checkbox"]').addEventListener("change", async (e) => {
+      const { ok, data } = await api("POST", { action: "update", accountId: acc.id, enabled: e.target.checked });
+      if (ok) { currentSettings = data.settings; setMsg("panelMsg", "সেভ হয়েছে।", true); }
+      else setMsg("panelMsg", data.message || "সেভ হয়নি।", false);
+    });
+    div.querySelector(".replaceBtn").addEventListener("click", () =>
+      div.querySelector(".replaceForm").classList.toggle("hidden")
+    );
+    div.querySelector(".saveReplaceBtn").addEventListener("click", async () => {
+      const key = div.querySelector(".replaceKey").value.trim();
+      const { ok, data } = await api("POST", { action: "replace_key", id: acc.id, key });
+      if (ok) { currentSettings = data.settings; renderAccounts(); setMsg("panelMsg", "Key সেভ হয়েছে।", true); }
+      else setMsg("panelMsg", data.message || "সেভ হয়নি।", false);
+    });
+    div.querySelector(".removeBtn").addEventListener("click", async () => {
+      if (!confirm("“" + acc.label + "” অ্যাকাউন্টটি মুছে ফেলবেন?")) return;
+      const { ok, data } = await api("POST", { action: "remove_account", id: acc.id });
+      if (ok) { currentSettings = data.settings; renderAccounts(); setMsg("panelMsg", "অ্যাকাউন্ট মোছা হয়েছে।", true); }
+      else setMsg("panelMsg", data.message || "মোছা যায়নি।", false);
+    });
+    list.appendChild(div);
+  });
+}
+
+function renderPanel() {
+  $("supportToggle").checked = currentSettings.supportEnabled;
+  $("modelInput").value = currentSettings.model || "";
+  renderAccounts();
+  show("panel");
+}
+
+async function init() {
+  const { ok, data } = await api("GET");
+  if (!ok) {
+    $("loading").textContent = data.message || "স্টোরেজে পৌঁছানো যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।";
+    return;
+  }
+  if (!data.setupDone) return show("setupCard");
+  if (!data.loggedIn) return show("loginCard");
+  currentSettings = data.settings;
+  renderPanel();
+}
+
+$("setupBtn").addEventListener("click", async () => {
+  const p1 = $("setupPassword").value, p2 = $("setupPassword2").value;
+  if (p1 !== p2) return setMsg("setupMsg", "দুইবার লেখা পাসওয়ার্ড মেলেনি।", false);
+  const { ok, data } = await api("POST", { action: "setup", password: p1 });
+  if (ok) { currentSettings = data.settings; renderPanel(); }
+  else setMsg("setupMsg", data.message || "সেট করা যায়নি।", false);
+});
+
+$("loginBtn").addEventListener("click", async () => {
+  const { ok, data } = await api("POST", { action: "login", password: $("loginPassword").value });
+  if (ok) { currentSettings = data.settings; renderPanel(); }
+  else setMsg("loginMsg", data.message || "লগইন হয়নি।", false);
+});
+$("loginPassword").addEventListener("keydown", (e) => { if (e.key === "Enter") $("loginBtn").click(); });
+
+$("logoutBtn").addEventListener("click", async () => {
+  await api("POST", { action: "logout" });
+  location.reload();
+});
+
+$("supportToggle").addEventListener("change", async (e) => {
+  const { ok, data } = await api("POST", { action: "update", supportEnabled: e.target.checked });
+  if (ok) { currentSettings = data.settings; setMsg("panelMsg", "সেভ হয়েছে।", true); }
+  else setMsg("panelMsg", data.message || "সেভ হয়নি।", false);
+});
+
+$("saveModelBtn").addEventListener("click", async () => {
+  const { ok, data } = await api("POST", { action: "update", model: $("modelInput").value.trim() });
+  if (ok) { currentSettings = data.settings; setMsg("panelMsg", "মডেল সেভ হয়েছে।", true); }
+  else setMsg("panelMsg", data.message || "সেভ হয়নি।", false);
+});
+
+$("addAccountBtn").addEventListener("click", () => $("addForm").classList.toggle("hidden"));
+$("cancelAddBtn").addEventListener("click", () => $("addForm").classList.add("hidden"));
+
+$("saveAccountBtn").addEventListener("click", async () => {
+  const label = $("newLabel").value.trim();
+  const key = $("newKey").value.trim();
+  const { ok, data } = await api("POST", { action: "add_account", label, key });
+  if (ok) {
+    currentSettings = data.settings;
+    $("newLabel").value = ""; $("newKey").value = "";
+    $("addForm").classList.add("hidden");
+    renderAccounts();
+    setMsg("panelMsg", "অ্যাকাউন্ট সেভ হয়েছে। এখন ওয়েবসাইটের সাপোর্ট চ্যাটে প্রশ্ন করে দেখুন।", true);
+  } else setMsg("addMsg", data.message || "সেভ হয়নি।", false);
+});
+
+$("changePasswordBtn").addEventListener("click", async () => {
+  const { ok, data } = await api("POST", {
+    action: "change_password",
+    currentPassword: $("curPassword").value,
+    newPassword: $("newPassword").value
+  });
+  if (ok) {
+    $("curPassword").value = ""; $("newPassword").value = "";
+    setMsg("passwordMsg", "পাসওয়ার্ড বদলানো হয়েছে।", true);
+  } else setMsg("passwordMsg", data.message || "বদলানো যায়নি।", false);
+});
+
+init();
+</script>
+</body>
+</html>

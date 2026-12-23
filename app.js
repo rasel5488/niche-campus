@@ -1,0 +1,253 @@
+(function () {
+  var cfg = window.SITE_CONFIG || {};
+  document.querySelectorAll("[data-company]").forEach(function (el) { el.textContent = cfg.companyName || el.textContent; });
+  document.querySelectorAll("[data-company-bn]").forEach(function (el) { el.textContent = cfg.companyNameBn || el.textContent; });
+  document.querySelectorAll("[data-tagline]").forEach(function (el) { el.textContent = cfg.tagline || el.textContent; });
+  document.querySelectorAll("[data-school-link]").forEach(function (el) { if (cfg.schoolSystemUrl) el.href = cfg.schoolSystemUrl; });
+  document.querySelectorAll("[data-madrasa-link]").forEach(function (el) { if (cfg.madrasaSystemUrl) el.href = cfg.madrasaSystemUrl; });
+  if (cfg.phone) document.querySelectorAll("[data-phone-line]").forEach(function (line) {
+    var s = line.querySelector("[data-phone]"); if (s) s.textContent = cfg.phone; line.hidden = false;
+  });
+  if (cfg.email) document.querySelectorAll("[data-email-line]").forEach(function (line) {
+    var s = line.querySelector("[data-email]"); if (s) s.textContent = cfg.email; line.hidden = false;
+  });
+
+  // যোগাযোগ: ফোন / WhatsApp / ইমেইল / ঠিকানা (config থেকে, খালি হলে লুকানো)
+  if (cfg.address) document.querySelectorAll("[data-address]").forEach(function(el){ el.textContent = cfg.address; });
+  if (cfg.phone) document.querySelectorAll("[data-phone-link]").forEach(function(a){ a.href = "tel:+88" + cfg.phone.replace(/[^0-9]/g,""); });
+  if (cfg.email) document.querySelectorAll("[data-email-link]").forEach(function(a){ a.href = "mailto:" + cfg.email; });
+  if (cfg.whatsapp) {
+    var wa = "https://wa.me/88" + cfg.whatsapp.replace(/[^0-9]/g,"");
+    document.querySelectorAll("[data-whatsapp-line]").forEach(function(el){ el.hidden = false; });
+    document.querySelectorAll("[data-whatsapp-link]").forEach(function(a){ a.href = wa; });
+    var waBtn = document.getElementById("whatsapp-btn");
+    if (waBtn) { waBtn.href = wa; waBtn.hidden = false; }
+  }
+  // প্যাকেজের দাম (config থেকে; খালি হলে "আলোচনা সাপেক্ষে")
+  if (cfg.prices) document.querySelectorAll("[data-price]").forEach(function(el){
+    var v = cfg.prices[el.getAttribute("data-price")];
+    if (v) el.textContent = v;
+  });
+  // বাস্তব রিভিউ (config-এ থাকলেই সেকশন দেখাবে)
+  if (cfg.reviews && cfg.reviews.length) {
+    var sec = document.getElementById("reviews"), grid = document.getElementById("reviews-grid");
+    if (sec && grid) {
+      cfg.reviews.forEach(function(r){
+        var d = document.createElement("article"); d.className = "review";
+        var q = document.createElement("p"); q.textContent = "\u201C" + r.text + "\u201D";
+        var f = document.createElement("footer"); f.textContent = r.name + (r.role ? " — " + r.role : "");
+        d.appendChild(q); d.appendChild(f); grid.appendChild(d);
+      });
+      sec.hidden = false;
+    }
+  }
+  // ট্যাবযুক্ত UI প্রিভিউ (হিরো / স্কুল / মাদ্রাসা)
+  document.querySelectorAll("[data-ui-tabs]").forEach(function(box){
+    var tabs = box.querySelectorAll("[data-tab]");
+    tabs.forEach(function(tab){ tab.addEventListener("click", function(){
+      tabs.forEach(function(t){
+        var on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        var panel = document.getElementById(t.getAttribute("data-tab"));
+        if (panel) panel.hidden = !on;
+      });
+    });});
+  });
+  // ফুটারের কাছে এলে সাপোর্ট/WhatsApp বাটন উপরে উঠবে (লেখা ঢাকবে না)
+  var footerEl = document.querySelector(".footer");
+  if (footerEl && "IntersectionObserver" in window) {
+    new IntersectionObserver(function(entries){
+      var near = entries[0].isIntersecting;
+      ["support-btn","whatsapp-btn"].forEach(function(id){
+        var b = document.getElementById(id); if (b) b.classList.toggle("lifted", near);
+      });
+    }, { rootMargin: "0px 0px -60% 0px" }).observe(footerEl);
+  }
+  var year = document.getElementById("year");
+  if (year) year.textContent = new Date().getFullYear().toLocaleString("bn-BD", { useGrouping: false });
+
+  // মোবাইল মেনু
+  var menuBtn = document.getElementById("menu-btn");
+  var nav = document.getElementById("main-nav");
+  if (menuBtn && nav) menuBtn.addEventListener("click", function () {
+    var open = nav.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", String(open));
+  });
+
+  // স্ক্রলে হালকা অ্যানিমেশন
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
+  }
+
+  // লিড ফর্ম (শুধু হোমপেজে আছে)
+  var form = document.getElementById("lead-form");
+  if (form) {
+    var leadMsg = document.getElementById("lead-msg");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var data = Object.fromEntries(new FormData(form).entries());
+      if (!data.name.trim() || !data.institution.trim() || !/^01[0-9]{9}$/.test(data.phone.replace(/[\s-]/g, ""))) {
+        leadMsg.textContent = "অনুগ্রহ করে নাম, প্রতিষ্ঠান ও সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।";
+        leadMsg.className = "lead-msg err"; return;
+      }
+      try {
+        var saved = JSON.parse(localStorage.getItem("nc_leads") || "[]");
+        saved.push(Object.assign({}, data, { at: new Date().toISOString() }));
+        localStorage.setItem("nc_leads", JSON.stringify(saved));
+      } catch (err) {}
+      leadMsg.textContent = "পাঠানো হচ্ছে…"; leadMsg.className = "lead-msg";
+      fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
+        .then(function (r) { if (!r.ok) throw new Error("bad");
+          leadMsg.textContent = "ধন্যবাদ! আপনার তথ্য পৌঁছেছে, আমরা শীঘ্রই ফোন করব।";
+          leadMsg.className = "lead-msg ok"; form.reset(); })
+        .catch(function () {
+          leadMsg.textContent = "ধন্যবাদ! আপনার তথ্য সংরক্ষিত হয়েছে, আমরা শীঘ্রই যোগাযোগ করব।";
+          leadMsg.className = "lead-msg ok"; form.reset(); });
+    });
+  }
+
+  // এআই সাপোর্ট চ্যাট
+  var btn = document.getElementById("support-btn");
+  var panel = document.getElementById("chat-panel");
+  if (!btn || !panel) return;
+  var body = document.getElementById("chat-body");
+  var chatForm = document.getElementById("chat-form");
+  var input = document.getElementById("chat-input");
+  var history = [], busy = false;
+  function toggle(open) { panel.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (open) input.focus(); }
+  btn.addEventListener("click", function () { toggle(panel.hidden); });
+  document.getElementById("chat-close").addEventListener("click", function () { toggle(false); });
+  function addMsg(text, cls) {
+    var div = document.createElement("div");
+    div.className = "msg " + cls; div.textContent = text;
+    body.appendChild(div); body.scrollTop = body.scrollHeight; return div;
+  }
+
+  // AI অ্যাকশন: পেজ খোলা / সেকশনে স্ক্রল + হাইলাইট
+  var SECTION_ACTIONS = {
+    goto_form: "contact", goto_cost: "cost", goto_contact: "contact",
+    goto_products: "products", goto_features: "features", goto_process: "how"
+  };
+  var PAGE_ACTIONS = {
+    goto_school: "/school", goto_madrasa: "/madrasa", goto_id_card: "/id-card",
+    open_school_preview: "/school", open_madrasa_preview: "/madrasa",
+    open_new_school_design: "/preview-school-new"
+  };
+  function highlight(el) {
+    if (!el) return;
+    el.classList.remove("ai-highlight");
+    void el.offsetWidth;
+    el.classList.add("ai-highlight");
+    setTimeout(function () { el.classList.remove("ai-highlight"); }, 2400);
+  }
+  function scrollToSection(id, focusForm) {
+    var el = document.getElementById(id);
+    if (!el) return false;
+    el.classList.add("in"); // reveal অ্যানিমেশনে আটকে থাকলে দেখা যাবে
+    var formEl = document.getElementById("lead-form");
+    var target = focusForm && formEl ? formEl : el;
+    target.classList.add("in");
+    // scrollIntoView-এর বদলে সরাসরি হিসাব করে স্ক্রল (sticky হেডারের নিচে থামবে);
+    // smooth স্ক্রল কোনো কারণে বাতিল হলে শেষে instant স্ক্রলে ঠিক জায়গায় পৌঁছাবে
+    function go(behavior) {
+      var y = target.getBoundingClientRect().top + window.pageYOffset - 84;
+      window.scrollTo({ top: Math.max(0, y), behavior: behavior });
+    }
+    go("smooth");
+    setTimeout(function () {
+      var r = target.getBoundingClientRect();
+      if (r.top > window.innerHeight || r.bottom < 0) go("auto");
+      highlight(target);
+      if (focusForm) {
+        var first = document.querySelector("#lead-form input");
+        if (first) first.focus({ preventScroll: true });
+      }
+    }, 650);
+    return true;
+  }
+  function performAction(action) {
+    if (!action) return false;
+    if (PAGE_ACTIONS[action]) {
+      var dest = PAGE_ACTIONS[action];
+      if (location.pathname !== dest) {
+        setTimeout(function () { location.href = dest; }, 900);
+        return true;
+      }
+      return false;
+    }
+    var id = SECTION_ACTIONS[action];
+    if (!id) return false;
+    if (document.getElementById(id)) {
+      setTimeout(function () {
+        if (document.activeElement) document.activeElement.blur();
+        toggle(false);
+        scrollToSection(id, action === "goto_form");
+      }, 900);
+      return true;
+    }
+    location.href = "/#" + id;
+    return true;
+  }
+  // সার্ভার action না পাঠালে স্পষ্ট অনুরোধে keyword fallback
+  function detectActionClient(text) {
+    var m = text.toLowerCase();
+    var wants = /(দেখ|খুল|কোথায়|কোথায়|যাও|আনো|চাই|show|open|where)/.test(m);
+    if (/নতুন.*ডিজাইন|নতুন স্কুল/.test(m)) return "open_new_school_design";
+    if (/মাদ্রাসা/.test(m) && /প্রিভিউ|preview/.test(m)) return "open_madrasa_preview";
+    if (/স্কুল/.test(m) && /প্রিভিউ|preview/.test(m)) return "open_school_preview";
+    if (/ফর্ম|form/.test(m) && (wants || /পূরণ|পুরণ/.test(m))) return "goto_form";
+    if (/আইডি কার্ড|id card/.test(m) && wants) return "goto_id_card";
+    if (/মাদ্রাসা/.test(m) && wants) return "goto_madrasa";
+    if (/স্কুল/.test(m) && wants) return "goto_school";
+    if (/(খরচ|দাম)/.test(m) && /(কেমন|কত|কোথায়|কোথায়|দেখ)/.test(m)) return "goto_cost";
+    if (/যোগাযোগ/.test(m) && /(কোথায়|কোথায়|কীভাবে|কিভাবে|দেখ)/.test(m)) return "goto_contact";
+    if (/প্রোডাক্ট/.test(m) && wants) return "goto_products";
+    if (/সুবিধা/.test(m) && wants) return "goto_features";
+    if (/পদ্ধতি|কীভাবে কাজ|কিভাবে কাজ/.test(m)) return "goto_process";
+    return null;
+  }
+  // অন্য পেজ থেকে /#section এ এলে হাইলাইট
+  if (location.hash && location.hash.length > 1) {
+    var hashId = location.hash.slice(1);
+    if (["contact", "cost", "products", "features", "how"].indexOf(hashId) >= 0) {
+      setTimeout(function () { scrollToSection(hashId); }, 500);
+    }
+  }
+  chatForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = input.value.trim();
+    if (!text || busy) return;
+    busy = true; input.value = "";
+    var actionDone = false;
+    addMsg(text, "user");
+    var typing = addMsg("লিখছে…", "bot typing");
+    fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text, history: history }) })
+      .then(function (r) { return r.json().then(function (data) { return { status: r.status, data: data }; }); })
+      .then(function (res) {
+        typing.remove();
+        if (res.status === 200 && res.data.reply) {
+          var cleanReply = res.data.reply.replace(/\[\[ACTION:[a-z_]+\]\]/g, "").trim();
+          addMsg(cleanReply, "bot");
+          history.push({ role: "user", text: text }, { role: "model", text: cleanReply });
+          // স্পষ্ট keyword অনুরোধ (যেমন "ফর্ম কোথায়?") সার্ভারের অ্যাকশনের চেয়ে আগে —
+          // মডেল ভুল/খালি অ্যাকশন দিলেও পেজ ঠিক জায়গায় যাবে
+          actionDone = performAction(detectActionClient(text) || res.data.action);
+          history = history.slice(-8);
+        } else if (res.data && res.data.error === "not_configured") {
+          addMsg("দুঃখিত, এআই সাপোর্ট এখনো চালু করা হয়নি। অনুগ্রহ করে যোগাযোগ ফর্মে তথ্য দিন, আমরা ফোন করে জানাব।", "bot");
+        } else {
+          addMsg("দুঃখিত, এখন উত্তর দেওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন, অথবা যোগাযোগ ফর্মে তথ্য দিন।", "bot");
+        }
+      })
+      .catch(function () { typing.remove();
+        addMsg("দুঃখিত, সংযোগে সমস্যা হচ্ছে। অনুগ্রহ করে যোগাযোগ ফর্মে তথ্য দিন, আমরা ফোন করে জানাব।", "bot"); })
+      // অ্যাকশন চললে চ্যাট ইনপুটে ফোকাস ফেরত নয় — ফোকাস স্ক্রল বাতিল করে দিতে পারে
+      .finally(function () { busy = false; if (!actionDone) input.focus(); });
+  });
+})();

@@ -1,0 +1,100 @@
+.idc-pair { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
+.idc-card {
+  position: relative; width: 320px; height: 500px; flex: none;
+  overflow: hidden; background: #fff; color: #333;
+  font-family: "Hind Siliguri", sans-serif;
+  box-shadow: 0 12px 30px rgba(20, 40, 30, .22); line-height: 1.45;
+}
+.idc-green-wave { border-radius: 22px; }
+.idc-navy-chevron { border-radius: 18px; border: 3px solid #22e04a; }
+.idc-green-curve { border-radius: 4px; background: #0b6e4f; }
+.idc-orange-corner { border-radius: 4px; }
+.idc-blue-curve { border-radius: 2px; }
+.idc-blue-wave { border-radius: 16px; }
+.idc-bg { position: absolute; left: 0; display: block; }
+.idc-hole {
+  position: absolute; top: 14px; left: 137px; width: 46px; height: 9px;
+  border-radius: 5px; background: #e8ecef; box-shadow: inset 0 1px 2px rgba(0,0,0,.3);
+}
+.idc-brand { position: absolute; left: 10px; right: 10px; text-align: center; }
+.idc-brand b { display: block; font-weight: 800; line-height: 1.3;
+  font-family: "Kalpurush", "Hind Siliguri", sans-serif; }
+.idc-brand small { display: block; font-size: 10px; margin-top: 3px; }
+/* ছবি ফ্রেমের আকারে কাটা (গোল), মুখ উপরে-কেন্দ্রে, টানা নয় */
+.idc-photo { position: absolute; border-radius: 50%; overflow: hidden; background: #eceff1; }
+.idc-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+/* ছাত্রের নাম: 320px কার্ডে 22px, কোনো লেবেল নেই */
+.idc-name {
+  position: absolute; left: 8px; right: 8px; text-align: center;
+  font-size: 22px; font-weight: 700; line-height: 1.3;
+  font-family: "Kalpurush", "Hind Siliguri", sans-serif;
+  white-space: nowrap; overflow: hidden;
+}
+/* ৪ সারি: কেন্দ্রে মাপা ব্লক, দুই পাশে সমান মার্জিন,
+   লেবেল এক কলামে, কোলন এক লাইনে, মান এক কলামে */
+.idc-rows {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  margin: 0; display: grid; grid-template-columns: auto 10px minmax(0, auto);
+  column-gap: 6px; row-gap: 7px; font-size: 13.5px; max-width: 292px;
+}
+.idc-rows > div { display: contents; }
+.idc-rows dt { font-weight: 700; white-space: nowrap; margin: 0; }
+.idc-rows dd { margin: 0; white-space: normal; overflow-wrap: anywhere; max-width: 178px; line-height:1.35; }
+.idc-rows dd.idc-colon { text-align: center; }
+.idc-terms-title { position: absolute; left: 0; right: 0; text-align: center;
+  font-size: 15px; font-weight: 800; }
+.idc-terms { position: absolute; margin: 0; padding: 0; list-style: none;
+  display: grid; gap: 10px; font-size: 11px; line-height: 1.5; color: #444; }
+.idc-terms li { display: flex; gap: 9px; }
+.idc-terms-dot li::before { content: ""; flex: none; width: 6px; height: 6px;
+  margin-top: 6px; border-radius: 50%; background: var(--idc-accent, #0b6e35); }
+.idc-terms-ring li::before { content: ""; flex: none; width: 10px; height: 10px;
+  margin-top: 2px; border: 1.5px solid var(--idc-accent, #0b6e35); border-radius: 50%; }
+.idc-contact { position: absolute; margin: 0; display: grid;
+  grid-template-columns: auto 10px minmax(0, auto); column-gap: 6px; row-gap: 5px; font-size: 12px; }
+.idc-contact > div { display: contents; }
+.idc-contact dt { font-weight: 700; white-space: nowrap; margin: 0; }
+.idc-contact dd { margin: 0; overflow-wrap: anywhere; line-height:1.35; }
+.idc-contact dd.idc-colon { text-align: center; }
+.idc-sign { position: absolute; text-align: center; }
+.idc-sign div { height: 28px; }
+.idc-sign span { display: block; margin-top: 4px; font-size: 11px; color: #555; }
+.idc-pill { position: absolute; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; font-size: 13px; font-weight: 700;
+  padding: 7px 20px; border-radius: 999px; }
+.idc-site { position: absolute; bottom: 8px; left: 0; right: 0;
+  text-align: center; font-size: 10.5px; }
+.idc-barcode { position: absolute; background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='4'%3E%3Crect width='2' height='4' fill='%23111'/%3E%3Crect x='4' width='1' height='4' fill='%23111'/%3E%3Crect x='8' width='3' height='4' fill='%23111'/%3E%3C/svg%3E"); }
+.idc-preview-wrap { overflow-x: auto; padding: 6px 0; }
+.idc-scale{width:234px;height:365px;margin:0 auto;overflow:hidden}
+.idc-scale .idc-pair{flex-wrap:nowrap;gap:14px;transform:scale(.72);transform-origin:top left;width:654px}
+@media(max-width:560px){.idc-scale{width:200px;height:312px}.idc-scale .idc-pair{transform:scale(.615)}}
+
+
+/* নিজে বানিয়ে দেখুন — লাইভ এডিটর */
+.id-maker{display:grid;grid-template-columns:420px 1fr;gap:36px;align-items:start}
+.id-maker-form{background:var(--surface,#fff);border:1px solid var(--line,#e2ede6);border-radius:16px;padding:24px;display:grid;gap:14px;box-shadow:var(--shadow,0 10px 30px rgba(17,24,39,.08))}
+.id-maker-form h3{font-size:1.05rem;margin-top:6px}
+.id-maker-form h3:first-child{margin-top:0}
+.id-maker-form label{display:grid;gap:6px;font-weight:600;font-size:.95rem}
+.id-maker-form input,.id-maker-form select{font-family:inherit;font-size:1rem;padding:11px 13px;border:1px solid var(--line,#e2ede6);border-radius:11px;background:var(--white,#fff);color:var(--ink,#111827);width:100%}
+.id-maker-form input:focus,.id-maker-form select:focus{outline:2px solid var(--green,#1cab55);outline-offset:1px}
+.id-maker-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.id-maker-3col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.id-photo-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.id-photo-row input[type=file]{flex:1;min-width:200px;padding:9px 11px;background:var(--slate,#f0faf4)}
+.id-photo-remove{padding:10px 16px;font-size:.95rem}
+.id-template-picker{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.id-template-picker button{padding:11px 10px;border-radius:11px;border:1px solid var(--line,#e2ede6);background:var(--surface,#fff);font-family:inherit;font-weight:700;font-size:.97rem;color:var(--muted,#4b5563);cursor:pointer}
+.id-template-picker button:hover{border-color:var(--green,#1cab55);color:var(--green,#1cab55)}
+.id-template-picker button[aria-checked="true"]{background:var(--green,#1cab55);border-color:var(--green,#1cab55);color:#fff}
+.id-maker-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.id-maker-actions .btn{flex:1;min-width:180px}
+.id-maker-note{color:var(--muted,#4b5563);font-size:.93rem;min-height:1.4em}
+.id-maker-preview{position:sticky;top:96px;background:var(--slate,#f0faf4);border:1px solid var(--line,#e2ede6);border-radius:16px;padding:28px 18px 18px}
+.id-maker-stage .idc-pair{gap:22px}
+.id-maker-caption{text-align:center;color:var(--muted,#4b5563);margin-top:18px;font-size:.94rem}
+@media(max-width:1080px){.id-maker{grid-template-columns:1fr}.id-maker-preview{position:static;order:-1}}
+@media(max-width:720px){.id-maker-stage .idc-pair{transform:scale(.82);transform-origin:top center;height:430px;margin-bottom:-60px}}
+@media(max-width:560px){.id-maker-2col,.id-maker-3col{grid-template-columns:1fr}.id-maker-stage .idc-pair{flex-wrap:nowrap;transform:scale(.5);transform-origin:top left;width:662px;height:260px;margin-bottom:0}.id-maker-preview{padding:18px 10px 12px;overflow:hidden}}
