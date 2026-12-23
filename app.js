@@ -151,8 +151,8 @@
           leadMsg.textContent = "ধন্যবাদ! আপনার তথ্য পৌঁছেছে, আমরা শীঘ্রই ফোন করব।";
           leadMsg.className = "lead-msg ok"; form.reset(); })
         .catch(function () {
-          leadMsg.textContent = "ধন্যবাদ! আপনার তথ্য সংরক্ষিত হয়েছে, আমরা শীঘ্রই যোগাযোগ করব।";
-          leadMsg.className = "lead-msg ok"; form.reset(); });
+          leadMsg.textContent = "দুঃখিত, তথ্য পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।";
+          leadMsg.className = "lead-msg err"; });
     });
   }
 
