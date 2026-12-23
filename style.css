@@ -230,14 +230,14 @@ section[id],#lead-form{scroll-margin-top:84px}
 .tpl-demo .tpl-menu{font-size:.95rem;padding:10px 20px;gap:22px}
 .tpl-demo .tpl-menu button{background:none;border:0;font:inherit;font-weight:700;color:var(--tpl);cursor:pointer;padding:2px 0;border-bottom:3px solid transparent}
 .tpl-demo .tpl-menu button[aria-current="page"]{border-bottom-color:var(--tpl-a)}
-.tpl-demo-body{padding:0 0 34px}
+.tpl-demo-body{padding:0}
 .tpl-demo .tpl-hero{aspect-ratio:16/6.4}
 .tpl-demo .tpl-hero-text{left:26px;right:26px;bottom:26px;gap:5px}
 .tpl-demo .tpl-hero-text b{font-size:1.9rem}
 .tpl-demo .tpl-hero-text small{font-size:1.02rem}
 .tpl-demo .tpl-hero-text i{padding:9px 22px;border-radius:10px;font-size:.98rem}
 .tpl-demo .tpl-stats{font-size:1rem;padding:18px 10px}
-.tpl-demo-sec{padding:30px 26px 4px}
+.tpl-demo-sec{padding:30px 26px 10px}
 .tpl-demo-sec h3{color:var(--tpl);font-size:1.35rem;margin-bottom:10px}
 .tpl-demo-sec p{color:var(--muted)}
 .tpl-demo-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
@@ -250,6 +250,28 @@ section[id],#lead-form{scroll-margin-top:84px}
 .tpl-demo table{width:100%;border-collapse:collapse;margin-top:12px}
 .tpl-demo th,.tpl-demo td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
 .tpl-demo th{color:var(--muted)}
+.tpl-about{display:grid;grid-template-columns:1fr 1.2fr;gap:22px;align-items:center;margin-top:14px}
+.tpl-about img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block}
+.tpl-about p{margin-bottom:12px}
+.tpl-teachers{grid-template-columns:repeat(4,1fr)}
+.tpl-teachers article{text-align:center}
+.tpl-avatar{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:var(--tpl);color:#fff;font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.5rem;font-weight:700}
+.tpl-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.tpl-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
+.tpl-cta{margin:34px 26px 4px;background:var(--tpl);color:#fff;border-radius:16px;padding:38px 26px;text-align:center}
+.tpl-cta b{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.8rem;display:block}
+.tpl-cta p{color:rgba(255,255,255,.88);margin:10px auto 20px;max-width:560px}
+.tpl-cta span{display:inline-block;background:var(--tpl-a);color:#fff;font-weight:700;padding:12px 30px;border-radius:10px}
+.tpl-footer{margin-top:34px;background:var(--tpl);color:#fff;padding:34px 26px 26px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
+.tpl-footer b{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.25rem}
+.tpl-footer small{color:rgba(255,255,255,.82)}
+.tpl-footer nav{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;font-weight:700;margin:8px 0}
+.tpl-demo.mobile .tpl-about{grid-template-columns:1fr}
+.tpl-demo.mobile .tpl-teachers{grid-template-columns:1fr 1fr}
+.tpl-demo.mobile .tpl-gallery{grid-template-columns:1fr 1fr}
+.tpl-demo.mobile .tpl-cta{margin:28px 16px 4px;padding:30px 18px}
+.tpl-demo.mobile .tpl-cta b{font-size:1.45rem}
+@media(max-width:640px){.tpl-about{grid-template-columns:1fr}.tpl-teachers{grid-template-columns:1fr 1fr}.tpl-gallery{grid-template-columns:1fr 1fr}.tpl-demo-cards{grid-template-columns:1fr}}
 .tpl-demo.mobile .tpl-menu{gap:14px;overflow-x:auto}
 .tpl-demo.mobile .tpl-inst{font-size:1.12rem}
 .tpl-demo.mobile .tpl-hero{aspect-ratio:4/3.4}

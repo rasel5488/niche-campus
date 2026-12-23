@@ -166,14 +166,51 @@
       '<li><span>ঠিকানা</span><small>প্রতিষ্ঠানের ঠিকানা বসবে</small></li>' +
       '<li><span>মোবাইল</span><small>নম্বর বসবে</small></li>' +
       '<li><span>ইমেইল</span><small>ইমেইল বসবে</small></li></ul></div>';
+    var isMadrasa = cat === "madrasa";
+    var features = isMadrasa ?
+      [["অভিজ্ঞ উস্তাদ", "যোগ্য ও অভিজ্ঞ উস্তাদদের তত্ত্বাবধানে পাঠদান"], ["দ্বীনি পরিবেশ", "কুরআন-সুন্নাহর আলোকে আমল ও আখলাকের চর্চা"],
+       ["হিফজ ও নাজেরা", "যত্নসহকারে কুরআন শিক্ষার ব্যবস্থা"], ["কিতাবঘর", "শিক্ষার্থীদের জন্য সমৃদ্ধ কিতাবের সংগ্রহ"],
+       ["নিরাপদ আবাসন", "শিক্ষার্থীদের জন্য নিরাপদ ও যত্নশীল পরিবেশ"], ["অনলাইন ফলাফল", "অভিভাবক লগইনে ফলাফল ও হাজিরা দেখা যায়"]] :
+      [["অভিজ্ঞ শিক্ষক", "যোগ্য ও অভিজ্ঞ শিক্ষকদের তত্ত্বাবধানে পাঠদান"], ["আধুনিক ক্লাসরুম", "আলো-বাতাসপূর্ণ সুন্দর শ্রেণিকক্ষ"],
+       ["সমৃদ্ধ লাইব্রেরি", "শিক্ষার্থীদের জন্য বইয়ের বিশাল সংগ্রহ"], ["খেলাধুলা", "পড়াশোনার পাশাপাশি খেলাধুলা ও সাংস্কৃতিক চর্চা"],
+       ["নিরাপদ ক্যাম্পাস", "শিক্ষার্থীদের জন্য নিরাপদ ও যত্নশীল পরিবেশ"], ["অনলাইন ফলাফল", "অভিভাবক লগইনে ফলাফল ও হাজিরা দেখা যায়"]];
+    var notices = isMadrasa ?
+      [["নতুন শিক্ষাবর্ষে ভর্তি বিজ্ঞপ্তি", "০১ জানুয়ারি (নমুনা)"], ["বার্ষিক পরীক্ষার সময়সূচি প্রকাশ", "১৫ জানুয়ারি (নমুনা)"], ["অভিভাবক সমাবেশের ঘোষণা", "২০ জানুয়ারি (নমুনা)"]] :
+      [["নতুন শিক্ষাবর্ষে ভর্তি বিজ্ঞপ্তি", "০১ জানুয়ারি (নমুনা)"], ["বার্ষিক পরীক্ষার সময়সূচি প্রকাশ", "১৫ জানুয়ারি (নমুনা)"], ["অভিভাবক সমাবেশের ঘোষণা", "২০ জানুয়ারি (নমুনা)"]];
+    var gallery = ["/images/tpl-building.webp", "/images/tpl-classroom.webp", "/images/tpl-library.webp",
+      "/images/tpl-courtyard.webp", t.img, "/images/id-cards-photo.webp"];
     return '<div class="tpl-hero"><img src="' + t.img + '" alt="">' +
       '<span class="tpl-hero-text"><b>' + t.inst + '</b><small>' + t.slogan + '</small><i>ভর্তি আবেদন করুন</i></span></div>' +
       '<div class="tpl-stats"><span><b>শিক্ষার্থী</b><small>সংখ্যা বসবে</small></span><span><b>' + teacher +
       '</b><small>সংখ্যা বসবে</small></span><span><b>পাসের হার</b><small>ফলাফল বসবে</small></span></div>' +
-      '<div class="tpl-demo-sec"><h3>স্বাগতম</h3><p>' + t.inst + '-এ আপনাকে স্বাগতম। প্রতিষ্ঠানের পরিচিতি এখানে আপনার লেখা দিয়ে সাজানো হবে।</p>' +
-      '<div class="tpl-demo-cards"><article><b>নোটিশ</b><small>সর্বশেষ নোটিশ এখানে</small></article>' +
-      '<article><b>ভর্তি চলছে</b><small>অনলাইনে আবেদন করুন</small></article>' +
-      '<article><b>ছবি গ্যালারি</b><small>প্রতিষ্ঠানের ছবি এখানে</small></article></div></div>';
+      '<div class="tpl-demo-sec"><h3>স্বাগতম</h3><p>' + t.inst + '-এ আপনাকে স্বাগতম। প্রতিষ্ঠানের পরিচিতি এখানে আপনার লেখা দিয়ে সাজানো হবে।</p></div>' +
+      '<div class="tpl-demo-sec"><h3>নোটিশ বোর্ড</h3><ul class="tpl-demo-list">' +
+      notices.map(function (n) { return '<li><span>' + n[0] + '</span><small>' + n[1] + '</small></li>'; }).join("") +
+      '</ul></div>' +
+      '<div class="tpl-demo-sec"><h3>আমাদের সম্পর্কে</h3><div class="tpl-about"><img src="/images/tpl-building.webp" alt="">' +
+      '<div><p>' + t.inst + ' — প্রতিষ্ঠানের ইতিহাস, লক্ষ্য ও উদ্দেশ্য এখানে আপনার লেখা দিয়ে সাজানো হবে। ' +
+      'কবে প্রতিষ্ঠিত, কতজন শিক্ষার্থী পড়ে, কী কী বিভাগ আছে — সব তথ্য এই অংশে সুন্দরভাবে তুলে ধরা হবে।</p>' +
+      '<p>প্রতিষ্ঠাতা ও পরিচালনা পর্ষদের পরিচিতিও এখানে থাকবে। লেখা ও ছবি আপনি যেভাবে দেবেন, সেভাবেই বসবে।</p></div></div></div>' +
+      '<div class="tpl-demo-sec"><h3>কেন আমাদের প্রতিষ্ঠান</h3><div class="tpl-demo-cards">' +
+      features.map(function (f) { return '<article><b>' + f[0] + '</b><small>' + f[1] + '</small></article>'; }).join("") +
+      '</div></div>' +
+      '<div class="tpl-demo-sec"><h3>' + teacher + ' পরিচিতি</h3><div class="tpl-demo-cards tpl-teachers">' +
+      [1, 2, 3, 4].map(function () {
+        return '<article><span class="tpl-avatar">' + teacher.charAt(0) + '</span><b>' + teacher +
+          'ের নাম</b><small>পদবি ও যোগ্যতা এখানে বসবে</small></article>';
+      }).join("") + '</div></div>' +
+      '<div class="tpl-demo-sec"><h3>ছবি গ্যালারি</h3><div class="tpl-gallery">' +
+      gallery.map(function (src) { return '<img src="' + src + '" alt="" loading="lazy">'; }).join("") +
+      '</div></div>' +
+      '<div class="tpl-cta"><b>ভর্তি চলছে</b><p>নতুন শিক্ষাবর্ষে ভর্তির আবেদন অনলাইনেই করা যাবে। আসন সীমিত, আজই আবেদন করুন।</p>' +
+      '<span>ভর্তি আবেদন করুন</span></div>' +
+      '<div class="tpl-demo-sec"><h3>যোগাযোগ</h3><ul class="tpl-demo-list">' +
+      '<li><span>ঠিকানা</span><small>প্রতিষ্ঠানের ঠিকানা বসবে</small></li>' +
+      '<li><span>মোবাইল</span><small>নম্বর বসবে</small></li>' +
+      '<li><span>ইমেইল</span><small>ইমেইল বসবে</small></li></ul></div>' +
+      '<footer class="tpl-footer"><b>' + t.inst + '</b><small>' + t.slogan + '</small>' +
+      '<nav><span>হোম</span><span>আমাদের সম্পর্কে</span><span>' + teacher + '</span><span>নোটিশ</span><span>ফলাফল</span><span>যোগাযোগ</span></nav>' +
+      '<small>© ' + t.inst + ' — সর্বস্বত্ব সংরক্ষিত (নমুনা)</small></footer>';
   }
   function tplOpenPreview(cat, code) {
     var t = TPL[cat].items[code];
