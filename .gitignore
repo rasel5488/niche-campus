@@ -1,0 +1,28 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+*secret*
+
+# Local / OS / editor
+.DS_Store
+node_modules/
+.vercel/
+*.log
+*.zip
+
+
+
+
+
+
+
+
+
+
+
+
+
