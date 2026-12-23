@@ -89,7 +89,7 @@
     revealEls.forEach(function (el) { el.classList.add("in", "reveal-now"); });
   }
 
-  // টেমপ্লেট গ্যালারি (স্কুল/মাদ্রাসা পেজ) — কার্ড HTML-এ, প্রিভিউ মোডাল এখান থেকে
+  // টেমপ্লেট গ্যালারি (স্কুল/মাদ্রাসা পেজ) — কার্ড HTML-এ, প্রিভিউ নতুন ট্যাবে /preview পেজে
   var TPL = {
     school: { type: "স্কুল", label: "স্কুল টেমপ্লেট", teacher: "শিক্ষক", items: {
       "SCH-০১": { name: "সবুজ প্রাঙ্গণ", inst: "শহীদ স্মৃতি উচ্চ বিদ্যালয়", slogan: "শিক্ষা, শৃঙ্খলা ও মানবিকতা", img: "/images/school-campus.webp", c: "#04543f", a: "#ff8a00", layout: "left" },
@@ -138,9 +138,6 @@
     });
     gal.querySelectorAll("[data-tpl-choose]").forEach(function (btn) {
       btn.addEventListener("click", function () { tplChoose(cat, btn.getAttribute("data-tpl-choose")); });
-    });
-    gal.querySelectorAll("[data-tpl-preview]").forEach(function (btn) {
-      btn.addEventListener("click", function () { tplOpenPreview(cat, btn.getAttribute("data-tpl-preview")); });
     });
   });
   function tplDemoPage(cat, t, page) {
@@ -212,17 +209,37 @@
       '<nav><span>হোম</span><span>আমাদের সম্পর্কে</span><span>' + teacher + '</span><span>নোটিশ</span><span>ফলাফল</span><span>যোগাযোগ</span></nav>' +
       '<small>© ' + t.inst + ' — সর্বস্বত্ব সংরক্ষিত (নমুনা)</small></footer>';
   }
-  function tplOpenPreview(cat, code) {
+  // /preview পেজ — নতুন ট্যাবে পুরো স্ক্রিনে টেমপ্লেটের আসল সাইটের মতো প্রিভিউ
+  function tplCodeFromSlug(cat, slug) {
+    var m = /^(sch|mad)-(\d{2})$/.exec(slug || "");
+    if (!m) return null;
+    if (cat === "school" && m[1] !== "sch") return null;
+    if (cat === "madrasa" && m[1] !== "mad") return null;
+    var bn = "০১২৩৪৫৬৭৮৯";
+    return m[1].toUpperCase() + "-" + m[2].split("").map(function (d) { return bn[Number(d)]; }).join("");
+  }
+  function tplInitPreviewPage() {
+    var root = document.querySelector("[data-preview-root]");
+    if (!root) return;
+    var q = new URLSearchParams(location.search);
+    var cat = q.get("cat");
+    var code = tplCodeFromSlug(cat, q.get("code"));
+    if (!TPL[cat] || !code || !TPL[cat].items[code]) {
+      document.title = "ডিজাইন পাওয়া যায়নি — পাঠাঙ্গন";
+      root.innerHTML = '<div class="tpl-preview-error"><h1>এই ডিজাইনটি পাওয়া যায়নি</h1>' +
+        '<p>লিংকটি হয়তো ভুল বা পুরনো। গ্যালারি থেকে পছন্দের ডিজাইনটি আবার বেছে নিন।</p>' +
+        '<p><a class="btn btn-primary" href="/school">স্কুল ডিজাইন দেখুন</a> ' +
+        '<a class="btn btn-ghost" href="/madrasa">মাদ্রাসা ডিজাইন দেখুন</a></p></div>';
+      return;
+    }
     var t = TPL[cat].items[code];
-    var old = document.querySelector(".tpl-modal");
-    if (old) old.remove();
+    document.title = t.name + " (" + code + ") — ডিজাইন প্রিভিউ | পাঠাঙ্গন";
     var pages = [["home", "হোম"], ["about", "আমাদের সম্পর্কে"], ["teachers", TPL[cat].teacher],
       ["notice", "নোটিশ"], ["result", "ফলাফল"], ["contact", "যোগাযোগ"]];
-    var modal = document.createElement("div");
-    modal.className = "tpl-modal"; modal.setAttribute("role", "dialog");
-    modal.setAttribute("aria-label", t.name + " ডিজাইনের প্রিভিউ");
-    modal.innerHTML =
-      '<div class="tpl-modal-bar"><strong>' + t.name + ' <span class="tpl-code">' + code + '</span></strong>' +
+    root.innerHTML =
+      '<div class="tpl-preview-bar">' +
+      '<a class="tpl-preview-back" href="/' + cat + '">← গ্যালারিতে ফিরুন</a>' +
+      '<strong>' + t.name + ' <span class="tpl-code">' + code + '</span></strong>' +
       '<span class="tpl-device"><button type="button" data-device="desktop" aria-pressed="true">ডেস্কটপ</button>' +
       '<button type="button" data-device="mobile" aria-pressed="false">মোবাইল</button></span>' +
       '<span class="tpl-swatches">রঙ: ' + TPL_COLORS.map(function (col, i) {
@@ -230,9 +247,8 @@
           String(col.c === t.c) + '" aria-label="' + col.name + ' রঙ" title="' + col.name +
           '" style="background:' + col.c + '"></button>';
       }).join("") + '</span><span class="spacer"></span>' +
-      '<button type="button" class="btn btn-primary" data-tpl-choose-modal>এই ডিজাইনটি চাই</button>' +
-      '<button type="button" class="tpl-close" aria-label="প্রিভিউ বন্ধ করুন">✕</button></div>' +
-      '<div class="tpl-stage"><div class="tpl-demo tpl-' + t.layout + '" style="--tpl:' + t.c + ';--tpl-a:' + t.a + '">' +
+      '<button type="button" class="btn btn-primary" data-tpl-choose-preview>এই ডিজাইনটি চাই</button></div>' +
+      '<div class="tpl-preview-wrap"><div class="tpl-demo tpl-' + t.layout + '" style="--tpl:' + t.c + ';--tpl-a:' + t.a + '">' +
       '<div class="tpl-strip"><span>ফোন ও ইমেইল এখানে বসবে</span><span>অ্যাকাউন্ট</span></div>' +
       '<div class="tpl-head"><span class="tpl-logo"></span><span class="tpl-inst">' + t.inst +
       '<small>' + t.slogan + '</small></span></div>' +
@@ -240,42 +256,37 @@
         return '<button type="button" data-page="' + pg[0] + '"' +
           (i === 0 ? ' aria-current="page"' : "") + '>' + pg[1] + '</button>';
       }).join("") + '</nav><div class="tpl-demo-body">' + tplDemoPage(cat, t, "home") + '</div></div></div>';
-    document.body.appendChild(modal);
-    document.body.classList.add("tpl-open");
-    var demo = modal.querySelector(".tpl-demo");
-    function close() { modal.remove(); document.body.classList.remove("tpl-open"); document.removeEventListener("keydown", onKey); }
-    function onKey(e) { if (e.key === "Escape") close(); }
-    document.addEventListener("keydown", onKey);
-    modal.querySelector(".tpl-close").addEventListener("click", close);
-    modal.querySelector("[data-tpl-choose-modal]").addEventListener("click", function () { tplChoose(cat, code); });
-    modal.querySelectorAll("[data-device]").forEach(function (btn) {
+    var demo = root.querySelector(".tpl-demo");
+    root.querySelector("[data-tpl-choose-preview]").addEventListener("click", function () { tplChoose(cat, code); });
+    root.querySelectorAll("[data-device]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        modal.querySelectorAll("[data-device]").forEach(function (b) {
+        root.querySelectorAll("[data-device]").forEach(function (b) {
           b.setAttribute("aria-pressed", String(b === btn));
         });
         demo.classList.toggle("mobile", btn.getAttribute("data-device") === "mobile");
       });
     });
-    modal.querySelectorAll("[data-color]").forEach(function (btn) {
+    root.querySelectorAll("[data-color]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var col = TPL_COLORS[Number(btn.getAttribute("data-color"))];
         demo.style.setProperty("--tpl", col.c);
         demo.style.setProperty("--tpl-a", col.a);
-        modal.querySelectorAll("[data-color]").forEach(function (b) {
+        root.querySelectorAll("[data-color]").forEach(function (b) {
           b.setAttribute("aria-pressed", String(b === btn));
         });
       });
     });
-    modal.querySelectorAll("[data-page]").forEach(function (btn) {
+    root.querySelectorAll("[data-page]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        modal.querySelectorAll("[data-page]").forEach(function (b) {
+        root.querySelectorAll("[data-page]").forEach(function (b) {
           if (b === btn) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
         });
-        modal.querySelector(".tpl-demo-body").innerHTML = tplDemoPage(cat, t, btn.getAttribute("data-page"));
-        modal.querySelector(".tpl-stage").scrollTop = 0;
+        root.querySelector(".tpl-demo-body").innerHTML = tplDemoPage(cat, t, btn.getAttribute("data-page"));
+        window.scrollTo(0, 0);
       });
     });
   }
+  tplInitPreviewPage();
 
   // লিড ফর্ম (শুধু হোমপেজে আছে)
   var form = document.getElementById("lead-form");
