@@ -1,8 +1,8 @@
 // ===== কোম্পানির তথ্য — নাম/যোগাযোগ/দাম বদলাতে শুধু এই ফাইলটাই বদলান =====
 // খালি ("") রাখলে ওই জিনিস সাইটে দেখাবে না। নিজের আসল তথ্য বসালেই দেখাবে।
 window.SITE_CONFIG = {
-  companyName: "Niche Campus",
-  companyNameBn: "নিশ ক্যাম্পাস",
+  companyName: "PathAngon",
+  companyNameBn: "পাঠাঙ্গন",
   tagline: "শিক্ষাপ্রতিষ্ঠানের ওয়েবসাইট ও ম্যানেজমেন্ট সিস্টেম",
   phone: "",        // নিজের নম্বর বসান, যেমন "01XXXXXXXXX"
   whatsapp: "",     // WhatsApp নম্বর বসান, যেমন "01XXXXXXXXX" (বাটন তখনই দেখাবে)
