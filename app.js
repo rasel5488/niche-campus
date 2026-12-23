@@ -74,14 +74,19 @@
     menuBtn.setAttribute("aria-expanded", String(open));
   });
 
-  // স্ক্রলে হালকা অ্যানিমেশন
+  // স্ক্রলে হালকা অ্যানিমেশন — পেজ খোলার সময় পর্দায় থাকা অংশ অ্যানিমেশন ছাড়াই সঙ্গে সঙ্গে দেখা যাবে (ঝাঁকি নয়)
+  var revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-    }, { threshold: 0.12 });
-    document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+    }, { threshold: 0, rootMargin: "0px 0px 80px 0px" });
+    revealEls.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add("in", "reveal-now");
+      else io.observe(el);
+    });
   } else {
-    document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
+    revealEls.forEach(function (el) { el.classList.add("in", "reveal-now"); });
   }
 
   // লিড ফর্ম (শুধু হোমপেজে আছে)

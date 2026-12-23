@@ -2,9 +2,18 @@
 <html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>নতুন দিগন্ত উচ্চ বিদ্যালয়</title><meta name="description" content="নতুন দিগন্ত উচ্চ বিদ্যালয়ের ওয়েবসাইট: নোটিশ, শিক্ষক, ক্লাস রুটিন, রেজাল্ট ও গ্যালারি।">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.maateen.me">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.maateen.me/kalpurush/font.css" rel="stylesheet">
 <style>
+/* পেজ বদলে নরম fade (মূল সাইটের সঙ্গে মিলিয়ে) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vt-out .16s ease both}
+::view-transition-new(root){animation:vt-in .22s ease both}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 :root{--green:#04543f;--green-dark:#03392b;--green-soft:#e7f2ec;--ink:#111827;--muted:#4b5563;--bg:#ffffff;--slate:#e9eff6;--line:#d7e3ee;--radius:16px}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Hind Siliguri',sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
