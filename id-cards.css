@@ -19,7 +19,7 @@
 .idc-brand { position: absolute; left: 10px; right: 10px; text-align: center; }
 .idc-brand b { display: block; font-weight: 800; line-height: 1.3;
   font-family: "Kalpurush", "Hind Siliguri", sans-serif; }
-.idc-brand small { display: block; font-size: 10px; margin-top: 3px; }
+.idc-brand small { display: block; font-size: 10px; margin-top: 3px; white-space: nowrap; }
 /* ছবি ফ্রেমের আকারে কাটা (গোল), মুখ উপরে-কেন্দ্রে, টানা নয় */
 .idc-photo { position: absolute; border-radius: 50%; overflow: hidden; background: #eceff1; }
 .idc-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
@@ -33,13 +33,13 @@
 /* ৪ সারি: কেন্দ্রে মাপা ব্লক, দুই পাশে সমান মার্জিন,
    লেবেল এক কলামে, কোলন এক লাইনে, মান এক কলামে */
 .idc-rows {
-  position: absolute; left: 50%; transform: translateX(-50%);
-  margin: 0; display: grid; grid-template-columns: auto 10px minmax(0, auto);
-  column-gap: 6px; row-gap: 7px; font-size: 13.5px; max-width: 292px;
+  position: absolute; left: 12px; right: 12px;
+  margin: 0; display: grid; grid-template-columns: minmax(58px, auto) 10px minmax(0, 1fr);
+  column-gap: 6px; row-gap: 7px; font-size: 13.5px;
 }
 .idc-rows > div { display: contents; }
 .idc-rows dt { font-weight: 700; white-space: nowrap; margin: 0; }
-.idc-rows dd { margin: 0; white-space: normal; overflow-wrap: anywhere; max-width: 178px; line-height:1.35; }
+.idc-rows dd { margin: 0; white-space: nowrap; overflow: hidden; line-height:1.35; }
 .idc-rows dd.idc-colon { text-align: center; }
 .idc-terms-title { position: absolute; left: 0; right: 0; text-align: center;
   font-size: 15px; font-weight: 800; }
@@ -73,7 +73,7 @@
 
 
 /* নিজে বানিয়ে দেখুন — লাইভ এডিটর */
-.id-maker{display:grid;grid-template-columns:420px 1fr;gap:36px;align-items:start}
+.id-maker{display:grid;grid-template-columns:minmax(340px,420px) minmax(0,1fr);gap:32px;align-items:start}
 .id-maker-form{background:var(--surface,#fff);border:1px solid var(--line,#e2ede6);border-radius:16px;padding:24px;display:grid;gap:14px;box-shadow:var(--shadow,0 10px 30px rgba(17,24,39,.08))}
 .id-maker-form h3{font-size:1.05rem;margin-top:6px}
 .id-maker-form h3:first-child{margin-top:0}
@@ -93,8 +93,10 @@
 .id-maker-actions .btn{flex:1;min-width:180px}
 .id-maker-note{color:var(--muted,#4b5563);font-size:.93rem;min-height:1.4em}
 .id-maker-preview{position:sticky;top:96px;background:var(--slate,#f0faf4);border:1px solid var(--line,#e2ede6);border-radius:16px;padding:28px 18px 18px}
-.id-maker-stage .idc-pair{gap:22px}
+.id-maker-stage{overflow:hidden}.id-maker-stage .idc-pair{gap:22px;flex-wrap:nowrap}
 .id-maker-caption{text-align:center;color:var(--muted,#4b5563);margin-top:18px;font-size:.94rem}
-@media(max-width:1080px){.id-maker{grid-template-columns:1fr}.id-maker-preview{position:static;order:-1}}
-@media(max-width:720px){.id-maker-stage .idc-pair{transform:scale(.82);transform-origin:top center;height:430px;margin-bottom:-60px}}
-@media(max-width:560px){.id-maker-2col,.id-maker-3col{grid-template-columns:1fr}.id-maker-stage .idc-pair{flex-wrap:nowrap;transform:scale(.5);transform-origin:top left;width:662px;height:260px;margin-bottom:0}.id-maker-preview{padding:18px 10px 12px;overflow:hidden}}
+@media(max-width:1180px){.id-maker{grid-template-columns:360px minmax(0,1fr);gap:26px}.id-maker-stage .idc-pair{transform:scale(.9);transform-origin:top center;height:452px}}
+@media(max-width:1020px){.id-maker{grid-template-columns:330px minmax(0,1fr);gap:22px}.id-maker-stage .idc-pair{transform:scale(.78);transform-origin:top center;height:392px}}
+@media(max-width:900px){.id-maker{grid-template-columns:1fr}.id-maker-preview{position:static;order:-1}.id-maker-stage .idc-pair{transform:scale(.92);transform-origin:top center;height:462px}}
+@media(max-width:720px){.id-maker-stage .idc-pair{transform:scale(.82);transform-origin:top center;height:412px}}
+@media(max-width:560px){.id-maker-2col,.id-maker-3col{grid-template-columns:1fr}.id-maker-stage .idc-pair{transform:scale(.46);transform-origin:top center;width:662px;height:232px;margin:0 auto}.id-maker-preview{padding:18px 10px 12px;overflow:hidden}}

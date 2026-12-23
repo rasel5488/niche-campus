@@ -41,8 +41,20 @@
   // নাম 22px; লম্বা নামে ধাপে ধাপে ছোট হয় যাতে এক লাইনে থাকে
   function nameSize(name) {
     const n = [...String(name || "")].length;
-    if (n <= 14) return 22;
-    return Math.max(14, Math.round(22 - (n - 14) * 0.8));
+    if (n <= 16) return 22;
+    return Math.max(11, Math.floor(22 * 16 / n));
+  }
+  // স্লোগান এক লাইনে, রঙিন শেপের ভিতরে থাকতে লম্বা হলে ছোট হয়
+  function sloganSize(slogan, base) {
+    const n = [...String(slogan || "")].length;
+    if (n <= 38) return base;
+    return Math.max(8.5, Math.round(base * 38 / n * 2) / 2);
+  }
+  // তথ্য সারি এক লাইনে: সবচেয়ে লম্বা মান অনুযায়ী ফন্ট ছোট হয়
+  function rowSize(values) {
+    const n = Math.max(...values.map((v) => [...String(v || "")].length), 1);
+    if (n <= 18) return 13.5;
+    return Math.max(10, Math.round(13.5 * 18 / n * 2) / 2);
   }
   // মাদ্রাসার নাম হেডারে: লম্বা হলে ছোট হয়
   function brandSize(name, base) {
@@ -78,7 +90,7 @@
       ["ফোন", st.guardian_mobile || st.phone || "—"],
     ];
     return `<div class="idc-name" style="top:${nameTop}px;color:${nameColor};font-size:${nameSize(st.name)}px">${esc(st.name || "—")}</div>
-      <dl class="idc-rows" style="top:${rowsTop}px;color:${rowColor}">
+      <dl class="idc-rows" style="top:${rowsTop}px;color:${rowColor};font-size:${rowSize(rows.map((r) => r[1]))}px">
         ${rows.map(([k, v]) => `<div><dt>${k}</dt><dd class="idc-colon">:</dd><dd>${esc(v)}</dd></div>`).join("")}
       </dl>`;
   }
@@ -110,13 +122,13 @@
     // ---------- ১. সবুজ ঢেউ ----------
     "green-wave": {
       front(s, st) {
-        return `<svg class="idc-bg" style="top:0" width="320" height="200" viewBox="0 0 320 200" aria-hidden="true">
-            <path d="M0 0H320V128C262 190 205 128 145 158C85 188 45 168 0 190Z" fill="#3cb54a"/>
-            <path d="M0 0H320V104C258 160 200 106 140 136C80 166 40 148 0 166Z" fill="#0b6e35"/></svg>
+        return `<svg class="idc-bg" style="top:0" width="320" height="228" viewBox="0 0 320 228" aria-hidden="true">
+            <path d="M0 0H320V152C262 214 205 152 145 182C85 212 45 192 0 214Z" fill="#3cb54a"/>
+            <path d="M0 0H320V130C258 186 200 132 140 162C80 192 40 174 0 192Z" fill="#0b6e35"/></svg>
           <div class="idc-hole"></div>
-          <div class="idc-brand" style="top:36px;color:#fff">
+          <div class="idc-brand" style="top:32px;color:#fff">
             <b style="font-size:${brandSize(s.name, 19)}px">${esc(s.name || "")}</b>
-            ${s.slogan ? `<small>${esc(s.slogan)}</small>` : ""}</div>
+            ${s.slogan ? `<small style="font-size:${sloganSize(s.slogan, 11)}px">${esc(s.slogan)}</small>` : ""}</div>
           ${photoHtml(st, "top:104px;left:95px;width:130px;height:130px;border:5px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.25)")}
           ${frontInfo(st, 256, 314, "#0b6e35", "#333")}
           <svg class="idc-bg" style="bottom:0" width="320" height="80" viewBox="0 0 320 80" aria-hidden="true">
@@ -143,14 +155,14 @@
     "navy-chevron": {
       front(s, st) {
         return `<svg class="idc-bg" style="inset:0" width="320" height="500" viewBox="0 0 300 480" preserveAspectRatio="none" aria-hidden="true">
-            <polygon fill="#b5cf4b" points="0,0 300,0 300,145 150,208 0,145"/>
-            <polygon fill="#7cc243" points="0,0 300,0 300,133 150,196 0,133"/>
-            <polygon fill="#2f9a45" points="0,0 300,0 300,120 150,183 0,120"/>
-            <polygon fill="#1c2a3a" points="0,0 300,0 300,105 150,168 0,105"/>
+            <polygon fill="#b5cf4b" points="0,0 300,0 300,158 150,220 0,158"/>
+            <polygon fill="#7cc243" points="0,0 300,0 300,146 150,208 0,146"/>
+            <polygon fill="#2f9a45" points="0,0 300,0 300,133 150,196 0,133"/>
+            <polygon fill="#1c2a3a" points="0,0 300,0 300,118 150,180 0,118"/>
             ${chevronMark(150, 40, 0.95)}</svg>
-          <div class="idc-brand" style="top:70px;color:#fff">
+          <div class="idc-brand" style="top:66px;color:#fff">
             <b style="font-size:${brandSize(s.name, 17)}px">${esc(s.name || "")}</b>
-            ${s.slogan ? `<small style="color:#7cc243">${esc(s.slogan)}</small>` : ""}</div>
+            ${s.slogan ? `<small style="color:#7cc243;font-size:${sloganSize(s.slogan, 11)}px;white-space:nowrap">${esc(s.slogan)}</small>` : ""}</div>
           ${photoHtml(st, "top:148px;left:105px;width:110px;height:110px;border:5px solid #b5cf4b;box-shadow:0 0 0 5px #fff")}
           ${frontInfo(st, 266, 310, "#1c2a3a", "#1c2a3a")}
           ${barcode("top:428px;left:54px;right:54px;height:36px")}`;
@@ -161,14 +173,14 @@
             <polygon fill="#7cc243" points="0,480 300,480 300,382 150,319 0,382"/>
             <polygon fill="#2f9a45" points="0,480 300,480 300,395 150,332 0,395"/>
             <polygon fill="#1c2a3a" points="0,480 300,480 300,410 150,347 0,410"/>
-            ${chevronMark(150, 402, 0.85)}</svg>
+            ${chevronMark(150, 394, 0.85)}</svg>
           <div style="position:absolute;top:30px;left:28px;font-size:15px;font-weight:700;color:#7cc243">শর্তাবলি</div>
           ${termsHtml("idc-terms idc-terms-dot", "top:58px;left:28px;right:28px;--idc-accent:#7cc243")}
           ${contactRows(s, st, "top:168px;left:28px;right:28px", "#1c2a3a")}
           ${signHtml("top:252px;left:70px;right:70px", "#b5cf4b")}
           <div class="idc-brand" style="top:440px;color:#fff">
             <b style="font-size:${brandSize(s.name, 16)}px">${esc(s.name || "")}</b>
-            ${s.slogan ? `<small style="color:#7cc243">${esc(s.slogan)}</small>` : ""}</div>`;
+            ${s.slogan ? `<small style="color:#7cc243;font-size:${sloganSize(s.slogan, 11)}px;white-space:nowrap">${esc(s.slogan)}</small>` : ""}</div>`;
       },
     },
 
@@ -176,12 +188,12 @@
     "green-curve": {
       front(s, st) {
         return `<svg class="idc-bg" style="inset:0" width="320" height="500" viewBox="0 0 320 500" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 182Q160 54 320 182" fill="none" stroke="#0a8a57" stroke-width="7"/>
-            <path d="M0 196Q160 68 320 196V440Q160 484 0 440Z" fill="#fff"/>
+            <path d="M0 200Q160 72 320 200" fill="none" stroke="#0a8a57" stroke-width="7"/>
+            <path d="M0 214Q160 86 320 214V440Q160 484 0 440Z" fill="#fff"/>
             <path d="M0 447Q160 491 320 447" fill="none" stroke="#0a8a57" stroke-width="6"/></svg>
-          <div class="idc-brand" style="top:26px;color:#fff">
+          <div class="idc-brand" style="top:24px;color:#fff">
             <b style="font-size:${brandSize(s.name, 23)}px">${esc(s.name || "")}</b>
-            ${s.slogan ? `<small style="font-size:12px">${esc(s.slogan)}</small>` : ""}</div>
+            ${s.slogan ? `<small style="font-size:${sloganSize(s.slogan, 12)}px">${esc(s.slogan)}</small>` : ""}</div>
           ${photoHtml(st, "top:122px;left:100px;width:120px;height:120px;border:6px solid #0a8a57")}
           ${frontInfo(st, 258, 302, "#0b7549", "#333")}
           <div class="idc-site" style="bottom:12px;color:#fff">${esc(s.website || "")}</div>`;
@@ -208,12 +220,12 @@
         return `<svg class="idc-bg" style="inset:0" width="320" height="500" viewBox="0 0 320 500" preserveAspectRatio="none" aria-hidden="true">
             <circle cx="276" cy="30" r="64" fill="#fff1e8"/>
             <circle cx="70" cy="440" r="90" fill="#fff6f0"/>
-            <circle cx="28" cy="40" r="186" fill="#ff6a00"/>
-            <circle cx="28" cy="40" r="198" fill="none" stroke="#ff6a00" stroke-width="2.5"/></svg>
+            <circle cx="28" cy="40" r="206" fill="#ff6a00"/>
+            <circle cx="28" cy="40" r="218" fill="none" stroke="#ff6a00" stroke-width="2.5"/></svg>
           <div style="position:absolute;top:24px;left:26px;color:#fff;max-width:185px">
             ${markSvg("#fff", 34)}
             <b style="display:block;margin-top:6px;font-size:${brandSize(s.name, 15)}px;line-height:1.35">${esc(s.name || "")}</b>
-            ${s.slogan ? `<small style="display:block;margin-top:2px;font-size:10px">${esc(s.slogan)}</small>` : ""}</div>
+            ${s.slogan ? `<small style="display:block;margin-top:2px;font-size:${sloganSize(s.slogan, 10)}px;white-space:nowrap">${esc(s.slogan)}</small>` : ""}</div>
           ${photoHtml(st, "top:118px;left:98px;width:124px;height:124px;border:6px solid #ff6a00;box-shadow:0 0 0 5px #fff,0 0 0 7px #ff6a00")}
           ${frontInfo(st, 262, 314, "#2b2b2b", "#333")}`;
       },
@@ -238,26 +250,26 @@
     "blue-curve": {
       front(s, st) {
         return `<svg class="idc-bg" style="inset:0" width="320" height="500" viewBox="0 0 280 444" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0,0H280V128C215,170 150,189 85,189H0Z" fill="#1a75bc"/>
-            <path d="M0,189H85C150,189 215,170 280,128V136C218,180 150,205 85,205H0Z" fill="#2d3891"/></svg>
-          <div class="idc-brand" style="top:22px;color:#fff">
+            <path d="M0,0H280V150C215,192 150,212 85,212H0Z" fill="#1a75bc"/>
+            <path d="M0,212H85C150,212 215,192 280,150V159C218,202 150,228 85,228H0Z" fill="#2d3891"/></svg>
+          <div class="idc-brand" style="top:20px;color:#fff">
             <b style="font-size:${brandSize(s.name, 21)}px">${esc(s.name || "")}</b>
-            ${s.slogan ? `<small style="font-size:12px">${esc(s.slogan)}</small>` : ""}</div>
+            ${s.slogan ? `<small style="font-size:${sloganSize(s.slogan, 12)}px">${esc(s.slogan)}</small>` : ""}</div>
           ${photoHtml(st, "top:120px;left:96px;width:128px;height:128px;border:6px solid #2d3891;box-shadow:0 0 0 6px #fff")}
           ${frontInfo(st, 258, 302, "#2d3891", "#3c3c3c")}`;
       },
       back(s, st) {
         return `<svg class="idc-bg" style="inset:0" width="320" height="500" viewBox="0 0 280 444" preserveAspectRatio="none" aria-hidden="true">
             <rect x="32" y="20" width="210" height="28" fill="#1a75bc"/>
-            <path d="M0,395C50,350 130,328 200,326C240,325 262,327 280,330V444H0Z" fill="#2d3891"/>
-            <path d="M0,405C50,355 130,340 200,345C240,344 262,346 280,349V444H0Z" fill="#1a75bc"/></svg>
+            <path d="M0,378C50,334 130,312 200,310C240,309 262,311 280,314V444H0Z" fill="#2d3891"/>
+            <path d="M0,390C50,340 130,326 200,330C240,329 262,331 280,334V444H0Z" fill="#1a75bc"/></svg>
           <div class="idc-terms-title" style="top:27px;color:#fff;font-size:15px">শর্তাবলি</div>
           ${termsHtml("idc-terms idc-terms-dot", "top:66px;left:26px;right:26px;--idc-accent:#2d3891")}
           ${contactRows(s, st, "top:178px;left:40px;right:26px", "#3c3c3c")}
           ${signHtml("top:262px;left:80px;right:80px", "#444")}
-          <div style="position:absolute;left:218px;top:398px;width:62px;height:62px;background:#f6f6f6;border:1.5px solid #2d3891;display:flex;align-items:center;justify-content:center">
+          <div style="position:absolute;left:232px;top:404px;width:62px;height:62px;background:#f6f6f6;border:1.5px solid #2d3891;display:flex;align-items:center;justify-content:center">
             ${s.logo_data ? `<img src="${esc(s.logo_data)}" alt="" style="width:100%;height:100%;object-fit:contain">` : markSvg("#2d3891", 34)}</div>
-          <div style="position:absolute;right:92px;bottom:34px;text-align:right;color:#fff;max-width:200px">
+          <div style="position:absolute;right:100px;bottom:30px;text-align:right;color:#fff;max-width:188px">
             <b style="display:block;font-size:${brandSize(s.name, 16)}px;line-height:1.3">${esc(s.name || "")}</b>
             ${s.slogan ? `<small style="display:block;font-size:10px">${esc(s.slogan)}</small>` : ""}</div>`;
       },
@@ -267,15 +279,15 @@
     "blue-wave": {
       front(s, st) {
         const g = "idcbg" + (++uid);
-        return `<svg class="idc-bg" style="top:0" width="320" height="260" viewBox="0 0 320 260" aria-hidden="true">
+        return `<svg class="idc-bg" style="top:0" width="320" height="284" viewBox="0 0 320 284" aria-hidden="true">
             <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stop-color="#2a6bff"/><stop offset="1" stop-color="#0d3fc8"/></linearGradient></defs>
-            <path d="M0 0H320V180Q160 306 0 180Z" fill="#7db4ff"/>
-            <path d="M0 0H320V152Q160 262 0 152Z" fill="url(#${g})"/></svg>
+            <path d="M0 0H320V198Q160 332 0 198Z" fill="#7db4ff"/>
+            <path d="M0 0H320V172Q160 288 0 172Z" fill="url(#${g})"/></svg>
           <div style="position:absolute;top:22px;left:10px;right:10px;display:flex;justify-content:center;align-items:center;gap:8px;color:#fff">
             ${markSvg("#fff", 26)}
             <b style="font-size:${brandSize(s.name, 16)}px;line-height:1.3">${esc(s.name || "")}</b></div>
-          ${s.slogan ? `<div style="position:absolute;top:56px;left:0;right:0;text-align:center;color:#dbeafe;font-size:11px">${esc(s.slogan)}</div>` : ""}
+          ${s.slogan ? `<div style="position:absolute;top:54px;left:0;right:0;text-align:center;color:#dbeafe;font-size:${sloganSize(s.slogan, 11)}px;white-space:nowrap">${esc(s.slogan)}</div>` : ""}
           ${photoHtml(st, "top:128px;left:94px;width:132px;height:132px;border:5px solid #2a6bff;box-shadow:0 0 0 7px #fff,0 10px 24px rgba(13,63,200,.35)")}
           ${frontInfo(st, 284, 336, "#14224a", "#2b3348")}
           <svg class="idc-bg" style="bottom:0" width="320" height="40" viewBox="0 0 320 40" aria-hidden="true">
@@ -327,7 +339,7 @@
       <link rel="preconnect" href="https://fonts.googleapis.com">
       <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
       <link href="https://fonts.maateen.me/kalpurush/font.css" rel="stylesheet">
-      <link rel="stylesheet" href="${location.origin}/id-cards.css?v=2">
+      <link rel="stylesheet" href="${location.origin}/id-cards.css?v=3">
       <style>
         @page { size: 54mm 85.6mm; margin: 0; }
         body { margin: 0; background: #fff; }
@@ -346,7 +358,7 @@
   async function downloadPng(student, settings, templateKey) {
     const key = KEYS.includes(templateKey) ? templateKey : "green-wave";
     const s = settings || {}, st = student || {};
-    const css = await (await fetch("/id-cards.css?v=2")).text();
+    const css = await (await fetch("/id-cards.css?v=3")).text();
     for (const side of ["front", "back"]) {
       const cardHtml =
         `<div xmlns="http://www.w3.org/1999/xhtml" class="idc-card idc-${key}" ` +
