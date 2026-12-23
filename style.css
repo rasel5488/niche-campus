@@ -168,118 +168,21 @@ section[id],#lead-form{scroll-margin-top:84px}
 @keyframes vt-in{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 
-/* টেমপ্লেট গ্যালারি (স্কুল/মাদ্রাসা পেজ) — শুধু গ্রাহকের দেখার অংশ */
-.tpl-filters{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:34px}
-.tpl-filter{padding:9px 24px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-family:inherit;font-weight:700;font-size:.98rem;color:var(--muted);cursor:pointer}
-.tpl-filter[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff}
-.tpl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
-.tpl-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .25s,transform .25s,border-color .25s}
-.tpl-card:hover{box-shadow:var(--shadow);transform:translateY(-3px);border-color:#a9c8b8}
-.tpl-card[hidden]{display:none}
-.tpl-mock{border-bottom:1px solid var(--line);background:#fff;font-size:.72rem;line-height:1.35}
-.tpl-strip{display:flex;justify-content:space-between;gap:8px;background:var(--tpl);color:#fff;padding:4px 10px;font-weight:600}
-.tpl-head{display:flex;align-items:center;gap:8px;padding:8px 10px}
-.tpl-logo{width:26px;height:26px;flex:none;border-radius:7px;background:var(--tpl);position:relative}
-.tpl-logo::after{content:"";position:absolute;inset:7px 6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
-.tpl-inst{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-weight:700;color:var(--navy);font-size:.86rem;display:flex;flex-direction:column}
-.tpl-inst small{font-family:"Hind Siliguri",sans-serif;font-weight:600;color:var(--muted);font-size:.66rem}
-.tpl-menu{display:flex;gap:12px;padding:5px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-weight:700;color:var(--tpl);white-space:nowrap;overflow:hidden}
-.tpl-hero{position:relative;aspect-ratio:16/8.2;overflow:hidden}
-.tpl-hero img{width:100%;height:100%;object-fit:cover;display:block}
-.tpl-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,32,24,.72),rgba(3,32,24,.12) 65%)}
-.tpl-center .tpl-hero::after{background:linear-gradient(180deg,rgba(3,32,24,.08),rgba(3,32,24,.68))}
-.tpl-hero-text{position:absolute;z-index:1;left:12px;right:12px;bottom:12px;color:#fff;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
-.tpl-center .tpl-hero-text{align-items:center;text-align:center}
-.tpl-hero-text b{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1rem}
-.tpl-hero-text i{font-style:normal;background:var(--tpl-a);color:#fff;font-weight:700;padding:3px 12px;border-radius:7px;margin-top:5px}
-.tpl-stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:8px 6px;background:var(--green-soft)}
-.tpl-stats span{display:flex;flex-direction:column;color:var(--tpl)}
-.tpl-stats small{color:var(--muted)}
-.tpl-meta{padding:20px;display:flex;flex-direction:column;gap:14px;flex:1}
-.tpl-meta h3{font-size:1.12rem}
-.tpl-code{color:var(--orange-dark);font-size:.92rem}
-.tpl-meta p{color:var(--muted);font-size:.95rem;margin-top:5px}
-.tpl-tag{display:inline-block;background:var(--green-soft);color:var(--green-dark);font-weight:700;font-size:.8rem;padding:2px 11px;border-radius:999px;margin-right:4px}
+/* লাইভ নমুনা বোতাম ও পুরনো প্রিভিউ বার্তা */
 .tpl-btns{display:flex;gap:10px;margin-top:auto;flex-wrap:wrap}
 .tpl-btns .btn{padding:10px 18px;font-size:.95rem;flex:1;white-space:nowrap}
-.tpl-note{text-align:center;color:var(--muted);max-width:760px;margin:36px auto 0}
 .tpl-chosen{background:var(--green-soft);border:1px solid #a9c8b8;border-radius:var(--radius-btn);padding:12px 16px;font-weight:700;color:var(--green-dark)}
-/* টেমপ্লেট প্রিভিউ পেজ (/preview) — নতুন ট্যাবে পুরো স্ক্রিন */
-.tpl-preview-bar{position:sticky;top:0;z-index:90;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--green-dark);color:#fff;padding:10px 18px}
-.tpl-preview-back{color:#fff;font-weight:700;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:6px 16px}
-.tpl-preview-back:hover{border-color:var(--orange);color:#ffb25e}
-.tpl-preview-wrap{background:var(--slate)}
 .tpl-preview-error{max-width:640px;margin:0 auto;padding:90px 20px;text-align:center}
 .tpl-preview-error h1{margin-bottom:14px}
 .tpl-preview-error p{color:var(--muted);margin-bottom:22px}
 .tpl-preview-error .btn{margin:4px}
-.tpl-preview-bar strong{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.05rem}
-.tpl-preview-bar .spacer{flex:1}
-.tpl-device{display:flex;border:1px solid rgba(255,255,255,.4);border-radius:999px;overflow:hidden}
-.tpl-device button{background:none;border:0;color:#fff;font-family:inherit;font-weight:700;padding:7px 18px;cursor:pointer}
-.tpl-device button[aria-pressed="true"]{background:var(--orange)}
-.tpl-swatches{display:flex;align-items:center;gap:7px;font-weight:600}
-.tpl-swatch{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.55);cursor:pointer;padding:0}
-.tpl-swatch[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px var(--orange)}
-.tpl-preview-bar .btn{padding:9px 20px;font-size:.95rem}
-.tpl-demo{margin:0;background:#fff;width:100%;max-width:none;transition:max-width .3s ease}
-.tpl-demo.mobile{max-width:400px;margin:0 auto;box-shadow:0 18px 50px rgba(18,49,78,.22)}
-.tpl-demo .tpl-strip{font-size:.85rem;padding:7px 16px}
-.tpl-demo .tpl-head{padding:16px 20px;gap:13px}
-.tpl-demo .tpl-logo{width:48px;height:48px;border-radius:12px}
-.tpl-demo .tpl-logo::after{inset:13px 11px;border-width:3px}
-.tpl-demo .tpl-inst{font-size:1.45rem}
-.tpl-demo .tpl-inst small{font-size:.9rem}
-.tpl-demo .tpl-menu{font-size:.95rem;padding:10px 20px;gap:22px}
-.tpl-demo .tpl-menu button{background:none;border:0;font:inherit;font-weight:700;color:var(--tpl);cursor:pointer;padding:2px 0;border-bottom:3px solid transparent}
-.tpl-demo .tpl-menu button[aria-current="page"]{border-bottom-color:var(--tpl-a)}
-.tpl-demo-body{padding:0}
-.tpl-demo .tpl-hero{aspect-ratio:16/6.4}
-.tpl-demo .tpl-hero-text{left:26px;right:26px;bottom:26px;gap:5px}
-.tpl-demo .tpl-hero-text b{font-size:1.9rem}
-.tpl-demo .tpl-hero-text small{font-size:1.02rem}
-.tpl-demo .tpl-hero-text i{padding:9px 22px;border-radius:10px;font-size:.98rem}
-.tpl-demo .tpl-stats{font-size:1rem;padding:18px 10px}
-.tpl-demo-sec{padding:34px 26px 12px;max-width:1200px;margin:0 auto}
-.tpl-demo-sec h3{color:var(--tpl);font-size:1.35rem;margin-bottom:10px}
-.tpl-demo-sec p{color:var(--muted)}
-.tpl-demo-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
-.tpl-demo-cards article{border:1px solid var(--line);border-radius:12px;padding:16px}
-.tpl-demo-cards b{color:var(--navy)}
-.tpl-demo-cards small{display:block;color:var(--muted)}
-.tpl-demo-list{list-style:none;display:grid;gap:10px;margin-top:12px}
-.tpl-demo-list li{border:1px solid var(--line);border-left:5px solid var(--tpl-a);border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.tpl-demo-list small{color:var(--muted);font-weight:600}
-.tpl-demo table{width:100%;border-collapse:collapse;margin-top:12px}
-.tpl-demo th,.tpl-demo td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
-.tpl-demo th{color:var(--muted)}
-.tpl-about{display:grid;grid-template-columns:1fr 1.2fr;gap:22px;align-items:center;margin-top:14px}
-.tpl-about img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block}
-.tpl-about p{margin-bottom:12px}
-.tpl-teachers{grid-template-columns:repeat(4,1fr)}
-.tpl-teachers article{text-align:center}
-.tpl-avatar{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:var(--tpl);color:#fff;font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.5rem;font-weight:700}
-.tpl-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
-.tpl-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
-.tpl-cta{margin:34px auto 4px;max-width:1148px;background:var(--tpl);color:#fff;border-radius:16px;padding:38px 26px;text-align:center}
-.tpl-cta b{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.8rem;display:block}
-.tpl-cta p{color:rgba(255,255,255,.88);margin:10px auto 20px;max-width:560px}
-.tpl-cta span{display:inline-block;background:var(--tpl-a);color:#fff;font-weight:700;padding:12px 30px;border-radius:10px}
-.tpl-footer{margin-top:34px;background:var(--tpl);color:#fff;padding:34px 26px 26px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
-.tpl-footer b{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.25rem}
-.tpl-footer small{color:rgba(255,255,255,.82)}
-.tpl-footer nav{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;font-weight:700;margin:8px 0}
-.tpl-demo.mobile .tpl-about{grid-template-columns:1fr}
-.tpl-demo.mobile .tpl-teachers{grid-template-columns:1fr 1fr}
-.tpl-demo.mobile .tpl-gallery{grid-template-columns:1fr 1fr}
-.tpl-demo.mobile .tpl-cta{margin:28px 16px 4px;padding:30px 18px}
-.tpl-demo.mobile .tpl-cta b{font-size:1.45rem}
-@media(max-width:640px){.tpl-about{grid-template-columns:1fr}.tpl-teachers{grid-template-columns:1fr 1fr}.tpl-gallery{grid-template-columns:1fr 1fr}.tpl-demo-cards{grid-template-columns:1fr}}
-.tpl-demo.mobile .tpl-menu{gap:14px;overflow-x:auto}
-.tpl-demo.mobile .tpl-inst{font-size:1.12rem}
-.tpl-demo.mobile .tpl-hero{aspect-ratio:4/3.4}
-.tpl-demo.mobile .tpl-hero-text b{font-size:1.35rem}
-.tpl-demo.mobile .tpl-demo-cards{grid-template-columns:1fr}
-.tpl-demo.mobile .tpl-stats{font-size:.86rem}
-@media(max-width:960px){.tpl-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.tpl-grid{grid-template-columns:1fr}.tpl-preview-bar{gap:9px;padding:10px 12px}.tpl-cta{margin-left:16px;margin-right:16px}}
+/* স্কুল/মাদ্রাসা পেজ: একটাই আসল লাইভ নমুনা */
+.live-system{display:grid;grid-template-columns:1.15fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);overflow:hidden;box-shadow:var(--shadow)}
+.live-system-media{position:relative;min-height:320px}
+.live-system-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.live-system-badge{position:absolute;top:16px;left:16px;background:var(--orange);color:#fff;font-weight:700;font-size:.85rem;padding:5px 14px;border-radius:999px}
+.live-system-body{padding:38px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.live-system-body h3{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.6rem;color:var(--navy)}
+.live-system-body p{color:var(--muted)}
+.live-system-btns{margin-top:10px}
+@media(max-width:860px){.live-system{grid-template-columns:1fr}.live-system-media{min-height:230px}.live-system-body{padding:26px}}

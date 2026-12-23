@@ -89,204 +89,29 @@
     revealEls.forEach(function (el) { el.classList.add("in", "reveal-now"); });
   }
 
-  // টেমপ্লেট গ্যালারি (স্কুল/মাদ্রাসা পেজ) — কার্ড HTML-এ, প্রিভিউ নতুন ট্যাবে /preview পেজে
-  var TPL = {
-    school: { type: "স্কুল", label: "স্কুল টেমপ্লেট", teacher: "শিক্ষক", items: {
-      "SCH-০১": { name: "সবুজ প্রাঙ্গণ", inst: "শহীদ স্মৃতি উচ্চ বিদ্যালয়", slogan: "শিক্ষা, শৃঙ্খলা ও মানবিকতা", img: "/images/school-campus.webp", c: "#04543f", a: "#ff8a00", layout: "left" },
-      "SCH-০২": { name: "নীল আকাশ", inst: "নতুন দিগন্ত উচ্চ বিদ্যালয়", slogan: "প্রতিটি শিশুর উজ্জ্বল ভবিষ্যৎ", img: "/images/tpl-classroom.webp", c: "#12314e", a: "#ff8a00", layout: "center" },
-      "SCH-০৩": { name: "ঐতিহ্য", inst: "আলোকিত বিদ্যাপীঠ", slogan: "ঐতিহ্যের ভিত্তিতে আগামীর শিক্ষা", img: "/images/tpl-building.webp", c: "#5b3a1e", a: "#c98a2d", layout: "left" },
-      "SCH-০৪": { name: "সকালের আলো", inst: "সূর্যোদয় মাধ্যমিক বিদ্যালয়", slogan: "সহজ, সুন্দর, সবার জন্য শিক্ষা", img: "/images/tpl-courtyard.webp", c: "#0e7490", a: "#ff8a00", layout: "center" },
-      "SCH-০৫": { name: "বইয়ের পাতা", inst: "জ্ঞানালোক উচ্চ বিদ্যালয়", slogan: "বই পড়ি, মানুষ হই", img: "/images/tpl-library.webp", c: "#3d348b", a: "#e0a100", layout: "left" },
-      "SCH-০৬": { name: "খেলার মাঠ", inst: "প্রাণবন্ত বিদ্যানিকেতন", slogan: "পড়াশোনার পাশাপাশি খেলাধুলা", img: "/images/id-cards-photo.webp", c: "#047857", a: "#f59e0b", layout: "center" }
-    } },
-    madrasa: { type: "মাদ্রাসা", label: "মাদ্রাসা টেমপ্লেট", teacher: "উস্তাদ", items: {
-      "MAD-০১": { name: "নূরের আলো", inst: "জামিয়া নূরুল হুদা মাদ্রাসা", slogan: "কুরআন ও সুন্নাহর আলোকে শিক্ষা", img: "/images/madrasa-campus.webp", c: "#04543f", a: "#ff8a00", layout: "left" },
-      "MAD-০২": { name: "সবুজ গম্বুজ", inst: "দারুল ইলম মাদ্রাসা", slogan: "দ্বীনি ও আধুনিক শিক্ষার সমন্বয়", img: "/images/tpl-building.webp", c: "#065f46", a: "#e0a100", layout: "center" },
-      "MAD-০৩": { name: "দারসঘর", inst: "মাদ্রাসা-ই-নূরানী", slogan: "উস্তাদের সান্নিধ্যে ইলম অর্জন", img: "/images/tpl-classroom.webp", c: "#5b3a1e", a: "#c98a2d", layout: "left" },
-      "MAD-০৪": { name: "প্রশান্তি", inst: "আল-হুদা মাদ্রাসা", slogan: "শান্ত পরিবেশে দ্বীনি শিক্ষা", img: "/images/tpl-courtyard.webp", c: "#0e7490", a: "#ff8a00", layout: "center" },
-      "MAD-০৫": { name: "কিতাবঘর", inst: "কুতুবখানা মাদ্রাসা", slogan: "কিতাবের জগতে প্রতিদিনের সফর", img: "/images/tpl-library.webp", c: "#12314e", a: "#e0a100", layout: "left" },
-      "MAD-০৬": { name: "ফজরের আলো", inst: "ফজরুল ইসলাম মাদ্রাসা", slogan: "ভোরের আলোর মতো নির্মল শিক্ষা", img: "/images/madrasa-campus.webp", c: "#047857", a: "#f59e0b", layout: "center" }
-    } }
+  // স্কুল/মাদ্রাসা পেজের "এই সিস্টেমটি চাই" — পছন্দসহ যোগাযোগ ফর্মে
+  var SYSTEM_CHOICE = {
+    school: { text: "স্কুল ম্যানেজমেন্ট সিস্টেম — নমুনা প্রতিষ্ঠান শহীদ স্মৃতি উচ্চ বিদ্যালয়", type: "স্কুল" },
+    madrasa: { text: "মাদ্রাসা ম্যানেজমেন্ট সিস্টেম — নমুনা প্রতিষ্ঠান জামিয়া নূরুল হুদা মাদ্রাসা", type: "মাদ্রাসা" }
   };
-  var TPL_COLORS = [
-    { name: "পান্না", c: "#04543f", a: "#ff8a00" },
-    { name: "নেভি", c: "#12314e", a: "#ff8a00" },
-    { name: "টিল", c: "#0e7490", a: "#f59e0b" },
-    { name: "বেগুনি", c: "#3d348b", a: "#e0a100" }
-  ];
-  function tplChoose(cat, code) {
-    var t = TPL[cat].items[code];
-    try {
-      sessionStorage.setItem("pa_template", JSON.stringify({
-        text: t.name + " (" + code + ") — " + TPL[cat].label, type: TPL[cat].type
-      }));
-    } catch (err) {}
-    location.href = "/#contact";
-  }
-  document.querySelectorAll("[data-template-gallery]").forEach(function (gal) {
-    var cat = gal.getAttribute("data-template-gallery");
-    gal.querySelectorAll(".tpl-filter").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        gal.querySelectorAll(".tpl-filter").forEach(function (b) {
-          b.setAttribute("aria-pressed", String(b === btn));
-        });
-        var f = btn.getAttribute("data-filter");
-        gal.querySelectorAll(".tpl-card").forEach(function (card) {
-          card.hidden = f !== "সব" && card.getAttribute("data-style") !== f;
-        });
-      });
-    });
-    gal.querySelectorAll("[data-tpl-choose]").forEach(function (btn) {
-      btn.addEventListener("click", function () { tplChoose(cat, btn.getAttribute("data-tpl-choose")); });
+  document.querySelectorAll("[data-system-choose]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var choice = SYSTEM_CHOICE[btn.getAttribute("data-system-choose")];
+      if (choice) {
+        try { sessionStorage.setItem("pa_template", JSON.stringify(choice)); } catch (err) {}
+      }
+      location.href = "/#contact";
     });
   });
-  function tplDemoPage(cat, t, page) {
-    var teacher = TPL[cat].teacher;
-    if (page === "about") return '<div class="tpl-demo-sec"><h3>আমাদের সম্পর্কে</h3><p>' + t.inst +
-      ' — প্রতিষ্ঠানের ইতিহাস, লক্ষ্য ও উদ্দেশ্য এখানে আপনার লেখা দিয়ে সাজানো হবে। প্রতিষ্ঠাতা ও পরিচালনা পর্ষদের পরিচিতিও এই পেজে থাকবে।</p>' +
-      '<div class="tpl-demo-cards"><article><b>আমাদের লক্ষ্য</b><small>প্রতিষ্ঠানের লক্ষ্য এখানে বসবে</small></article>' +
-      '<article><b>আমাদের বৈশিষ্ট্য</b><small>বিশেষ সুবিধাগুলো এখানে বসবে</small></article>' +
-      '<article><b>ভর্তি তথ্য</b><small>ভর্তির নিয়ম ও সময় এখানে বসবে</small></article></div></div>';
-    if (page === "teachers") return '<div class="tpl-demo-sec"><h3>' + teacher + ' পরিচিতি</h3><p>সকল ' + teacher +
-      'দের ছবি, নাম ও যোগ্যতা এখানে সাজানো থাকবে।</p><div class="tpl-demo-cards">' +
-      [1, 2, 3].map(function () {
-        return '<article><b>' + teacher + 'ের নাম</b><small>পদবি ও যোগ্যতা এখানে বসবে</small></article>';
-      }).join("") + '</div></div>';
-    if (page === "notice") return '<div class="tpl-demo-sec"><h3>নোটিশ বোর্ড</h3><ul class="tpl-demo-list">' +
-      '<li><span>ভর্তি বিজ্ঞপ্তি</span><small>তারিখ বসবে</small></li>' +
-      '<li><span>পরীক্ষার সময়সূচি</span><small>তারিখ বসবে</small></li>' +
-      '<li><span>ছুটির ঘোষণা</span><small>তারিখ বসবে</small></li></ul></div>';
-    if (page === "result") return '<div class="tpl-demo-sec"><h3>ফলাফল</h3><p>পরীক্ষার ফলাফল এখানে প্রকাশ করা হবে, অভিভাবক লগইনেও দেখা যাবে।</p>' +
-      '<table><tr><th>শ্রেণি / জামাত</th><th>মোট শিক্ষার্থী</th><th>পাসের হার</th></tr>' +
-      '<tr><td>তথ্য বসবে</td><td>—</td><td>—</td></tr><tr><td>তথ্য বসবে</td><td>—</td><td>—</td></tr></table></div>';
-    if (page === "contact") return '<div class="tpl-demo-sec"><h3>যোগাযোগ</h3><ul class="tpl-demo-list">' +
-      '<li><span>ঠিকানা</span><small>প্রতিষ্ঠানের ঠিকানা বসবে</small></li>' +
-      '<li><span>মোবাইল</span><small>নম্বর বসবে</small></li>' +
-      '<li><span>ইমেইল</span><small>ইমেইল বসবে</small></li></ul></div>';
-    var isMadrasa = cat === "madrasa";
-    var features = isMadrasa ?
-      [["অভিজ্ঞ উস্তাদ", "যোগ্য ও অভিজ্ঞ উস্তাদদের তত্ত্বাবধানে পাঠদান"], ["দ্বীনি পরিবেশ", "কুরআন-সুন্নাহর আলোকে আমল ও আখলাকের চর্চা"],
-       ["হিফজ ও নাজেরা", "যত্নসহকারে কুরআন শিক্ষার ব্যবস্থা"], ["কিতাবঘর", "শিক্ষার্থীদের জন্য সমৃদ্ধ কিতাবের সংগ্রহ"],
-       ["নিরাপদ আবাসন", "শিক্ষার্থীদের জন্য নিরাপদ ও যত্নশীল পরিবেশ"], ["অনলাইন ফলাফল", "অভিভাবক লগইনে ফলাফল ও হাজিরা দেখা যায়"]] :
-      [["অভিজ্ঞ শিক্ষক", "যোগ্য ও অভিজ্ঞ শিক্ষকদের তত্ত্বাবধানে পাঠদান"], ["আধুনিক ক্লাসরুম", "আলো-বাতাসপূর্ণ সুন্দর শ্রেণিকক্ষ"],
-       ["সমৃদ্ধ লাইব্রেরি", "শিক্ষার্থীদের জন্য বইয়ের বিশাল সংগ্রহ"], ["খেলাধুলা", "পড়াশোনার পাশাপাশি খেলাধুলা ও সাংস্কৃতিক চর্চা"],
-       ["নিরাপদ ক্যাম্পাস", "শিক্ষার্থীদের জন্য নিরাপদ ও যত্নশীল পরিবেশ"], ["অনলাইন ফলাফল", "অভিভাবক লগইনে ফলাফল ও হাজিরা দেখা যায়"]];
-    var notices = isMadrasa ?
-      [["নতুন শিক্ষাবর্ষে ভর্তি বিজ্ঞপ্তি", "০১ জানুয়ারি (নমুনা)"], ["বার্ষিক পরীক্ষার সময়সূচি প্রকাশ", "১৫ জানুয়ারি (নমুনা)"], ["অভিভাবক সমাবেশের ঘোষণা", "২০ জানুয়ারি (নমুনা)"]] :
-      [["নতুন শিক্ষাবর্ষে ভর্তি বিজ্ঞপ্তি", "০১ জানুয়ারি (নমুনা)"], ["বার্ষিক পরীক্ষার সময়সূচি প্রকাশ", "১৫ জানুয়ারি (নমুনা)"], ["অভিভাবক সমাবেশের ঘোষণা", "২০ জানুয়ারি (নমুনা)"]];
-    var gallery = ["/images/tpl-building.webp", "/images/tpl-classroom.webp", "/images/tpl-library.webp",
-      "/images/tpl-courtyard.webp", t.img, "/images/id-cards-photo.webp"];
-    return '<div class="tpl-hero"><img src="' + t.img + '" alt="">' +
-      '<span class="tpl-hero-text"><b>' + t.inst + '</b><small>' + t.slogan + '</small><i>ভর্তি আবেদন করুন</i></span></div>' +
-      '<div class="tpl-stats"><span><b>শিক্ষার্থী</b><small>সংখ্যা বসবে</small></span><span><b>' + teacher +
-      '</b><small>সংখ্যা বসবে</small></span><span><b>পাসের হার</b><small>ফলাফল বসবে</small></span></div>' +
-      '<div class="tpl-demo-sec"><h3>স্বাগতম</h3><p>' + t.inst + '-এ আপনাকে স্বাগতম। প্রতিষ্ঠানের পরিচিতি এখানে আপনার লেখা দিয়ে সাজানো হবে।</p></div>' +
-      '<div class="tpl-demo-sec"><h3>নোটিশ বোর্ড</h3><ul class="tpl-demo-list">' +
-      notices.map(function (n) { return '<li><span>' + n[0] + '</span><small>' + n[1] + '</small></li>'; }).join("") +
-      '</ul></div>' +
-      '<div class="tpl-demo-sec"><h3>আমাদের সম্পর্কে</h3><div class="tpl-about"><img src="/images/tpl-building.webp" alt="">' +
-      '<div><p>' + t.inst + ' — প্রতিষ্ঠানের ইতিহাস, লক্ষ্য ও উদ্দেশ্য এখানে আপনার লেখা দিয়ে সাজানো হবে। ' +
-      'কবে প্রতিষ্ঠিত, কতজন শিক্ষার্থী পড়ে, কী কী বিভাগ আছে — সব তথ্য এই অংশে সুন্দরভাবে তুলে ধরা হবে।</p>' +
-      '<p>প্রতিষ্ঠাতা ও পরিচালনা পর্ষদের পরিচিতিও এখানে থাকবে। লেখা ও ছবি আপনি যেভাবে দেবেন, সেভাবেই বসবে।</p></div></div></div>' +
-      '<div class="tpl-demo-sec"><h3>কেন আমাদের প্রতিষ্ঠান</h3><div class="tpl-demo-cards">' +
-      features.map(function (f) { return '<article><b>' + f[0] + '</b><small>' + f[1] + '</small></article>'; }).join("") +
-      '</div></div>' +
-      '<div class="tpl-demo-sec"><h3>' + teacher + ' পরিচিতি</h3><div class="tpl-demo-cards tpl-teachers">' +
-      [1, 2, 3, 4].map(function () {
-        return '<article><span class="tpl-avatar">' + teacher.charAt(0) + '</span><b>' + teacher +
-          'ের নাম</b><small>পদবি ও যোগ্যতা এখানে বসবে</small></article>';
-      }).join("") + '</div></div>' +
-      '<div class="tpl-demo-sec"><h3>ছবি গ্যালারি</h3><div class="tpl-gallery">' +
-      gallery.map(function (src) { return '<img src="' + src + '" alt="" loading="lazy">'; }).join("") +
-      '</div></div>' +
-      '<div class="tpl-cta"><b>ভর্তি চলছে</b><p>নতুন শিক্ষাবর্ষে ভর্তির আবেদন অনলাইনেই করা যাবে। আসন সীমিত, আজই আবেদন করুন।</p>' +
-      '<span>ভর্তি আবেদন করুন</span></div>' +
-      '<div class="tpl-demo-sec"><h3>যোগাযোগ</h3><ul class="tpl-demo-list">' +
-      '<li><span>ঠিকানা</span><small>প্রতিষ্ঠানের ঠিকানা বসবে</small></li>' +
-      '<li><span>মোবাইল</span><small>নম্বর বসবে</small></li>' +
-      '<li><span>ইমেইল</span><small>ইমেইল বসবে</small></li></ul></div>' +
-      '<footer class="tpl-footer"><b>' + t.inst + '</b><small>' + t.slogan + '</small>' +
-      '<nav><span>হোম</span><span>আমাদের সম্পর্কে</span><span>' + teacher + '</span><span>নোটিশ</span><span>ফলাফল</span><span>যোগাযোগ</span></nav>' +
-      '<small>© ' + t.inst + ' — সর্বস্বত্ব সংরক্ষিত (নমুনা)</small></footer>';
+  // পুরনো /preview লিংক — ডিজাইন গ্যালারি আর নেই, আসল সিস্টেমের পেজে পাঠানো হয়
+  var previewRoot = document.querySelector("[data-preview-root]");
+  if (previewRoot) {
+    document.title = "প্রিভিউ — পাঠাঙ্গন";
+    previewRoot.innerHTML = '<div class="tpl-preview-error"><h1>এই প্রিভিউ লিংকটি আর চালু নেই</h1>' +
+      '<p>এখন আমাদের আসল স্কুল ও মাদ্রাসা সিস্টেমের লাইভ নমুনা সরাসরি দেখতে পারবেন।</p>' +
+      '<p><a class="btn btn-primary" href="/school">স্কুল সিস্টেম দেখুন</a> ' +
+      '<a class="btn btn-ghost" href="/madrasa">মাদ্রাসা সিস্টেম দেখুন</a></p></div>';
   }
-  // /preview পেজ — নতুন ট্যাবে পুরো স্ক্রিনে টেমপ্লেটের আসল সাইটের মতো প্রিভিউ
-  function tplCodeFromSlug(cat, slug) {
-    var m = /^(sch|mad)-(\d{2})$/.exec(slug || "");
-    if (!m) return null;
-    if (cat === "school" && m[1] !== "sch") return null;
-    if (cat === "madrasa" && m[1] !== "mad") return null;
-    var bn = "০১২৩৪৫৬৭৮৯";
-    return m[1].toUpperCase() + "-" + m[2].split("").map(function (d) { return bn[Number(d)]; }).join("");
-  }
-  function tplInitPreviewPage() {
-    var root = document.querySelector("[data-preview-root]");
-    if (!root) return;
-    var q = new URLSearchParams(location.search);
-    var cat = q.get("cat");
-    var code = tplCodeFromSlug(cat, q.get("code"));
-    if (!TPL[cat] || !code || !TPL[cat].items[code]) {
-      document.title = "ডিজাইন পাওয়া যায়নি — পাঠাঙ্গন";
-      root.innerHTML = '<div class="tpl-preview-error"><h1>এই ডিজাইনটি পাওয়া যায়নি</h1>' +
-        '<p>লিংকটি হয়তো ভুল বা পুরনো। গ্যালারি থেকে পছন্দের ডিজাইনটি আবার বেছে নিন।</p>' +
-        '<p><a class="btn btn-primary" href="/school">স্কুল ডিজাইন দেখুন</a> ' +
-        '<a class="btn btn-ghost" href="/madrasa">মাদ্রাসা ডিজাইন দেখুন</a></p></div>';
-      return;
-    }
-    var t = TPL[cat].items[code];
-    document.title = t.name + " (" + code + ") — ডিজাইন প্রিভিউ | পাঠাঙ্গন";
-    var pages = [["home", "হোম"], ["about", "আমাদের সম্পর্কে"], ["teachers", TPL[cat].teacher],
-      ["notice", "নোটিশ"], ["result", "ফলাফল"], ["contact", "যোগাযোগ"]];
-    root.innerHTML =
-      '<div class="tpl-preview-bar">' +
-      '<a class="tpl-preview-back" href="/' + cat + '">← গ্যালারিতে ফিরুন</a>' +
-      '<strong>' + t.name + ' <span class="tpl-code">' + code + '</span></strong>' +
-      '<span class="tpl-device"><button type="button" data-device="desktop" aria-pressed="true">ডেস্কটপ</button>' +
-      '<button type="button" data-device="mobile" aria-pressed="false">মোবাইল</button></span>' +
-      '<span class="tpl-swatches">রঙ: ' + TPL_COLORS.map(function (col, i) {
-        return '<button type="button" class="tpl-swatch" data-color="' + i + '" aria-pressed="' +
-          String(col.c === t.c) + '" aria-label="' + col.name + ' রঙ" title="' + col.name +
-          '" style="background:' + col.c + '"></button>';
-      }).join("") + '</span><span class="spacer"></span>' +
-      '<button type="button" class="btn btn-primary" data-tpl-choose-preview>এই ডিজাইনটি চাই</button></div>' +
-      '<div class="tpl-preview-wrap"><div class="tpl-demo tpl-' + t.layout + '" style="--tpl:' + t.c + ';--tpl-a:' + t.a + '">' +
-      '<div class="tpl-strip"><span>ফোন ও ইমেইল এখানে বসবে</span><span>অ্যাকাউন্ট</span></div>' +
-      '<div class="tpl-head"><span class="tpl-logo"></span><span class="tpl-inst">' + t.inst +
-      '<small>' + t.slogan + '</small></span></div>' +
-      '<nav class="tpl-menu">' + pages.map(function (pg, i) {
-        return '<button type="button" data-page="' + pg[0] + '"' +
-          (i === 0 ? ' aria-current="page"' : "") + '>' + pg[1] + '</button>';
-      }).join("") + '</nav><div class="tpl-demo-body">' + tplDemoPage(cat, t, "home") + '</div></div></div>';
-    var demo = root.querySelector(".tpl-demo");
-    root.querySelector("[data-tpl-choose-preview]").addEventListener("click", function () { tplChoose(cat, code); });
-    root.querySelectorAll("[data-device]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        root.querySelectorAll("[data-device]").forEach(function (b) {
-          b.setAttribute("aria-pressed", String(b === btn));
-        });
-        demo.classList.toggle("mobile", btn.getAttribute("data-device") === "mobile");
-      });
-    });
-    root.querySelectorAll("[data-color]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var col = TPL_COLORS[Number(btn.getAttribute("data-color"))];
-        demo.style.setProperty("--tpl", col.c);
-        demo.style.setProperty("--tpl-a", col.a);
-        root.querySelectorAll("[data-color]").forEach(function (b) {
-          b.setAttribute("aria-pressed", String(b === btn));
-        });
-      });
-    });
-    root.querySelectorAll("[data-page]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        root.querySelectorAll("[data-page]").forEach(function (b) {
-          if (b === btn) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
-        });
-        root.querySelector(".tpl-demo-body").innerHTML = tplDemoPage(cat, t, btn.getAttribute("data-page"));
-        window.scrollTo(0, 0);
-      });
-    });
-  }
-  tplInitPreviewPage();
 
   // লিড ফর্ম (শুধু হোমপেজে আছে)
   var form = document.getElementById("lead-form");
@@ -301,7 +126,7 @@
         form.appendChild(hidden);
         var note = document.createElement("p");
         note.className = "tpl-chosen";
-        note.textContent = "আপনার পছন্দের ডিজাইন: " + chosen.text;
+        note.textContent = "আপনার পছন্দ: " + chosen.text;
         form.insertBefore(note, form.firstChild);
         var typeSel = form.querySelector('[name="type"]');
         if (typeSel && chosen.type) typeSel.value = chosen.type;
