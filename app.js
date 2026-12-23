@@ -119,14 +119,46 @@
   var chatForm = document.getElementById("chat-form");
   var input = document.getElementById("chat-input");
   var history = [], busy = false;
-  function toggle(open) { panel.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (open) input.focus(); }
+  // চ্যাট সব পেজে একই থাকবে: কথোপকথন sessionStorage-এ রেখে প্রতিটি পেজে ফিরিয়ে আনা
+  var STORE_KEY = "nc_chat_v1";
+  var saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || "null"); } catch (err) {}
+  var messages = (saved && Array.isArray(saved.messages)) ? saved.messages : [];
+  function saveChat() {
+    try {
+      sessionStorage.setItem(STORE_KEY, JSON.stringify({
+        messages: messages.slice(-40), history: history.slice(-8), open: !panel.hidden
+      }));
+    } catch (err) {}
+  }
+  function toggle(open) {
+    panel.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+    if (open) input.focus();
+    saveChat();
+  }
   btn.addEventListener("click", function () { toggle(panel.hidden); });
   document.getElementById("chat-close").addEventListener("click", function () { toggle(false); });
-  function addMsg(text, cls) {
+  function addMsg(text, cls, skipSave) {
     var div = document.createElement("div");
     div.className = "msg " + cls; div.textContent = text;
-    body.appendChild(div); body.scrollTop = body.scrollHeight; return div;
+    body.appendChild(div); body.scrollTop = body.scrollHeight;
+    if (!skipSave && cls !== "bot typing") {
+      messages.push({ text: text, cls: cls });
+      messages = messages.slice(-40);
+      saveChat();
+    }
+    return div;
   }
+  // আগের পেজের কথোপকথন ফিরিয়ে আনা (শুভেচ্ছা বার্তা দ্বিগুণ হবে না)
+  if (messages.length) {
+    body.innerHTML = "";
+    messages.forEach(function (m) { addMsg(m.text, m.cls, true); });
+    history = (saved && Array.isArray(saved.history)) ? saved.history : [];
+  } else {
+    var greet = body.querySelector(".msg.bot");
+    if (greet) { messages.push({ text: greet.textContent.trim(), cls: "bot" }); saveChat(); }
+  }
+  if (saved && saved.open) { panel.hidden = false; btn.setAttribute("aria-expanded", "true"); }
 
   // AI অ্যাকশন: পেজ খোলা / সেকশনে স্ক্রল + হাইলাইট
   var SECTION_ACTIONS = {
@@ -175,7 +207,8 @@
     if (PAGE_ACTIONS[action]) {
       var dest = PAGE_ACTIONS[action];
       if (location.pathname !== dest) {
-        setTimeout(function () { location.href = dest; }, 900);
+        saveChat(); // নতুন পেজে একই চ্যাট খোলা অবস্থায় ফিরবে
+        setTimeout(function () { location.href = dest; }, 1400);
         return true;
       }
       return false;
@@ -190,6 +223,7 @@
       }, 900);
       return true;
     }
+    saveChat();
     location.href = "/#" + id;
     return true;
   }
@@ -227,18 +261,20 @@
     addMsg(text, "user");
     var typing = addMsg("লিখছে…", "bot typing");
     fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text, history: history }) })
+      body: JSON.stringify({ message: text, history: history, page: location.pathname }) })
       .then(function (r) { return r.json().then(function (data) { return { status: r.status, data: data }; }); })
       .then(function (res) {
         typing.remove();
         if (res.status === 200 && res.data.reply) {
           var cleanReply = res.data.reply.replace(/\[\[ACTION:[a-z_]+\]\]/g, "").trim();
+          if (!cleanReply) cleanReply = "দেখিয়ে দিচ্ছি, একটু দেখুন।";
           addMsg(cleanReply, "bot");
           history.push({ role: "user", text: text }, { role: "model", text: cleanReply });
           // স্পষ্ট keyword অনুরোধ (যেমন "ফর্ম কোথায়?") সার্ভারের অ্যাকশনের চেয়ে আগে —
           // মডেল ভুল/খালি অ্যাকশন দিলেও পেজ ঠিক জায়গায় যাবে
           actionDone = performAction(detectActionClient(text) || res.data.action);
           history = history.slice(-8);
+          saveChat();
         } else if (res.data && res.data.error === "not_configured") {
           addMsg("দুঃখিত, এআই সাপোর্ট এখনো চালু করা হয়নি। অনুগ্রহ করে যোগাযোগ ফর্মে তথ্য দিন, আমরা ফোন করে জানাব।", "bot");
         } else {
