@@ -4,7 +4,7 @@
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "method_not_allowed" });
-  const { name, institution, phone, type } = req.body || {};
+  const { name, institution, phone, type, template } = req.body || {};
   if (!name || !institution || !phone) return res.status(400).json({ error: "missing_fields" });
 
   const lead = {
@@ -12,6 +12,7 @@ module.exports = async (req, res) => {
     institution: String(institution).slice(0, 150),
     phone: String(phone).slice(0, 30),
     type: String(type || "").slice(0, 50),
+    template: String(template || "").slice(0, 120),
     at: new Date().toISOString()
   };
 
