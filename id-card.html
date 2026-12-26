@@ -55,24 +55,17 @@
 <button type="button" role="radio" aria-checked="false" data-template="blue-curve">নীল বাঁক</button>
 <button type="button" role="radio" aria-checked="false" data-template="blue-wave">নীল ঢেউ</button>
 </div>
-<div class="id-maker-actions">
-<button type="button" class="btn btn-primary" id="id-download-btn">
-<svg class="ic" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-সামনে-পেছনে PNG ডাউনলোড</button>
-<button type="button" class="btn btn-ghost" id="id-print-btn">
-<svg class="ic" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-ছাপুন (54×85.6mm)</button>
-</div>
+<p class="id-maker-note">এখানে শুধু নমুনা দেখা যাবে।</p>
 <p class="id-maker-note" id="id-maker-note" role="status"></p>
 </form>
 <div class="id-maker-preview">
 <div class="id-maker-stage" id="id-maker-stage" aria-live="polite"></div>
-<p class="id-maker-caption">সামনে ও পেছনে — ছাপা হবে 54×85.6mm মাপে।</p>
+<p class="id-maker-caption">সামনে ও পেছনে — নমুনা প্রিভিউ।</p>
 </div>
 </div>
 </div></section>
 <section class="section alt"><div class="wrap"><p class="sec-kicker">টেমপ্লেট</p><h2 class="sec-title">৬টি আইডি কার্ড ডিজাইন</h2>
-<p class="sec-sub">প্রতিষ্ঠানের ধরন বেছে দেখুন — স্কুল ও মাদ্রাসা, তিন ক্ষেত্রেই একই টেমপ্লেটে প্রতিষ্ঠানের নাম ও ছাত্রের পূর্ণ তথ্য বসে। প্রতিটি কার্ডের সামনে ও পেছনে দুই পাশই দেখানো হয়েছে।</p>
+<p class="sec-sub">প্রতিষ্ঠানের ধরন বেছে দেখুন — স্কুল ও মাদ্রাসা, দুই ক্ষেত্রেই একই টেমপ্লেটে প্রতিষ্ঠানের নাম ও ছাত্রের পূর্ণ তথ্য বসে। প্রতিটি কার্ডের সামনে ও পেছনে দুই পাশই দেখানো হয়েছে।</p>
 <div class="cat-tabs" role="tablist" aria-label="প্রতিষ্ঠানের ধরন">
 <button role="tab" aria-selected="true" data-cat="school">স্কুল</button>
 <button role="tab" aria-selected="false" data-cat="madrasa">মাদ্রাসা</button>
@@ -142,18 +135,6 @@
   photoRemove.addEventListener("click",function(){
    photoData=PHOTO;hasOwnPhoto=false;photoInput.value="";photoRemove.hidden=true;renderMaker();
    note.textContent="ছবি সরানো হয়েছে।";
-  });
-  document.getElementById("id-print-btn").addEventListener("click",function(){
-   var d=makerData();window.IDCard.print(d.student,d.settings,template);
-  });
-  document.getElementById("id-download-btn").addEventListener("click",function(){
-   var d=makerData();
-   note.textContent="PNG তৈরি হচ্ছে…";
-   window.IDCard.downloadPng(d.student,d.settings,template).then(function(){
-     note.textContent="সামনে ও পেছনের PNG ডাউনলোড হয়েছে।";
-   }).catch(function(){
-     note.textContent="PNG তৈরি করা যায়নি — ছাপুন বাটন থেকে PDF হিসেবে সংরক্ষণ করুন।";
-   });
   });
   renderMaker();
  }
