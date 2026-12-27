@@ -199,6 +199,7 @@ section[id],#lead-form{scroll-margin-top:84px}
 .tier-limit{font-weight:700;color:var(--green)!important}
 .tier-year{font-weight:600;margin-top:-6px}
 @media(max-width:640px){.setup-free{align-items:flex-start;text-align:left}}
+.setup-free.trial-free{margin-top:-16px}
 
 /* মাসিক/বার্ষিক সুইচ (2026-12-26, নমুনা অনুমোদিত) */
 .billing-switch{display:flex;justify-content:center;gap:6px;width:fit-content;max-width:100%;margin:6px auto 38px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
