@@ -1,1 +1,44 @@
-{"cleanUrls":true,"headers":[{"headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"}],"source":"/(.*)"}]}
+{
+  "cleanUrls": true,
+  "headers": [
+    {
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ],
+      "source": "/(.*)"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/css/:path*",
+      "destination": "https://institute-eight-phi.vercel.app/css/:path*"
+    },
+    {
+      "source": "/js/:path*",
+      "destination": "https://institute-eight-phi.vercel.app/js/:path*"
+    },
+    {
+      "source": "/fonts/:path*",
+      "destination": "https://institute-eight-phi.vercel.app/fonts/:path*"
+    },
+    {
+      "source": "/img/:path*",
+      "destination": "https://institute-eight-phi.vercel.app/img/:path*"
+    },
+    {
+      "source": "/:slug([a-z0-9-]+)",
+      "destination": "https://institute-eight-phi.vercel.app/"
+    },
+    {
+      "source": "/:slug([a-z0-9-]+)/",
+      "destination": "https://institute-eight-phi.vercel.app/"
+    }
+  ]
+}
