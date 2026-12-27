@@ -402,3 +402,141 @@ body.pay-modal-open{overflow:hidden}
 .voice-bars{gap:2px;padding:12px 10px}
 .voice-view{padding:16px 16px 24px;gap:7px}
 }
+
+/* ===== ফোনের সাজ (2026-12-27, Rasel-এর অনুমোদিত ডেমো ছবি অনুযায়ী) =====
+   ডেস্কটপ অক্ষত: নিচের সব নিয়ম শুধু max-width:640px-এর ভিতরে।
+   .hero-stats নতুন উপাদান, ডেস্কটপে লুকানো থাকে। */
+.hero-stats{display:none}
+@media(max-width:640px){
+html,body{overflow-x:clip}
+.wrap{padding:0 16px}
+.btn{padding:13px 18px;border-radius:14px}
+
+/* নেভবার: লোগো + পাঠাঙ্গন বড়, PathAngon ছোট, ভাষা পিল, মেনু বোতাম */
+.topbar-in{gap:8px;padding-top:10px;padding-bottom:10px}
+.brand{gap:8px;min-width:0}
+.logo-mark{width:40px;height:37px}
+html[lang="bn"] .topbar .brand-text small{order:1;font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.18rem;font-weight:700;color:var(--green);line-height:1.15}
+html[lang="bn"] .topbar .brand-text strong{order:2;font-family:"Hind Siliguri",sans-serif;font-size:.8rem;font-weight:600;color:var(--muted);line-height:1.15}
+[data-lang-switch]{margin-left:auto;padding:2px!important;font-size:12.5px!important}
+[data-lang-switch] button{padding:5px 9px!important}
+.menu-btn{padding:8px;border-radius:10px;flex:none}
+.nav{left:12px;right:12px;top:calc(100% + 6px);padding:10px}
+.nav a{padding:12px 14px;font-size:1.05rem}
+.nav .nav-cta{margin:8px 0 0;padding:13px 14px}
+
+/* হিরো: কমলা ব্যাজ, বড় শিরোনাম, পাশাপাশি দুই বোতাম, ছবি, পরিসংখ্যান কার্ড */
+.hero{padding:34px 0 40px}
+.hero-in{gap:26px}
+.hero-eyebrow{background:var(--orange);color:#fff;padding:6px 18px;margin-bottom:18px}
+.hero h1{font-size:1.9rem;line-height:1.32;margin-bottom:14px}
+.hero-copy>p{font-size:1.02rem;line-height:1.7;margin-bottom:22px}
+.hero-btns{flex-wrap:nowrap;width:100%;gap:10px;margin-bottom:24px}
+.hero-btns .btn{flex:1;padding:14px 8px;font-size:.98rem;line-height:1.35}
+.hero .btn-ghost{border:2px solid rgba(255,255,255,.85)}
+.hero-points{gap:9px;padding-top:20px;font-size:.98rem;width:100%}
+.hero-slides{aspect-ratio:4/3;border:0;border-radius:18px}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr 1fr;background:#fff;border-radius:18px;padding:16px 6px;box-shadow:0 14px 34px rgba(0,0,0,.25);text-align:center}
+.hero-stats>div{display:flex;flex-direction:column;gap:2px}
+.hero-stats>div+div{border-left:1px solid var(--line)}
+.hero-stats strong{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.35rem;line-height:1.2;color:var(--green)}
+.hero-stats span{color:var(--muted);font-weight:600;font-size:.92rem}
+
+/* সাধারণ অংশ: এক কলাম, কিছু বাইরে যাবে না */
+.section{padding:44px 0}
+.sec-title{font-size:1.55rem}
+.sec-sub{margin-bottom:26px}
+.grid{gap:14px}
+.grid-3,.grid-4,.id-grid{grid-template-columns:1fr}
+.feat,.step,.review{padding:20px}
+.cost-block{margin-top:44px}
+.contact-in{gap:26px}
+.lead-form{padding:22px 18px}
+.lead-form input,.lead-form select,.pay-form input,.chat-form input{font-size:16px}
+.footer{padding:44px 0 112px}
+.footer-grid{grid-template-columns:1fr;gap:26px;margin-bottom:30px}
+.footer-bottom{flex-direction:column;gap:6px}
+
+/* তিন প্রোডাক্ট: স্কুল ও মাদ্রাসা পাশাপাশি, আইডি কার্ড পুরো চওড়া */
+#products .grid-3{grid-template-columns:1fr 1fr}
+#products .product-card:nth-child(3){grid-column:1/-1}
+.product-card{border-radius:18px}
+.product-media{aspect-ratio:4/3}
+#products .product-card:nth-child(3) .product-media{aspect-ratio:16/8}
+.product-tag{left:10px;bottom:10px;font-size:.78rem;padding:4px 11px}
+.product-body{padding:16px 14px;gap:8px}
+.product-body h3{font-size:1.12rem;line-height:1.3}
+.product-body p{font-size:.92rem;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.product-body ul{display:none}
+.product-body .btn{width:100%;padding:11px 8px;font-size:.95rem;line-height:1.35}
+
+/* দাম: সুইচ পুরো চওড়া, প্যাকেজ উপর-নিচে, মাঝারি কমলা বর্ডার ও জনপ্রিয় চিহ্ন */
+.setup-free{flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px 18px;border-radius:18px}
+.billing-switch{width:100%;max-width:420px;margin-bottom:34px}
+.billing-opt{flex:1;padding:11px 0;font-size:1.05rem}
+.billing-badge{top:-15px;right:6px}
+.tier{padding:24px 20px;border-radius:18px;position:relative}
+.tier.featured{margin-top:14px}
+.tier.featured::before{content:"সবচেয়ে জনপ্রিয়";position:absolute;top:-15px;right:16px;background:var(--orange);color:#fff;font-weight:700;font-size:.85rem;line-height:1.4;padding:4px 14px;border-radius:999px;box-shadow:var(--shadow-orange)}
+.tier .btn{width:100%}
+.tier-talk{padding:8px 0 2px}
+
+/* স্কুল/মাদ্রাসা/আইডি কার্ড পেজ */
+.page-hero{padding:38px 0 34px}
+.page-hero h1{font-size:1.8rem;line-height:1.32}
+.page-hero p{font-size:1rem;margin-bottom:20px}
+.hero-btns.center .btn{flex:1;max-width:220px}
+.page-banner{margin:22px auto 0;border-radius:14px}
+.live-system-body{padding:22px 18px}
+.live-system-body h3{font-size:1.35rem}
+.tpl-btns .btn{padding:11px 10px}
+.ui-panel{padding:16px 14px}
+.ui-table{font-size:.9rem}
+.ui-table th,.ui-table td{padding:7px 6px}
+.ui-g-grid{grid-template-columns:1fr}
+.live-access,.price-note{padding:22px 18px;gap:16px}
+.live-access .btn,.price-note .btn{width:100%}
+.cat-tabs{gap:6px;margin-bottom:26px}
+.cat-tabs button{padding:9px 18px;font-size:.98rem}
+.id-item h3{margin-top:10px}
+
+/* পেমেন্ট পেজ */
+.pay-section{padding-top:34px}
+.pay-wrap{gap:16px}
+.pay-card{padding:20px 16px;border-radius:18px}
+.pay-pkg-btn{padding:14px}
+.pay-summary{padding:14px 16px}
+.pay-methods{gap:8px}
+.pay-method-btn{padding:12px 4px 9px;border-radius:14px}
+.pay-method-logo{min-height:40px}
+.pay-method-logo img{height:38px;max-width:96px}
+.pay-big-box{padding:14px 16px}
+.pay-big-number,.pay-big-amount{font-size:1.45rem}
+.pay-copy-btn{padding:9px 14px}
+
+/* সাপোর্ট বোতাম স্ক্রিনের ভিতরে ডান-নিচে */
+.support-btn{right:14px;bottom:14px;padding:13px 20px;font-size:1rem}
+.support-btn.lifted{bottom:88px}
+
+/* সাপোর্ট প্যানেল ফোনে পুরো স্ক্রিন */
+.chat-panel{inset:0;width:auto;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0}
+.chat-head{padding:16px}
+.support-tabs{background:var(--green);padding:0 14px 14px;gap:6px}
+.support-tab{background:rgba(255,255,255,.16);color:#d9e9e1;border-color:transparent;padding:10px 12px}
+.support-tab.is-active{background:#fff;color:var(--green);border-color:#fff}
+.chat-body{padding:16px}
+.msg{max-width:88%;border-radius:16px;padding:11px 15px}
+.chat-form{padding:12px;gap:10px;align-items:center}
+.chat-form input{border-radius:999px;padding:12px 18px;background:var(--green-soft);border-color:transparent;min-width:0}
+.chat-form button{width:48px;height:48px;flex:none;border-radius:50%;background:var(--orange);padding:0}
+.voice-view{padding:18px 16px 24px}
+.voice-stage{height:170px;max-width:none}
+}
+@media(max-width:380px){
+html[lang="bn"] .topbar .brand-text small{font-size:1.05rem}
+[data-lang-switch] button{padding:5px 7px!important}
+.hero h1{font-size:1.72rem}
+.hero-btns .btn{font-size:.92rem}
+.product-body h3{font-size:1.02rem}
+.billing-opt{font-size:1rem}
+}
