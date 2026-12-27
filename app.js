@@ -30,8 +30,6 @@
     var wa = "https://wa.me/88" + cfg.whatsapp.replace(/[^0-9]/g,"");
     document.querySelectorAll("[data-whatsapp-line]").forEach(function(el){ el.hidden = false; });
     document.querySelectorAll("[data-whatsapp-link]").forEach(function(a){ a.href = wa; });
-    var waBtn = document.getElementById("whatsapp-btn");
-    if (waBtn) { waBtn.href = wa; waBtn.hidden = false; }
   }
   // প্যাকেজের মাসিক/বার্ষিক সুইচ (শুধু হোমপেজে আছে; দাম কার্ডের data-তে, ডিফল্ট বার্ষিক)
   var billingMode = "yearly";
@@ -117,12 +115,12 @@
       });
     });});
   });
-  // ফুটারের কাছে এলে সাপোর্ট/WhatsApp বাটন উপরে উঠবে (লেখা ঢাকবে না)
+  // ফুটারের কাছে এলে সাপোর্ট বাটন উপরে উঠবে (লেখা ঢাকবে না)
   var footerEl = document.querySelector(".footer");
   if (footerEl && "IntersectionObserver" in window) {
     new IntersectionObserver(function(entries){
       var near = entries[0].isIntersecting;
-      ["support-btn","whatsapp-btn"].forEach(function(id){
+      ["support-btn"].forEach(function(id){
         var b = document.getElementById(id); if (b) b.classList.toggle("lifted", near);
       });
     }, { rootMargin: "0px 0px -60% 0px" }).observe(footerEl);

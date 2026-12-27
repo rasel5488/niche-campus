@@ -521,8 +521,8 @@
             document.head.appendChild(nl);
           }
         });
-        // সংরক্ষিত অংশ: সাপোর্ট বোতাম, প্যানেল (কলসহ), WhatsApp বোতাম
-        var keep = ["whatsapp-btn", "support-btn", "chat-panel"]
+        // সংরক্ষিত অংশ: সাপোর্ট বোতাম, প্যানেল (কলসহ)
+        var keep = ["support-btn", "chat-panel"]
           .map(function (id) { return document.getElementById(id); })
           .filter(Boolean);
         var anchor = keep[0] || null;
@@ -533,7 +533,7 @@
         Array.prototype.slice.call(doc.body.childNodes).forEach(function (n) {
           if (n.nodeType === 1) {
             if (n.tagName === "SCRIPT") return;
-            if (["whatsapp-btn", "support-btn", "chat-panel"].indexOf(n.id) >= 0) return;
+            if (["support-btn", "chat-panel"].indexOf(n.id) >= 0) return;
           }
           frag.appendChild(document.importNode(n, true));
         });
