@@ -5,6 +5,7 @@
 
 const { loadSettings, activeKeys } = require("./_settings");
 const { INFO_PACKET } = require("./_info");
+const { saveLead } = require("./_lead");
 
 
 
@@ -23,6 +24,25 @@ const ACTION_PROMPT =
   "মার্কার দিলেও আগে অবশ্যই ২-৩ বাক্যে আসল উত্তর লিখবে, তারপর শেষে মার্কার—শুধু মার্কার দিয়ে উত্তর শেষ করা যাবে না। " +
   "ব্যবহারকারী যে পেজে আছে সেই পেজের তথ্য দিয়ে উত্তর দাও; অন্য পেজের বিষয় হলে উত্তর দিয়ে সেই পেজের মার্কার দাও। " +
   "শুধু দেখতে/খুলতে/যেতে চাইলেই বা অন্য পেজে নেওয়া দরকার হলেই মার্কার দাও; সাধারণ প্রশ্নে দিও না। মার্কারের কথা উত্তরে উল্লেখ করো না।";
+
+
+// লিড নেওয়া: মডেল তথ্য নিশ্চিত করে উত্তরের শেষে লুকানো মার্কার দেয়, সার্ভার সংরক্ষণ করে
+const LEAD_PROMPT =
+  "\nনম্বর নিয়ে রাখা: ব্যবহারকারী আগ্রহী হলে, ট্রায়াল চাইলে বা পরে ফোন পেতে চাইলে সুন্দর করে তাঁর নাম, প্রতিষ্ঠানের নাম ও ১১ ডিজিটের মোবাইল নম্বর চাও। " +
+  "তিনটিই পেলে নম্বরটা আবার লিখে নিশ্চিত করো ঠিক আছে কিনা। তিনি নিশ্চিত করলেই কেবল উত্তরের একদম শেষে এই মার্কার যোগ করো: [[LEAD:নাম|প্রতিষ্ঠান|নম্বর|school অথবা madrasa]] (ধরন না জানলে শেষ অংশ খালি রাখো)। " +
+  "নিশ্চিত না করে মার্কার দিও না। মার্কার দিলে উত্তরে বলো তথ্য রাখা হচ্ছে; নির্দিষ্ট সময়ে ফোনের প্রতিশ্রুতি দিও না, বলো আমাদের পক্ষ থেকে ফোন করা হবে। মার্কারের কথা উত্তরে উল্লেখ করো না।";
+
+function parseLead(reply) {
+  let lead = null;
+  const clean = reply.replace(/\[\[LEAD:([^\]]+)\]\]/g, (whole, body) => {
+    const parts = body.split("|").map((x) => x.trim());
+    if (parts.length >= 3) {
+      lead = { name: parts[0], institution: parts[1], phone: parts[2], type: parts[3] || "", source: "assistant-chat" };
+    }
+    return "";
+  }).trim();
+  return { reply: clean, lead };
+}
 
 // মডেল মার্কার না দিলে স্পষ্ট অনুরোধে keyword দিয়ে ধরা
 function detectAction(message) {
@@ -83,7 +103,7 @@ async function askGemini(apiKey, model, contents, page) {
               "তুমি পাঠাঙ্গনের সহকারী। নিজেকে কখনো 'এআই' বলে পরিচয় দেবে না; পরিচয় দিতে হলে বলো 'আমি পাঠাঙ্গনের সহকারী, আপনার কোন বিষয়ে সাহায্য দরকার?' ধরনের সুন্দর পেশাদার কথা। কেউ সরাসরি জিজ্ঞেস করলে তুমি মানুষ কিনা, মিথ্যা বলবে না; সত্যি বলো তুমি পাঠাঙ্গনের ডিজিটাল সহকারী। সবসময় বাংলায়, নরম ও বন্ধুসুলভ ভাষায়, খুব ছোট করে উত্তর দাও (সর্বোচ্চ ২-৩ বাক্য)। " +
               "ব্যবহারকারীর প্রতিষ্ঠানের ধরন ও ছাত্রসংখ্যা জানতে চেয়ে মানানসই প্যাকেজের দিকে বুঝিয়ে নাও, জোর করো না। অর্ডার করতে চাইলে পেমেন্ট পেজের কথা বলো। " +
               "শুধু নিচের তথ্য থেকে উত্তর দাও; তথ্যে না থাকলে বলো যোগাযোগ ফর্মে তথ্য দিলে আমরা জানিয়ে দেব। দাম বা প্রতিশ্রুতি বানিয়ে বলো না।\n" +
-              INFO_PACKET + "\nব্যবহারকারী এখন এই পেজে আছে: " + (page || "/") + "। এই পেজ সম্পর্কে প্রশ্ন হলে উপরের সেই পেজের তথ্য দিয়ে উত্তর দাও।" + ACTION_PROMPT
+              INFO_PACKET + LEAD_PROMPT + "\nব্যবহারকারী এখন এই পেজে আছে: " + (page || "/") + "। এই পেজ সম্পর্কে প্রশ্ন হলে উপরের সেই পেজের তথ্য দিয়ে উত্তর দাও।" + ACTION_PROMPT
           }]
         },
         contents,
@@ -139,7 +159,19 @@ module.exports = async (req, res) => {
     try {
       const safePage = typeof page === "string" && /^\/[a-z-]*$/.test(page) ? page : "/";
       const result = await askGemini(key, model, contents, safePage);
-      if (result.ok) { const parsed = parseAction(result.reply, message); return res.status(200).json({ reply: parsed.reply, action: parsed.action }); }
+      if (result.ok) {
+        const leadParsed = parseLead(result.reply);
+        const parsed = parseAction(leadParsed.reply, message);
+        let reply = parsed.reply;
+        if (leadParsed.lead) {
+          const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
+          const saved = await saveLead(leadParsed.lead, ip);
+          reply += saved.ok
+            ? "\nআপনার তথ্য সংরক্ষণ করা হয়েছে। আমাদের পক্ষ থেকে ফোন করা হবে, ইনশাআল্লাহ।"
+            : "\nদুঃখিত, তথ্যটি এখন সংরক্ষণ করা যায়নি। অনুগ্রহ করে যোগাযোগ ফর্মে নাম, প্রতিষ্ঠান ও মোবাইল নম্বর দিয়ে পাঠান।";
+        }
+        return res.status(200).json({ reply, action: parsed.action });
+      }
       lastStatus = result.status;
     } catch {
       lastStatus = 502;
@@ -150,3 +182,4 @@ module.exports = async (req, res) => {
 
 module.exports.parseAction = parseAction;
 module.exports.detectAction = detectAction;
+module.exports.parseLead = parseLead;
