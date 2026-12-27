@@ -1,5 +1,15 @@
 (function () {
   var cfg = window.SITE_CONFIG || {};
+  // ভয়েস কল চলাকালীন পেজ বদল voice.js-এর SPA পথে যাবে, যাতে কল না কাটে
+  function spaNav(dest) {
+    if (window.PathAngonVoice && window.PathAngonVoice.isActive()) {
+      window.PathAngonVoice.navigate(dest);
+      return true;
+    }
+    return false;
+  }
+  // পেজের মূল অংশের সাজানো — কল চলাকালীন পেজ বদলালে নতুন অংশে আবার চালানো হয়
+  function initPageContent() {
   document.querySelectorAll("[data-company]").forEach(function (el) { el.textContent = cfg.companyName || el.textContent; });
   document.querySelectorAll("[data-company-bn]").forEach(function (el) { el.textContent = cfg.companyNameBn || el.textContent; });
   document.querySelectorAll("[data-tagline]").forEach(function (el) { el.textContent = cfg.tagline || el.textContent; });
@@ -25,10 +35,12 @@
   }
   // প্যাকেজের মাসিক/বার্ষিক সুইচ (শুধু হোমপেজে আছে; দাম কার্ডের data-তে, ডিফল্ট বার্ষিক)
   var billingMode = "yearly";
+  try { if (sessionStorage.getItem("pa_billing") === "monthly") billingMode = "monthly"; } catch (err) {}
   var billingOpts = document.querySelectorAll("[data-billing]");
   var tierCards = document.querySelectorAll("[data-package]");
   function applyBilling(mode) {
     billingMode = mode;
+    try { sessionStorage.setItem("pa_billing", mode); } catch (err) {}
     billingOpts.forEach(function (b) {
       var on = b.getAttribute("data-billing") === mode;
       b.classList.toggle("on", on);
@@ -49,7 +61,7 @@
   billingOpts.forEach(function (b) {
     b.addEventListener("click", function () { applyBilling(b.getAttribute("data-billing")); });
   });
-  if (billingOpts.length) applyBilling("yearly");
+  if (billingOpts.length) applyBilling(billingMode);
   // "এই প্যাকেজটি চাই" — প্যাকেজ + মাসিক/বার্ষিক পছন্দ ফর্মে যাবে (template ঘরে)
   document.querySelectorAll("[data-package-choose]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -160,7 +172,7 @@
       if (choice) {
         try { sessionStorage.setItem("pa_template", JSON.stringify(choice)); } catch (err) {}
       }
-      location.href = "/#contact";
+      if (!spaNav("/#contact")) location.href = "/#contact";
     });
   });
   // পুরনো /preview লিংক — ডিজাইন গ্যালারি আর নেই, আসল সিস্টেমের পেজে পাঠানো হয়
@@ -215,6 +227,10 @@
           leadMsg.className = "lead-msg err"; });
     });
   }
+
+  }
+  window.PathAngonApp = { initPage: initPageContent };
+  initPageContent();
 
   // এআই সাপোর্ট চ্যাট
   var btn = document.getElementById("support-btn");
@@ -313,7 +329,7 @@
       var dest = PAGE_ACTIONS[action];
       if (location.pathname !== dest) {
         saveChat(); // নতুন পেজে একই চ্যাট খোলা অবস্থায় ফিরবে
-        setTimeout(function () { location.href = dest; }, 1400);
+        setTimeout(function () { if (!spaNav(dest)) location.href = dest; }, 1400);
         return true;
       }
       return false;
@@ -323,13 +339,18 @@
     if (document.getElementById(id)) {
       setTimeout(function () {
         if (document.activeElement) document.activeElement.blur();
-        toggle(false);
+        if (!(window.PathAngonVoice && window.PathAngonVoice.isActive())) toggle(false);
         scrollToSection(id, action === "goto_form");
       }, 900);
       return true;
     }
     saveChat();
-    location.href = "/#" + id;
+    if (window.PathAngonVoice && window.PathAngonVoice.isActive()) {
+      // কল চলছে: প্যানেল না বন্ধ করে SPA পথে গিয়ে সেকশনে স্ক্রল
+      window.PathAngonVoice.navigate("/#" + id).then(function () { scrollToSection(id, action === "goto_form"); });
+    } else {
+      location.href = "/#" + id;
+    }
     return true;
   }
   // সার্ভার action না পাঠালে স্পষ্ট অনুরোধে keyword fallback

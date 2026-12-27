@@ -146,5 +146,5 @@
   } else {
     init();
   }
-  window.PathAngonLang = { current: lang, apply: apply };
+  window.PathAngonLang = { current: lang, apply: apply, buildSwitch: buildSwitch };
 })();

@@ -75,6 +75,7 @@
   var ws = null, stream = null, audioCtx = null, processor = null, sourceNode = null;
   var playCtx = null, nextPlayTime = 0, playing = [], analyser = null, gainNode = null, levelRaf = null, muted = false, volume = 0.8;
   var active = false, timer = null, modelName = "";
+  var ringCtx = null, ringNodes = null, ringTimer = null, ringsPlayed = 0, setupReady = false, greetingSent = false;
 
   function setStatus(text) { statusEl.textContent = text || ""; }
   function addBubble(text, cls) {
@@ -142,8 +143,67 @@
     })();
   }
 
+  /* রিংটোন: কোড দিয়েই বানানো (আলাদা ফাইল নয়)। কল শুরুতে দুই-তিনবার
+     রিং বাজবে, তারপর AI ধরবে — আসল ফোন কলের মতো লাগবে। */
+  function ringOnce() {
+    if (!active || !ringCtx) return;
+    ringsPlayed++;
+    var t = ringCtx.currentTime;
+    var gain = ringCtx.createGain();
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.12 * volume + 0.02, t + 0.05);
+    gain.gain.setValueAtTime(0.12 * volume + 0.02, t + 1.15);
+    gain.gain.linearRampToValueAtTime(0, t + 1.3);
+    gain.connect(ringCtx.destination);
+    var oscs = [440, 480].map(function (f) {
+      var o = ringCtx.createOscillator();
+      o.type = "sine"; o.frequency.value = f;
+      o.connect(gain); o.start(t); o.stop(t + 1.35);
+      return o;
+    });
+    ringNodes = { gain: gain, oscs: oscs };
+    // রিং শেষ হলে: সেটআপ তৈরি থাকলে AI ধরবে, নাহলে আবার রিং (সর্বোচ্চ ৩ বার)
+    ringTimer = setTimeout(function () {
+      if (!active) return;
+      if (setupReady && ringsPlayed >= 2) { answerCall(); return; }
+      if (ringsPlayed >= 3 && setupReady) { answerCall(); return; }
+      ringTimer = setTimeout(ringOnce, 1400);
+    }, 1350);
+  }
+  function startRing() {
+    stopRing();
+    ringsPlayed = 0; setupReady = false; greetingSent = false;
+    try {
+      ringCtx = ringCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ringCtx.state === "suspended") ringCtx.resume();
+    } catch (e) { ringCtx = null; return; }
+    setStatus("রিং হচ্ছে…");
+    ringOnce();
+  }
+  function stopRing() {
+    if (ringTimer) { clearTimeout(ringTimer); ringTimer = null; }
+    if (ringNodes) {
+      ringNodes.oscs.forEach(function (o) { try { o.stop(); } catch (e) {} });
+      try { ringNodes.gain.disconnect(); } catch (e) {}
+      ringNodes = null;
+    }
+  }
+  function answerCall() {
+    stopRing();
+    if (!active || greetingSent || !ws || ws.readyState !== WebSocket.OPEN) return;
+    greetingSent = true;
+    setState("listening"); setStatus("শুনছি…");
+    ws.send(JSON.stringify({
+      clientContent: {
+        turns: [{ role: "user", parts: [{ text: "(কল যুক্ত হয়েছে। তুমিই প্রথমে সালাম দিয়ে কথা শুরু করো।)" }] }],
+        turnComplete: true
+      }
+    }));
+  }
+
   function cleanup() {
     active = false;
+    stopRing(); setupReady = false; greetingSent = false;
     if (timer) { clearTimeout(timer); timer = null; }
     stopPlayback();
     if (processor) { try { processor.disconnect(); } catch (e) {} processor = null; }
@@ -164,7 +224,9 @@
     var responses = [];
     var dest = null;
     (calls || []).forEach(function (call) {
-      if (call.name === "open_payment_page") dest = "/payment";
+      if (call.name === "open_payment_page") {
+        dest = "/payment" + (call.args && call.args.package ? "?package=" + encodeURIComponent(call.args.package) : "");
+      }
       if (call.name === "open_page" && call.args && call.args.page) dest = "/" + call.args.page;
       responses.push({ id: call.id, name: call.name, response: { result: "ok" } });
     });
@@ -172,8 +234,9 @@
       ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
     }
     if (dest) {
+      // পেজ বদলালেও কল চলমান থাকবে (SPA পথে শুধু মূল অংশ বদলায়)
       setStatus("পেজ খুলে দিচ্ছি…");
-      setTimeout(function () { cleanup(); location.href = dest; }, 1600);
+      setTimeout(function () { navigateSpa(dest); }, 1200);
     }
   }
 
@@ -183,13 +246,10 @@
     if (raw instanceof ArrayBuffer) raw = new TextDecoder().decode(raw);
     try { msg = JSON.parse(raw); } catch (e) { return; }
     if (msg.setupComplete) {
-      setState("listening"); setStatus("শুনছি…");
-      ws.send(JSON.stringify({
-        clientContent: {
-          turns: [{ role: "user", parts: [{ text: "আসসালামু আলাইকুম। কথা শুরু করুন।" }] }],
-          turnComplete: true
-        }
-      }));
+      setupReady = true;
+      // অন্তত দুইবার রিং বাজার পর AI ধরবে
+      if (ringsPlayed >= 2 && !ringTimer) answerCall();
+      else if (ringsPlayed >= 3) answerCall();
       return;
     }
     if (msg.toolCall) { handleToolCall(msg.toolCall.functionCalls); return; }
@@ -198,7 +258,7 @@
     if (sc.interrupted) { stopPlayback(); setState("listening"); setStatus("শুনছি…"); }
     var parts = (sc.modelTurn && sc.modelTurn.parts) || [];
     parts.forEach(function (p) {
-      if (p.inlineData && p.inlineData.data) playPcm24k(bufferFromB64(p.inlineData.data));
+      if (p.inlineData && p.inlineData.data) { stopRing(); playPcm24k(bufferFromB64(p.inlineData.data)); }
     });
     if (sc.outputTranscription && sc.outputTranscription.text && sc.turnComplete) {
       addBubble(sc.outputTranscription.text, "bot");
@@ -246,7 +306,8 @@
     }
     active = true;
     startBtn.hidden = true; stopBtn.hidden = false;
-    setState("connecting"); setStatus("যুক্ত হচ্ছে…");
+    setState("connecting");
+    startRing();
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
       .then(function (s) {
         stream = s;
@@ -291,6 +352,151 @@
     volume = Number(volumeEl.value) / 100;
     if (gainNode && playCtx) gainNode.gain.setTargetAtTime(volume, playCtx.currentTime, 0.02);
   });
+
+  /* ---------- কল চলাকালীন পেজ বদল (SPA) ----------
+     এক পেজ থেকে আরেক পেজে গেলে পুরো পেজ রিলোড হলে কল কেটে যায়।
+     তাই কল চলাকালীন একই সাইটের মূল পেজগুলোর লিংক আটকে নতুন পেজের
+     শুধু মূল অংশ fetch করে বদলে দেওয়া হয়; সাপোর্ট প্যানেল, চ্যাটের
+     ইতিহাস আর ভয়েস কল অক্ষত থাকে। URL/history ঠিক থাকে, পেছনে
+     যাওয়াও কাজ করে। প্রিভিউ পেজ নতুন ট্যাবে খোলে, তাই কল থাকে। */
+  var SPA_PATHS = { "/": 1, "/index.html": 1, "/school": 1, "/school.html": 1,
+    "/madrasa": 1, "/madrasa.html": 1, "/id-card": 1, "/id-card.html": 1,
+    "/payment": 1, "/payment.html": 1 };
+  var SKIP_SCRIPTS = /\/(config|app|voice|lang-dict|lang)\.js(\?|$)/;
+  var spaUsed = false, navSeq = 0;
+  try { history.replaceState({ paSpa: true, scroll: window.scrollY || 0 }, "", location.href); } catch (e) {}
+
+  function runScripts(scripts) {
+    return scripts.reduce(function (chain, sc) {
+      return chain.then(function () {
+        return new Promise(function (resolve) {
+          var el = document.createElement("script");
+          if (sc.src) {
+            el.src = sc.src;
+            el.onload = resolve; el.onerror = resolve;
+            document.body.appendChild(el);
+          } else {
+            el.textContent = sc.text;
+            document.body.appendChild(el);
+            resolve();
+          }
+        });
+      });
+    }, Promise.resolve());
+  }
+
+  function navigateSpa(url, opts) {
+    opts = opts || {};
+    var seq = ++navSeq;
+    var target;
+    try { target = new URL(url, location.href); } catch (e) { location.href = url; return Promise.resolve(false); }
+    if (!opts.pop) {
+      try { history.replaceState({ paSpa: true, scroll: window.scrollY || 0 }, "", location.href); } catch (e) {}
+    }
+    return fetch(target.pathname + target.search, { headers: { "Accept": "text/html" } })
+      .then(function (r) { if (!r.ok) throw new Error("bad"); return r.text(); })
+      .then(function (html) {
+        if (seq !== navSeq) return false;
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        // নতুন পেজের স্ক্রিপ্ট তালিকা (আগে থেকে চলা মূল স্ক্রিপ্ট বাদে)
+        var scripts = [];
+        doc.querySelectorAll("script").forEach(function (sc) {
+          var src = sc.getAttribute("src");
+          if (src) { if (!SKIP_SCRIPTS.test(src)) scripts.push({ src: src }); }
+          else if (sc.textContent.trim()) scripts.push({ text: sc.textContent });
+        });
+        // head: শিরোনাম + দরকারি স্টাইলশিট
+        if (doc.title) document.title = doc.title;
+        doc.querySelectorAll('link[rel="stylesheet"]').forEach(function (l) {
+          var href = l.getAttribute("href");
+          if (!href) return;
+          var path = href.split("?")[0];
+          var exists = Array.prototype.some.call(
+            document.querySelectorAll('link[rel="stylesheet"]'),
+            function (x) { return (x.getAttribute("href") || "").split("?")[0] === path; });
+          if (!exists) {
+            var nl = document.createElement("link");
+            nl.rel = "stylesheet"; nl.href = href;
+            document.head.appendChild(nl);
+          }
+        });
+        // সংরক্ষিত অংশ: সাপোর্ট বোতাম, প্যানেল (কলসহ), WhatsApp বোতাম
+        var keep = ["whatsapp-btn", "support-btn", "chat-panel"]
+          .map(function (id) { return document.getElementById(id); })
+          .filter(Boolean);
+        var anchor = keep[0] || null;
+        Array.prototype.slice.call(document.body.childNodes).forEach(function (n) {
+          if (keep.indexOf(n) === -1) n.remove();
+        });
+        var frag = document.createDocumentFragment();
+        Array.prototype.slice.call(doc.body.childNodes).forEach(function (n) {
+          if (n.nodeType === 1) {
+            if (n.tagName === "SCRIPT") return;
+            if (["whatsapp-btn", "support-btn", "chat-panel"].indexOf(n.id) >= 0) return;
+          }
+          frag.appendChild(document.importNode(n, true));
+        });
+        document.body.insertBefore(frag, anchor);
+        document.body.className = doc.body.className;
+        spaUsed = true;
+        if (!opts.pop) {
+          try { history.pushState({ paSpa: true, scroll: 0 }, "", target.pathname + target.search + target.hash); } catch (e) {}
+        }
+        // নতুন অংশ সাজানো: পেজের ফাংশন + ভাষা সুইচ + অনুবাদ
+        if (window.PathAngonApp && window.PathAngonApp.initPage) window.PathAngonApp.initPage();
+        if (window.PathAngonLang) {
+          if (window.PathAngonLang.buildSwitch) window.PathAngonLang.buildSwitch();
+          if (window.PathAngonLang.current === "en") window.PathAngonLang.apply(document.body);
+        }
+        return runScripts(scripts).then(function () {
+          if (target.hash && target.hash.length > 1) {
+            var el = document.getElementById(target.hash.slice(1));
+            if (el) { el.scrollIntoView(); }
+            else window.scrollTo(0, 0);
+          } else if (opts.pop && typeof opts.scroll === "number") {
+            window.scrollTo(0, opts.scroll);
+          } else {
+            window.scrollTo(0, 0);
+          }
+          if (active && !playing.length) setStatus(muted ? "মিউট করা আছে" : "শুনছি…");
+          return true;
+        });
+      })
+      .catch(function () {
+        // fetch ব্যর্থ হলে সাধারণ পথ (কল কাটবে, কিন্তু পেজ অন্তত খুলবে)
+        if (!opts.pop) location.href = target.href;
+        return false;
+      });
+  }
+
+  // কল চলাকালীন মূল পেজের লিংক আটকানো
+  document.addEventListener("click", function (e) {
+    if (!active || e.defaultPrevented) return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+    var url;
+    try { url = new URL(a.getAttribute("href"), location.href); } catch (err) { return; }
+    if (url.origin !== location.origin || !SPA_PATHS[url.pathname]) return;
+    if (url.pathname === location.pathname && url.search === location.search) return; // একই পেজের অ্যাংকর
+    e.preventDefault();
+    navigateSpa(url.pathname + url.search + url.hash);
+  }, true);
+
+  // পেছনে/সামনে যাওয়া: SPA এন্ট্রি হলে অংশ বদলে দাও (কল থাকুক বা না থাকুক)
+  window.addEventListener("popstate", function (e) {
+    var st = e.state;
+    if ((st && st.paSpa) || (spaUsed && SPA_PATHS[location.pathname])) {
+      navigateSpa(location.pathname + location.search + location.hash,
+        { pop: true, scroll: st && typeof st.scroll === "number" ? st.scroll : 0 });
+    }
+  });
+
+  window.PathAngonVoice = {
+    isActive: function () { return active; },
+    navigate: function (url) { return navigateSpa(url); }
+  };
+
   // প্যানেল বন্ধ করলে ভয়েসও বন্ধ
   new MutationObserver(function () { if (panel.hidden && active) stopVoice(""); })
     .observe(panel, { attributes: true, attributeFilter: ["hidden"] });
