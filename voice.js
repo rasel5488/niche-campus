@@ -179,7 +179,9 @@
 
   function onServerMessage(event) {
     var msg;
-    try { msg = JSON.parse(event.data); } catch (e) { return; }
+    var raw = event.data;
+    if (raw instanceof ArrayBuffer) raw = new TextDecoder().decode(raw);
+    try { msg = JSON.parse(raw); } catch (e) { return; }
     if (msg.setupComplete) {
       setState("listening"); setStatus("শুনছি…");
       ws.send(JSON.stringify({
@@ -259,6 +261,7 @@
         }
         modelName = res.data.model || "";
         ws = new WebSocket(res.data.wsUrl + "?access_token=" + encodeURIComponent(res.data.token));
+        ws.binaryType = "arraybuffer"; // Gemini বার্তা বাইনারি ফ্রেমে পাঠায়
         ws.onopen = function () {
           ws.send(JSON.stringify({ setup: { model: "models/" + modelName } }));
           startCapture();
