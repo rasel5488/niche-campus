@@ -368,9 +368,41 @@ body.pay-modal-open{overflow:hidden}
 .pay-method-logo img{height:52px;max-width:160px}
 }
 
-/* ভয়েস AI বার (চ্যাট প্যানেলের ভিতরে, ফর্মের উপরে) */
-.voice-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);background:var(--green-soft)}
-.voice-btn{display:flex;align-items:center;gap:7px;background:var(--green);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-family:inherit;font-weight:700;font-size:.95rem;cursor:pointer}
-.voice-btn:hover{background:var(--green-dark)}
-.voice-status{flex:1;color:var(--muted);font-size:.92rem}
-.voice-stop{background:#fff;color:#b3261e;border:1px solid #e5b4b0;border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:700;cursor:pointer}
+/* সাপোর্ট ট্যাব: চ্যাট / ভয়েস কল */
+.support-tabs{display:flex;gap:6px;padding:10px 14px 0;background:#fff}
+.support-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;background:var(--slate);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:9px 12px;font-family:inherit;font-weight:700;font-size:.95rem;cursor:pointer}
+.support-tab.is-active{background:var(--green);color:#fff;border-color:var(--green)}
+.chat-body[hidden],.chat-form[hidden]{display:none}
+/* ভয়েস কল: অবতার */
+.voice-view{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 18px 20px;text-align:center;--level:0}
+.voice-view[hidden]{display:none}
+.voice-avatar{position:relative;width:196px;height:196px;--speak:0;--level:0}
+.voice-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;box-shadow:0 14px 34px rgba(4,84,63,.28)}
+.photo-speaking{opacity:var(--speak);transition:opacity .06s linear}
+.voice-view.is-speaking .voice-avatar{animation:voice-bob .8s ease-in-out infinite}
+.voice-view.is-listening .voice-avatar{animation:voice-tilt 2.8s ease-in-out infinite}
+@keyframes voice-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.012)}}
+@keyframes voice-tilt{0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.6deg)}}
+.voice-ring{position:absolute;inset:0;border-radius:50%;border:3px solid var(--orange,#ff8a00);opacity:0;pointer-events:none}
+.voice-view.is-speaking .voice-ring{opacity:calc(.25 + var(--level)*.6);transform:scale(calc(1 + var(--level)*.16))}
+.voice-view.is-speaking .ring-2{transform:scale(calc(1.06 + var(--level)*.24));opacity:calc(.12 + var(--level)*.4)}
+.voice-view.is-listening .voice-ring{opacity:calc(.15 + var(--level)*.5);transform:scale(calc(1 + var(--level)*.1))}
+.voice-view.is-connecting .voice-avatar{animation:voice-pulse 1.1s ease-in-out infinite}
+@keyframes voice-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.voice-name{margin:4px 0 0;font-weight:800;font-size:1.08rem;color:var(--green-dark,#03392b)}
+.voice-status{margin:0;color:var(--muted);font-size:.95rem;min-height:1.4em}
+.voice-wave{display:flex;align-items:center;gap:4px;height:26px}
+.voice-wave span{width:4px;border-radius:4px;background:var(--green);height:6px;transition:height .07s linear}
+.voice-view.is-speaking .voice-wave span,.voice-view.is-listening .voice-wave span{height:calc(6px + var(--level)*20px)}
+.voice-view.is-speaking .voice-wave span:nth-child(2n),.voice-view.is-listening .voice-wave span:nth-child(2n){height:calc(5px + var(--level)*13px)}
+.voice-view.is-speaking .voice-wave span:nth-child(4){height:calc(7px + var(--level)*19px)}
+.voice-call-btn{display:flex;align-items:center;gap:8px;background:var(--green);color:#fff;border:0;border-radius:999px;padding:12px 26px;font-family:inherit;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:var(--shadow-green)}
+.voice-call-btn:hover{background:var(--green-dark)}
+.voice-call-btn.is-end{background:#b3261e;box-shadow:0 10px 24px rgba(179,38,30,.3)}
+.voice-call-btn.is-end:hover{background:#8f1d17}
+.voice-call-btn[hidden]{display:none}
+.voice-controls{display:flex;align-items:center;gap:14px;margin-top:2px}
+.voice-ctl{display:flex;align-items:center;gap:6px;background:#fff;color:var(--green-dark,#03392b);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:700;font-size:.9rem;cursor:pointer}
+.voice-ctl.is-muted{background:#fdecea;color:#b3261e;border-color:#e5b4b0}
+.voice-vol{display:flex;align-items:center;gap:7px;color:var(--muted)}
+.voice-vol input[type=range]{width:110px;accent-color:var(--green)}
