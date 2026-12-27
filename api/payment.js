@@ -59,6 +59,10 @@ async function callRpc(fn, params) {
     console.error("payment rpc failed", fn, r.status, String(text).slice(0, 300));
     const err = new Error("rpc_failed");
     err.status = r.status;
+    // ডেটাবেসের নিজের বার্তা ধরে রাখা হয়: বাংলা বার্তা হলে (যেমন
+    // "এই TrxID ইতিমধ্যে অন্য অর্ডারে ব্যবহৃত হয়েছে।") catch সেটাই
+    // কাস্টমারকে দেখায়; ইংরেজি/কারিগরি এরর সাধারণ বার্তায় ঢাকা থাকে।
+    if (data && typeof data.message === "string") err.dbMessage = data.message;
     throw err;
   }
   if (Array.isArray(data)) data = data.length ? data[0] : null;
@@ -216,6 +220,13 @@ module.exports = async (req, res) => {
 
     return res.status(400).json({ error: "unknown_action" });
   } catch (e) {
+    // ডেটাবেস বাংলা বার্তাসহ exception দিলে আসল কারণটাই কাস্টমারকে
+    // দেখানো হয় (যেমন TrxID আগে ব্যবহৃত); ইংরেজি/কারিগরি এরর কাঁচা
+    // দেখানো হয় না, সাধারণ বার্তায় ঢাকা থাকে।
+    const dbMessage = e && typeof e.dbMessage === "string" ? e.dbMessage.trim() : "";
+    if (dbMessage && /[ঀ-৿]/.test(dbMessage)) {
+      return fail(res, 400, dbMessage.slice(0, 300));
+    }
     // RPC এখনো তৈরি না থাকলে (404) বা ডেটাবেসে সমস্যা হলে সৎ ব্যর্থ বার্তা
     return fail(res, 502, "দুঃখিত, পেমেন্ট ব্যবস্থায় এখন সমস্যা হচ্ছে। অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন, অথবা যোগাযোগ ফর্মে তথ্য দিন — আমরা ফোন করব।");
   }
