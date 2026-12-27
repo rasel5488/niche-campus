@@ -21,6 +21,8 @@
   var bkashNumber = String(cfg.paymentBkashNumber || "").replace(/[\s-]/g, "");
   if (bkashNumber.indexOf("+880") === 0) bkashNumber = "0" + bkashNumber.slice(4);
   var numberReady = /^01[0-9]{9}$/.test(bkashNumber);
+  var testMode = cfg.paymentTestMode === true && !numberReady;
+  var orderReady = numberReady || testMode;
 
   function $(id) { return document.getElementById(id); }
   // মোবাইল নম্বর স্বাভাবিক করা: বাংলা সংখ্যা, +8801… / 8801… -> 01…
@@ -108,6 +110,12 @@
     $("pay-number-preview").hidden = false;
     $("pay-number-preview-num").textContent = bkashNumber;
     $("pay-bkash-number").textContent = bkashNumber;
+  } else if (testMode) {
+    var notice = $("pay-notice");
+    notice.innerHTML = "<strong>টেস্ট মোড চালু আছে।</strong> এখন শুধু টেস্ট অর্ডার করা যাবে — আসল টাকা পাঠাতে হবে না, টেস্ট লেনদেনের কোড দিয়ে মেলাতে হবে।";
+    notice.hidden = false;
+    $("pay-bkash-number").textContent = "টেস্ট মোড";
+    $("pay-copy-number").disabled = true;
   } else {
     $("pay-notice").hidden = false;
     $("pay-create-btn").disabled = true;
@@ -157,11 +165,11 @@
     // রিনিউ নিশ্চিত হলে প্রতিষ্ঠানের নাম যাচাই করা নামই থাকে, হাতে বদলানো যায় না
     $("pay-institution").disabled = lock || !!(renew && renew.confirmed);
     $("pay-renew-code").disabled = lock;
-    $("pay-lookup-btn").disabled = lock || !numberReady;
+    $("pay-lookup-btn").disabled = lock || !orderReady;
     $("pay-renew-yes").disabled = lock;
     $("pay-renew-no").disabled = lock;
     $("pay-renew-cancel").disabled = lock;
-    $("pay-create-btn").disabled = lock || !numberReady;
+    $("pay-create-btn").disabled = lock || !orderReady;
     $("pay-lock-note").hidden = !lock;
   }
 
@@ -218,7 +226,7 @@
 
   $("pay-renew-form").addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!numberReady || order) return;
+    if (!orderReady || order) return;
     var code = $("pay-renew-code").value.trim().toUpperCase();
     $("pay-renew-code").value = code;
     if (!/^[A-Z0-9][A-Z0-9-]{2,31}$/.test(code)) {
@@ -306,7 +314,7 @@
   // ধাপ ১: তথ্য দিয়ে অর্ডার তৈরি
   $("pay-form").addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!numberReady || order) return;
+    if (!orderReady || order) return;
     var msg0 = $("pay-form-msg");
     var codeVal = $("pay-renew-code").value.trim().toUpperCase();
     if (codeVal && !(renew && renew.confirmed && renew.code === codeVal)) {
