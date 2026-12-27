@@ -199,3 +199,100 @@ section[id],#lead-form{scroll-margin-top:84px}
 .tier-limit{font-weight:700;color:var(--green)!important}
 .tier-year{font-weight:600;margin-top:-6px}
 @media(max-width:640px){.setup-free{align-items:flex-start;text-align:left}}
+
+/* মাসিক/বার্ষিক সুইচ (2026-12-26, নমুনা অনুমোদিত) */
+.billing-switch{display:flex;justify-content:center;gap:6px;width:fit-content;max-width:100%;margin:6px auto 38px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow)}
+.billing-opt{position:relative;border:0;background:transparent;font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.15rem;font-weight:700;color:var(--navy);padding:10px 46px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.billing-opt:hover{color:var(--green)}
+.billing-opt.on{background:var(--green);color:#fff;box-shadow:var(--shadow-green)}
+.billing-opt:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.billing-badge{position:absolute;top:-17px;right:-16px;background:var(--orange);color:#fff;font-family:"Hind Siliguri",sans-serif;font-size:.85rem;font-weight:700;line-height:1.4;padding:3px 13px;border-radius:999px;box-shadow:var(--shadow-orange);white-space:nowrap}
+.tier-price{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.6rem}
+.tier-sub{font-weight:700;color:var(--green)!important;margin-top:-6px}
+.tier-save{display:inline-block;align-self:flex-start;background:var(--green-soft);color:var(--green-dark)!important;font-weight:700;font-size:.92rem;padding:4px 14px;border-radius:999px}
+@media(max-width:480px){.billing-opt{padding:10px 30px;font-size:1.05rem}.billing-badge{right:-4px;font-size:.8rem}}
+
+/* পেমেন্ট পেজ (2026-12-26) */
+.tier-talk{display:block;text-align:center;font-weight:600;color:var(--muted);padding:2px 0}
+.tier-talk:hover{color:var(--green);text-decoration:underline;text-underline-offset:4px}
+.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none!important;box-shadow:none}
+.pay-section{padding-top:48px}
+.pay-wrap{max-width:780px;display:grid;gap:22px}
+.pay-notice{background:#fff7ee;border:1px solid var(--orange);border-radius:var(--radius-card);padding:16px 20px;color:var(--ink)}
+.pay-notice a{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.pay-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);padding:28px;box-shadow:var(--shadow)}
+.pay-card[hidden]{display:none}
+.pay-card>p{color:var(--muted);margin-bottom:16px}
+.pay-card-title{font-size:1.35rem;margin-bottom:16px}
+.pay-step-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.pay-step-head .step-no{margin-bottom:0;flex:none}
+.pay-step-head h2{font-size:1.35rem}
+.pay-pkg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.pay-pkg-btn{display:grid;gap:2px;text-align:left;font-family:inherit;font-size:.98rem;color:var(--ink);background:var(--slate);border:2px solid var(--line);border-radius:var(--radius-card);padding:16px;cursor:pointer;transition:border-color .2s,background .2s}
+.pay-pkg-btn strong{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.12rem;color:var(--navy)}
+.pay-pkg-btn span{color:var(--muted)}
+.pay-pkg-btn .pay-pkg-price{font-weight:700;color:var(--green)}
+.pay-pkg-btn:hover{border-color:#a9c8b8}
+.pay-pkg-btn.on{border-color:var(--orange);background:#fff7ee}
+.pay-pkg-btn[disabled]{opacity:.6;cursor:not-allowed}
+.pay-billing{margin:6px auto 24px}
+.pay-summary{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;background:var(--green-soft);border:1px solid #a9c8b8;border-radius:var(--radius-card);padding:16px 20px}
+.pay-summary span{display:block;color:var(--muted);font-weight:600;font-size:.92rem}
+.pay-summary strong{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.18rem;color:var(--navy)}
+.pay-summary-amount{text-align:right}
+.pay-summary-amount strong{font-size:1.7rem;color:var(--orange-dark)}
+.pay-number-preview{margin-top:14px;font-weight:600;color:var(--muted)}
+.pay-number-preview strong{color:var(--green);font-size:1.1rem;letter-spacing:.04em}
+.pay-lock-note{margin-top:14px;color:var(--muted);font-weight:600}
+.pay-form{display:grid;gap:16px}
+.pay-form label{display:grid;gap:6px;font-weight:700}
+.pay-form input{font-family:inherit;font-size:1rem;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius-btn);background:var(--white);color:var(--ink)}
+.pay-form input:focus{outline:2px solid var(--green);outline-offset:1px}
+.pay-form input[disabled]{background:var(--slate);color:var(--muted)}
+.pay-alt{margin-top:16px;color:var(--muted)}
+.pay-alt a{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.pay-order-line{color:var(--ink)!important}
+.pay-order-line strong{color:var(--green)}
+.pay-order-line span{color:var(--muted)}
+.pay-big-box{background:var(--slate);border:1px solid var(--line);border-radius:var(--radius-card);padding:16px 20px;margin-bottom:14px}
+.pay-big-box>span{display:block;color:var(--muted);font-weight:700;margin-bottom:6px}
+.pay-big-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.pay-big-number{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:2rem;letter-spacing:.06em;color:var(--navy);word-break:break-all}
+.pay-big-amount{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:2rem;color:var(--orange-dark)}
+.pay-copy-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;flex:none}
+.pay-status{border-radius:var(--radius-card);padding:20px;margin-top:18px;border:1px solid var(--line)}
+.pay-status[hidden]{display:none}
+.pay-status h3{font-size:1.25rem;margin-bottom:8px}
+.pay-status p{color:var(--muted);margin-bottom:12px}
+.pay-status.ok{background:var(--green-soft);border-color:var(--green)}
+.pay-status.ok h3{color:var(--green-dark)}
+.pay-status.wait{background:#fff7ee;border-color:var(--orange)}
+.pay-status.wait h3{color:var(--orange-dark)}
+.pay-status.err{background:#fdf0ef;border-color:#e0a49f}
+.pay-status.err h3{color:#b3261e}
+.pay-support a{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.pay-reset-btn{background:none;border:0;font-family:inherit;font-size:1rem;font-weight:700;color:var(--muted);cursor:pointer;padding:0}
+.pay-reset-btn:hover{color:var(--green);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:640px){.pay-pkg-grid{grid-template-columns:1fr}.pay-card{padding:22px 18px}
+.pay-big-number,.pay-big-amount{font-size:1.65rem}.pay-summary-amount{text-align:left}
+.page-hero h1{font-size:1.9rem}}
+
+/* পেমেন্ট: পণ্য-পছন্দ ও আইডি দিয়ে রিনিউ (2026-12-26) */
+.pay-subtitle{font-size:1.12rem;margin:4px 0 12px}
+.pay-product-grid{margin-bottom:10px}
+.pay-product-note{color:var(--muted);font-weight:600;margin-bottom:20px}
+.pay-admin-note{background:var(--green-soft);border:1px solid #a9c8b8;border-radius:var(--radius-btn);padding:12px 16px;color:var(--green-dark)!important;font-weight:700}
+.pay-renew-card{border-color:#a9c8b8}
+.pay-renew-confirm{background:#fff7ee;border:2px solid var(--orange);border-radius:var(--radius-card);padding:20px;margin-top:18px;display:grid;gap:6px}
+.pay-renew-confirm[hidden]{display:none}
+.pay-renew-label{color:var(--muted);font-weight:700;font-size:.92rem}
+.pay-renew-name{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.7rem;line-height:1.3;color:var(--navy);word-break:break-word}
+.pay-renew-meta{color:var(--muted);font-weight:600}
+.pay-renew-question{font-weight:700;color:var(--orange-dark);margin-top:8px}
+.pay-renew-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.pay-renew-actions .btn{flex:1 1 200px}
+.pay-renew-done{background:var(--green-soft);border:1px solid var(--green);border-radius:var(--radius-card);padding:16px 20px;margin-top:18px;color:var(--green-dark);font-weight:700}
+.pay-renew-done[hidden]{display:none}
+.pay-step2-renew{margin-top:0;margin-bottom:18px}
+#pay-renew-code{text-transform:uppercase;letter-spacing:.04em}
+@media(max-width:640px){.pay-renew-name{font-size:1.45rem}.pay-renew-actions .btn{flex:1 1 100%}}

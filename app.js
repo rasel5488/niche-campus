@@ -23,10 +23,62 @@
     var waBtn = document.getElementById("whatsapp-btn");
     if (waBtn) { waBtn.href = wa; waBtn.hidden = false; }
   }
-  // প্যাকেজের দাম (config থেকে; খালি হলে "আলোচনা সাপেক্ষে")
-  if (cfg.prices) document.querySelectorAll("[data-price]").forEach(function(el){
-    var v = cfg.prices[el.getAttribute("data-price")];
-    if (v) el.textContent = v;
+  // প্যাকেজের মাসিক/বার্ষিক সুইচ (শুধু হোমপেজে আছে; দাম কার্ডের data-তে, ডিফল্ট বার্ষিক)
+  var billingMode = "yearly";
+  var billingOpts = document.querySelectorAll("[data-billing]");
+  var tierCards = document.querySelectorAll("[data-package]");
+  function applyBilling(mode) {
+    billingMode = mode;
+    billingOpts.forEach(function (b) {
+      var on = b.getAttribute("data-billing") === mode;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    tierCards.forEach(function (card) {
+      var main = card.querySelector("[data-price-main]");
+      var sub = card.querySelector("[data-price-sub]");
+      if (main) main.textContent = card.getAttribute(mode === "yearly" ? "data-yearly" : "data-monthly");
+      if (sub) sub.textContent = card.getAttribute(mode === "yearly" ? "data-yearly-sub" : "data-monthly-sub");
+      // "অনলাইনে কিনুন" লিংকে প্যাকেজ + মাসিক/বার্ষিক পছন্দ যাবে; সুইচ বদলালে লিংকও বদলাবে
+      var buy = card.querySelector("[data-package-buy]");
+      if (buy && card.getAttribute("data-package-key")) {
+        buy.href = "/payment.html?package=" + card.getAttribute("data-package-key") + "&billing=" + mode;
+      }
+    });
+  }
+  billingOpts.forEach(function (b) {
+    b.addEventListener("click", function () { applyBilling(b.getAttribute("data-billing")); });
+  });
+  if (billingOpts.length) applyBilling("yearly");
+  // "এই প্যাকেজটি চাই" — প্যাকেজ + মাসিক/বার্ষিক পছন্দ ফর্মে যাবে (template ঘরে)
+  document.querySelectorAll("[data-package-choose]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var card = btn.closest("[data-package]");
+      if (!card) return;
+      var limitEl = card.querySelector(".tier-limit");
+      var price = card.getAttribute(billingMode === "yearly" ? "data-yearly" : "data-monthly");
+      var text = card.getAttribute("data-package") +
+        (limitEl ? " (" + limitEl.textContent.trim() + ")" : "") +
+        " — " + (billingMode === "yearly" ? "বার্ষিক" : "মাসিক") + ", " + price;
+      try { sessionStorage.setItem("pa_template", JSON.stringify({ text: text })); } catch (err) {}
+      var leadForm = document.getElementById("lead-form");
+      if (leadForm) {
+        var hidden = leadForm.querySelector('input[name="template"]');
+        if (!hidden) {
+          hidden = document.createElement("input");
+          hidden.type = "hidden"; hidden.name = "template";
+          leadForm.appendChild(hidden);
+        }
+        hidden.value = text;
+        var note = leadForm.querySelector(".tpl-chosen");
+        if (!note) {
+          note = document.createElement("p");
+          note.className = "tpl-chosen";
+          leadForm.insertBefore(note, leadForm.firstChild);
+        }
+        note.textContent = "আপনার পছন্দ: " + text;
+      }
+    });
   });
   // বাস্তব রিভিউ (config-এ থাকলেই সেকশন দেখাবে)
   if (cfg.reviews && cfg.reviews.length) {
