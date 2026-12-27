@@ -540,3 +540,14 @@ html[lang="bn"] .topbar .brand-text small{font-size:1.05rem}
 .product-body h3{font-size:1.02rem}
 .billing-opt{font-size:1rem}
 }
+
+/* পেমেন্টে সমস্যা/দেরি হলে যোগাযোগ (2026-12-27) */
+.pay-help-card{border-color:#a9c8b8;background:var(--green-soft)}
+.pay-help-actions{display:flex;flex-wrap:wrap;gap:12px}
+.pay-help-btn{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.pay-help-btn [data-whatsapp],.pay-help-btn [data-email]{letter-spacing:.03em;word-break:break-all}
+.pay-help-card [hidden],.pay-support [hidden]{display:none!important}
+.pay-support-title{color:var(--ink)!important;font-weight:700;font-size:1.05rem;margin-bottom:10px}
+.pay-support .contact-line{margin-bottom:10px;flex-wrap:wrap}
+.pay-support .contact-line a{word-break:break-all}
+@media(max-width:640px){.pay-help-actions{flex-direction:column}.pay-help-actions>span{display:block}.pay-help-btn{width:100%}}

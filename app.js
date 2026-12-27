@@ -30,6 +30,7 @@
     var wa = "https://wa.me/88" + cfg.whatsapp.replace(/[^0-9]/g,"");
     document.querySelectorAll("[data-whatsapp-line]").forEach(function(el){ el.hidden = false; });
     document.querySelectorAll("[data-whatsapp-link]").forEach(function(a){ a.href = wa; });
+    document.querySelectorAll("[data-whatsapp]").forEach(function(el){ el.textContent = cfg.whatsapp; });
   }
   // প্যাকেজের মাসিক/বার্ষিক সুইচ (শুধু হোমপেজে আছে; দাম কার্ডের data-তে, ডিফল্ট বার্ষিক)
   var billingMode = "yearly";

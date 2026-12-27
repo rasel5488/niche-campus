@@ -551,6 +551,7 @@
       text.textContent = messageBn ||
         "আপনার নম্বর ও ট্রানজেকশন আইডি পেয়েছি, কিন্তু পেমেন্টের SMS-এর সঙ্গে এখনো মেলেনি। কিছুক্ষণ অপেক্ষা করুন — সাধারণত অল্প সময়েই মিলে যায়। নম্বর বা TrxID ভুল থাকলে ঠিক করে আবার জমা দিতে পারবেন।";
       $("pay-recheck").hidden = false;
+      $("pay-support").hidden = false;
       $("pay-trx-btn").disabled = !methodAvailable(selectedMethod);
       $("pay-trx-btn").textContent = "আবার জমা দিন";
       startPoll();
@@ -594,6 +595,7 @@
           $("pay-status-text").textContent =
             "এই মুহূর্তে অর্ডারের অবস্থা জানা যাচ্ছে না। কিছুক্ষণ পরে আবার চেক করুন। টাকা পাঠিয়ে থাকলে চিন্তা নেই — অর্ডার নম্বর ও ট্রানজেকশন আইডি নিজের কাছে রাখুন।";
           $("pay-recheck").hidden = false;
+          $("pay-support").hidden = false;
         }
       });
   }
