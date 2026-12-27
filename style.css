@@ -334,7 +334,7 @@ body.pay-modal-open{overflow:hidden}
 .pay-amount-box{background:var(--green-soft);border-color:#a9c8b8;margin-bottom:18px}
 .pay-amount-box .pay-big-amount{color:var(--green-dark)}
 .pay-label-note{color:var(--muted);font-weight:600;font-size:.9rem}
-.pay-submit-btn{background:var(--green);box-shadow:var(--shadow-green);padding:15px 24px;font-size:1.08rem}
+.pay-submit-btn{background:var(--green);box-shadow:var(--shadow-green);padding:15px 24px;font-size:1.08rem;margin-top:6px}
 .pay-submit-btn:hover{background:var(--green-dark)}
 .pay-submit-btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 .pay-status{text-align:center}
@@ -363,7 +363,7 @@ body.pay-modal-open{overflow:hidden}
 .pay-modal-box{max-width:760px;padding:30px 34px 24px}
 .pay-boxes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
 .pay-boxes .pay-big-box{margin-bottom:0}
-#pay-trx-form{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+#pay-trx-form{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px}
 #pay-trx-form .pay-submit-btn,#pay-trx-form .lead-msg{grid-column:1/-1}
 .pay-method-logo img{height:52px;max-width:160px}
 }
