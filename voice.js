@@ -221,18 +221,35 @@
   }
 
   function handleToolCall(calls) {
-    var responses = [];
     var dest = null;
-    (calls || []).forEach(function (call) {
+    var jobs = (calls || []).map(function (call) {
       if (call.name === "open_payment_page") {
         dest = "/payment" + (call.args && call.args.package ? "?package=" + encodeURIComponent(call.args.package) : "");
       }
       if (call.name === "open_page" && call.args && call.args.page) dest = "/" + call.args.page;
-      responses.push({ id: call.id, name: call.name, response: { result: "ok" } });
+      if (call.name === "save_lead" && call.args) {
+        // নাম-প্রতিষ্ঠান-নম্বর সার্ভারে সংরক্ষণ; ফলাফল AI-কে জানানো হয়
+        return fetch("/api/lead", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: call.args.name, institution: call.args.institution,
+            phone: call.args.phone, type: call.args.type || "",
+            source: "assistant-voice"
+          })
+        }).then(function (r) {
+          return { id: call.id, name: call.name, response: { result: r.ok ? "saved" : "failed" } };
+        }).catch(function () {
+          return { id: call.id, name: call.name, response: { result: "failed" } };
+        });
+      }
+      return Promise.resolve({ id: call.id, name: call.name, response: { result: "ok" } });
     });
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
-    }
+    Promise.all(jobs).then(function (responses) {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
+      }
+    });
     if (dest) {
       // পেজ বদলালেও কল চলমান থাকবে (SPA পথে শুধু মূল অংশ বদলায়)
       setStatus("পেজ খুলে দিচ্ছি…");
