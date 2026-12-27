@@ -1,5 +1,6 @@
 // ওয়েবসাইট ভয়েস AI — আলাদা অংশ (চ্যাট app.js থেকে স্বতন্ত্র, পরে বদলানো/সরানো সহজ)
-// প্যানেলের উপরে দুটো ট্যাব: "চ্যাট" আর "ভয়েস কল"। ভয়েস ট্যাবে অবতার কথা বলে।
+// প্যানেলের উপরে দুটো ট্যাব: "চ্যাট" আর "ভয়েস কল"। ভয়েস ট্যাবে কারো ছবি নয়,
+// শুধু শব্দের ঢেউ (বার) আসল শব্দের মাত্রা অনুযায়ী আপ-ডাউন করে।
 // শব্দ: মাইক 16kHz PCM পাঠানো, AI-এর 24kHz PCM বাজানো, মাঝখানে থামিয়ে কথা (barge-in) চলবে।
 (function () {
   "use strict";
@@ -25,13 +26,10 @@
   view.id = "voice-view";
   view.hidden = true;
   view.innerHTML =
-    '<div class="voice-avatar" id="voice-avatar">' +
-    '<span class="voice-ring ring-1"></span><span class="voice-ring ring-2"></span>' +
-    '<img class="voice-photo photo-idle" src="/images/assistant-idle.webp" alt="পাঠাঙ্গন সহকারী" width="512" height="512">' +
-    '<img class="voice-photo photo-speaking" src="/images/assistant-speaking.webp" alt="" aria-hidden="true" width="512" height="512"></div>' +
+    '<div class="voice-stage" id="voice-stage" aria-hidden="true">' +
+    '<span class="voice-glow"></span><div class="voice-bars" id="voice-bars"></div></div>' +
     '<p class="voice-name">পাঠাঙ্গন সহকারী</p>' +
     '<p class="voice-status" id="voice-status" role="status">কথা বলতে কল শুরু করুন</p>' +
-    '<div class="voice-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>' +
     '<div class="voice-controls">' +
     '<button type="button" class="voice-ctl" id="voice-mute" aria-pressed="false" title="মিউট করুন">' +
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg>' +
@@ -49,7 +47,8 @@
   var startBtn = view.querySelector("#voice-start");
   var stopBtn = view.querySelector("#voice-stop");
   var statusEl = view.querySelector("#voice-status");
-  var avatarEl = view.querySelector("#voice-avatar");
+  var stageEl = view.querySelector("#voice-stage");
+  var barsEl = view.querySelector("#voice-bars");
   var muteBtn = view.querySelector("#voice-mute");
   var volumeEl = view.querySelector("#voice-volume");
   var tabChat = tabs.querySelector("#tab-chat");
@@ -67,15 +66,50 @@
   tabChat.addEventListener("click", function () { showTab(false); });
   tabVoice.addEventListener("click", function () { showTab(true); });
 
+  /* শব্দের ঢেউ: সবুজ থেকে কমলা গ্রেডিয়েন্টের খাড়া বার।
+     সহকারী বললে তার শব্দের মাত্রায়, শুনলে মাইকের শব্দে আপ-ডাউন করে;
+     চুপ থাকলে ধীরে ধীরে নড়ে। */
+  var BAR_COUNT = 31, bars = [], barHeights = [], waveLevel = 0, waveTarget = 0;
+  for (var bi = 0; bi < BAR_COUNT; bi++) {
+    var bar = document.createElement("span");
+    // বামে সবুজ (150°) থেকে ডানে কমলা (28°)
+    bar.style.setProperty("--hue", String(Math.round(150 - (122 * bi) / (BAR_COUNT - 1))));
+    barsEl.appendChild(bar);
+    bars.push(bar); barHeights.push(10);
+  }
+  function setWaveLevel(v) {
+    waveTarget = Math.max(0, Math.min(1, v || 0));
+    view.style.setProperty("--level", String(waveTarget));
+  }
+  (function waveTick(now) {
+    requestAnimationFrame(waveTick);
+    if (view.hidden) return;
+    var t = (now || 0) / 1000;
+    waveLevel += (waveTarget - waveLevel) * 0.35;
+    if (waveTarget > 0) waveTarget *= 0.92; // নতুন শব্দ না এলে মাত্রা কমে আসে
+    for (var i = 0; i < BAR_COUNT; i++) {
+      var pos = i / (BAR_COUNT - 1);
+      // মাঝখানে উঁচু, দুই ধারে ছোট — নমুনা ছবির মতো আকার
+      var envelope = 0.3 + 0.7 * Math.pow(Math.sin(Math.PI * pos), 0.8);
+      var wobble = 0.55 + 0.45 * Math.sin(t * 9 + i * 1.7) * Math.sin(t * 5.3 + i * 0.6);
+      var idle = 7 + 4 * (0.5 + 0.5 * Math.sin(t * 1.6 + i * 0.45)) * envelope;
+      var target = idle + waveLevel * envelope * wobble * 82;
+      barHeights[i] += (target - barHeights[i]) * 0.4;
+      bars[i].style.height = Math.max(4, Math.min(96, barHeights[i])) + "%";
+    }
+  })(0);
+
   function setState(name) {
     view.className = "voice-view" + (name ? " is-" + name : "");
-    if (!name) { avatarEl.style.setProperty("--speak", "0"); avatarEl.style.setProperty("--level", "0"); }
+    if (!name) setWaveLevel(0);
   }
 
   var ws = null, stream = null, audioCtx = null, processor = null, sourceNode = null;
   var playCtx = null, nextPlayTime = 0, playing = [], analyser = null, gainNode = null, levelRaf = null, muted = false, volume = 0.8;
   var active = false, timer = null, modelName = "";
   var ringCtx = null, ringNodes = null, ringTimer = null, ringsPlayed = 0, setupReady = false, greetingSent = false;
+  // সহকারী নিজে কল কাটা (end_call tool): বিদায়ের শব্দ বাজানো শেষ না হলে কাটা হয় না
+  var endPending = false, endTimer = null, endDeadline = null, lastAudioAt = 0, endAwaitGoodbye = false;
 
   function setStatus(text) { statusEl.textContent = text || ""; }
   function addBubble(text, cls) {
@@ -102,6 +136,8 @@
     playing = []; nextPlayTime = 0;
   }
   function playPcm24k(arrayBuffer) {
+    lastAudioAt = Date.now();
+    if (endPending) endAwaitGoodbye = false; // বিদায়ের শব্দ আসা শুরু হয়েছে
     if (!playCtx) {
       playCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
       analyser = playCtx.createAnalyser(); analyser.fftSize = 256;
@@ -122,7 +158,10 @@
     playing.push(src);
     src.onended = function () {
       playing = playing.filter(function (s) { return s !== src; });
-      if (!playing.length && active) { setState("listening"); setStatus("শুনছি…"); }
+      if (!playing.length && active) {
+        if (endPending) maybeFinishEnd();
+        else { setState("listening"); setStatus("শুনছি…"); }
+      }
     };
     setState("speaking"); setStatus("বলছি…"); watchLevel();
   }
@@ -131,14 +170,12 @@
     if (levelRaf || !analyser) return;
     var data = new Uint8Array(analyser.frequencyBinCount);
     (function tick() {
-      if (!playing.length) { levelRaf = null; avatarEl.style.setProperty("--speak", "0"); avatarEl.style.setProperty("--level", "0"); return; }
+      if (!playing.length) { levelRaf = null; setWaveLevel(0); return; }
       analyser.getByteTimeDomainData(data);
       var sum = 0;
       for (var i = 0; i < data.length; i++) { var v = (data[i] - 128) / 128; sum += v * v; }
       var rms = Math.min(1, Math.sqrt(sum / data.length) * 3.2);
-      avatarEl.style.setProperty("--speak", String(Math.min(1, 0.25 + rms * 1.1)));
-      avatarEl.style.setProperty("--level", String(rms));
-      view.style.setProperty("--level", String(rms));
+      setWaveLevel(Math.min(1, 0.18 + rms));
       levelRaf = requestAnimationFrame(tick);
     })();
   }
@@ -204,6 +241,9 @@
   function cleanup() {
     active = false;
     stopRing(); setupReady = false; greetingSent = false;
+    endPending = false; endAwaitGoodbye = false;
+    if (endTimer) { clearTimeout(endTimer); endTimer = null; }
+    if (endDeadline) { clearTimeout(endDeadline); endDeadline = null; }
     if (timer) { clearTimeout(timer); timer = null; }
     stopPlayback();
     if (processor) { try { processor.disconnect(); } catch (e) {} processor = null; }
@@ -220,9 +260,52 @@
     if (was && message) addBubble(message, "bot");
   }
 
+  /* সহকারী নিজে কল কাটবে (end_call tool)।
+     বিদায়ের শব্দ বাজানো পুরোপুরি শেষ না হলে কাটা হয় না; শেষ শব্দের পর
+     অল্প অপেক্ষা করা হয় যাতে পরের টুকরো এলে মাঝপথে না কাটে।
+     বিদায় না বলেই tool এলে আগে বিদায় বলতে বলা হয়, তারপর কাটে। */
+  function maybeFinishEnd() {
+    if (!endPending || !active || endAwaitGoodbye) return;
+    if (endTimer) { clearTimeout(endTimer); endTimer = null; }
+    if (playing.length) { endTimer = setTimeout(maybeFinishEnd, 400); return; }
+    var sinceAudio = Date.now() - lastAudioAt;
+    if (sinceAudio < 900) { endTimer = setTimeout(maybeFinishEnd, 900 - sinceAudio); return; }
+    stopVoice("কল শেষ হয়েছে। ধন্যবাদ।");
+  }
+  function requestEndCall(needsGoodbye) {
+    if (!active || endPending) return false;
+    endPending = true;
+    endAwaitGoodbye = !!needsGoodbye;
+    setStatus("কল শেষ হচ্ছে…");
+    // কোনো কারণে শব্দ আটকে গেলে ১২ সেকেন্ডে এমনিতেই কেটে যাবে
+    endDeadline = setTimeout(function () {
+      if (endPending && active) stopVoice("কল শেষ হয়েছে। ধন্যবাদ।");
+    }, 12000);
+    maybeFinishEnd();
+    return true;
+  }
+  function cancelEndCall() {
+    // ব্যবহারকারী মাঝখানে কথা বললে (barge-in) কল কাটা বাতিল
+    if (!endPending) return;
+    endPending = false; endAwaitGoodbye = false;
+    if (endTimer) { clearTimeout(endTimer); endTimer = null; }
+    if (endDeadline) { clearTimeout(endDeadline); endDeadline = null; }
+  }
+
   function handleToolCall(calls) {
     var dest = null;
     var jobs = (calls || []).map(function (call) {
+      if (call.name === "end_call") {
+        var spokeRecently = playing.length > 0 || (Date.now() - lastAudioAt) < 4000;
+        requestEndCall(!spokeRecently);
+        // বিদায়ের কথা বলা হয়ে থাকলে শব্দ শেষ হলেই কাটবে, জবাবের দরকার নেই।
+        // বিদায় না বলা থাকলে আগে বিদায় বলতে বলা হয়; সেই শব্দ শেষ হলে কাটবে।
+        if (spokeRecently) return Promise.resolve(null);
+        return Promise.resolve({
+          id: call.id, name: call.name,
+          response: { result: "আগে মুখে সুন্দরভাবে বিদায় জানাও, তারপর কল শেষ হবে।" }
+        });
+      }
       if (call.name === "open_payment_page") {
         dest = "/payment" + (call.args && call.args.package ? "?package=" + encodeURIComponent(call.args.package) : "");
       }
@@ -246,7 +329,8 @@
       return Promise.resolve({ id: call.id, name: call.name, response: { result: "ok" } });
     });
     Promise.all(jobs).then(function (responses) {
-      if (ws && ws.readyState === WebSocket.OPEN) {
+      responses = responses.filter(Boolean);
+      if (responses.length && ws && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
       }
     });
@@ -272,7 +356,7 @@
     if (msg.toolCall) { handleToolCall(msg.toolCall.functionCalls); return; }
     var sc = msg.serverContent;
     if (!sc) return;
-    if (sc.interrupted) { stopPlayback(); setState("listening"); setStatus("শুনছি…"); }
+    if (sc.interrupted) { cancelEndCall(); stopPlayback(); setState("listening"); setStatus("শুনছি…"); }
     var parts = (sc.modelTurn && sc.modelTurn.parts) || [];
     parts.forEach(function (p) {
       if (p.inlineData && p.inlineData.data) { stopRing(); playPcm24k(bufferFromB64(p.inlineData.data)); }
@@ -283,7 +367,8 @@
     if (sc.inputTranscription && sc.inputTranscription.text && sc.turnComplete) {
       addBubble(sc.inputTranscription.text, "user");
     }
-    if (sc.turnComplete && !playing.length) { setState("listening"); setStatus("শুনছি…"); }
+    if (sc.turnComplete && endPending) maybeFinishEnd();
+    else if (sc.turnComplete && !playing.length) { setState("listening"); setStatus("শুনছি…"); }
   }
 
   function startCapture() {
@@ -298,8 +383,7 @@
         var ms = 0;
         for (var j = 0; j < input.length; j += 16) ms += input[j] * input[j];
         var mic = Math.min(1, Math.sqrt(ms / (input.length / 16)) * 3);
-        avatarEl.style.setProperty("--level", String(mic * 0.7));
-        view.style.setProperty("--level", String(mic * 0.7));
+        setWaveLevel(mic * 0.85);
       }
       var outLen = Math.floor(input.length / ratio);
       var pcm = new Int16Array(outLen);
