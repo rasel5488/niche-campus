@@ -367,3 +367,10 @@ body.pay-modal-open{overflow:hidden}
 #pay-trx-form .pay-submit-btn,#pay-trx-form .lead-msg{grid-column:1/-1}
 .pay-method-logo img{height:52px;max-width:160px}
 }
+
+/* ভয়েস AI বার (চ্যাট প্যানেলের ভিতরে, ফর্মের উপরে) */
+.voice-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);background:var(--green-soft)}
+.voice-btn{display:flex;align-items:center;gap:7px;background:var(--green);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-family:inherit;font-weight:700;font-size:.95rem;cursor:pointer}
+.voice-btn:hover{background:var(--green-dark)}
+.voice-status{flex:1;color:var(--muted);font-size:.92rem}
+.voice-stop{background:#fff;color:#b3261e;border:1px solid #e5b4b0;border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:700;cursor:pointer}
