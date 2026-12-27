@@ -319,7 +319,7 @@ body.pay-modal-open{overflow:hidden}
 .pay-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .pay-method-btn{position:relative;display:grid;justify-items:center;gap:4px;padding:14px 6px 10px;background:var(--surface);border:2px solid var(--line);border-radius:16px;cursor:pointer;font-family:inherit;transition:border-color .18s,background .18s,transform .18s}
 .pay-method-btn:hover{transform:translateY(-1px)}
-.pay-method-logo{display:grid;justify-items:center;gap:2px}
+.pay-method-logo{display:grid;justify-items:center;align-items:center;min-height:48px}.pay-method-logo img{height:44px;width:auto;max-width:130px;object-fit:contain}
 .pay-method-brand{font-weight:800;font-size:1.02rem;letter-spacing:-.01em;line-height:1.1}
 .brand-bkash{color:#e2136e}.brand-nagad{color:#ee4023}.brand-rocket{color:#8c3494}
 .pay-method-name{font-weight:700;color:var(--muted);font-size:.92rem}
@@ -356,4 +356,14 @@ body.pay-modal-open{overflow:hidden}
 .pay-method-brand{font-size:.92rem}
 .pay-big-number{font-size:1.5rem}
 .pay-step-line{width:20px}
+}
+
+/* ডেস্কটপে চওড়া পেমেন্ট উইন্ডো, পাশাপাশি সাজ; ফোনে আগের শিট */
+@media(min-width:641px){
+.pay-modal-box{max-width:760px;padding:30px 34px 24px}
+.pay-boxes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.pay-boxes .pay-big-box{margin-bottom:0}
+#pay-trx-form{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+#pay-trx-form .pay-submit-btn,#pay-trx-form .lead-msg{grid-column:1/-1}
+.pay-method-logo img{height:52px;max-width:160px}
 }
