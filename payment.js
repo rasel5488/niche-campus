@@ -10,9 +10,9 @@
 // পণ্যের পছন্দ: শুধু ওয়েবসাইট / শুধু অ্যাপ / দুটোই (ডিফল্ট), দাম একই।
 (function () {
   var PACKAGES = {
-    small:  { name: "ছোট প্যাকেজ",   limit: "২০০ শিক্ষার্থী পর্যন্ত",   monthly: 590,  yearly: 5000 },
-    medium: { name: "মাঝারি প্যাকেজ", limit: "৭০০ শিক্ষার্থী পর্যন্ত",   monthly: 890,  yearly: 8000 },
-    large:  { name: "বড় প্যাকেজ",    limit: "৭০০-এর বেশি শিক্ষার্থী", monthly: 1390, yearly: 13000 }
+    small:  { name: "ছোট প্যাকেজ",   limit: "২০০ শিক্ষার্থী পর্যন্ত",   monthly: 590,  yearly: 5300 },
+    medium: { name: "মাঝারি প্যাকেজ", limit: "৭০০ শিক্ষার্থী পর্যন্ত",   monthly: 890,  yearly: 7500 },
+    large:  { name: "বড় প্যাকেজ",    limit: "৭০০-এর বেশি শিক্ষার্থী", monthly: 1390, yearly: 10800 }
   };
   var PRODUCTS = {
     website: "শুধু ওয়েবসাইট",
