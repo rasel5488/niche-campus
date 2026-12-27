@@ -100,3 +100,18 @@
 @media(max-width:900px){.id-maker{grid-template-columns:1fr}.id-maker-preview{position:static;order:-1}.id-maker-stage .idc-pair{transform:scale(.92);transform-origin:top center;height:462px}}
 @media(max-width:720px){.id-maker-stage .idc-pair{transform:scale(.82);transform-origin:top center;height:412px}}
 @media(max-width:560px){.id-maker-2col,.id-maker-3col{grid-template-columns:1fr}.id-maker-stage .idc-pair{transform:scale(.46);transform-origin:top center;width:662px;height:232px;margin:0 auto}.id-maker-preview{padding:18px 10px 12px;overflow:hidden}}
+
+/* ফোনে (640px পর্যন্ত) আইডি কার্ড প্রিভিউ: সামনে-পেছনে দুই কার্ড
+   স্ক্রিনের চওড়া অনুযায়ী ছোট হয়ে ঠিক মাঝখানে বসবে।
+   আগে নির্দিষ্ট 662px চওড়া বাক্সে margin:auto কাজ করত না (বাক্স
+   কন্টেইনারের চেয়ে বড়), তাই জোড়া ডানদিকে সরে পেছনের কার্ড
+   কেটে যেত। এখন বাক্সের কেন্দ্র কন্টেইনারের কেন্দ্রে বাঁধা, আর
+   scale = কন্টেইনারের চওড়া / জোড়ার চওড়া (atan2 দিয়ে অনুপাত)।
+   পুরনো ব্রাউজারে আগের নির্দিষ্ট scale-ই থাকবে, তবু মাঝখানে। */
+@media(max-width:640px){
+.id-maker-preview{padding:18px 10px 12px;overflow:hidden}
+.id-maker-stage{container-type:inline-size}
+.id-maker-stage .idc-pair{width:662px;position:relative;left:50%;margin-left:-331px;transform-origin:top center;transform:scale(.46);height:232px;transform:scale(calc(tan(atan2(100cqw,662px))));height:calc(500px*tan(atan2(100cqw,662px)))}
+.idc-scale{width:100%;max-width:520px;height:auto;container-type:inline-size}
+.idc-scale .idc-pair{position:relative;left:50%;margin-left:-327px;transform-origin:top center;transform:scale(.5);height:250px;transform:scale(calc(tan(atan2(100cqw,654px))));height:calc(500px*tan(atan2(100cqw,654px)))}
+}
