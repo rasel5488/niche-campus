@@ -1,7 +1,9 @@
-// পাঠাঙ্গন পেমেন্ট পেজ — প্যাকেজ বাছাই, অর্ডার তৈরি, বিকাশে টাকা পাঠানো,
-// ট্রানজেকশন আইডি জমা ও অবস্থা চেক। সার্ভার অংশ api/payment.js।
-// বিকাশ নম্বর config.js-এর paymentBkashNumber থেকে আসে; খালি থাকলে
-// সৎ বার্তা দেখায় এবং অর্ডার নেওয়া হয় না (ভুয়া নম্বর নয়)।
+// পাঠাঙ্গন পেমেন্ট পেজ — প্যাকেজ বাছাই, অর্ডার তৈরি, তারপর পেমেন্ট
+// উইন্ডো (modal): বিকাশ/নগদ/রকেট বেছে টাকা পাঠানো, TrxID জমা,
+// প্রসেসিং, সফল/ব্যর্থ কারণসহ। সার্ভার অংশ api/payment.js।
+// মাধ্যমের নম্বর config.js থেকে আসে; কোনো নম্বর না থাকলে টেস্ট মোড
+// ছাড়া অর্ডার নেওয়া হয় না, আর যে মাধ্যমের নম্বর নেই সেটায়
+// "শীঘ্রই আসছে" বার্তা দেখায় (ভুয়া নম্বর নয়)।
 // তিন পথ: নতুন কাস্টমার প্যাকেজ কেনে; আগের কাস্টমার অ্যাডমিন প্যানেল থেকে
 // রিনিউ করতে পারে (পেজে এক লাইনে জানানো); লগইন ছাড়া প্রতিষ্ঠানের আইডি
 // দিয়ে রিনিউ — নাম দেখিয়ে নিশ্চিত না করলে এগোনো যায় না।
@@ -18,11 +20,23 @@
     both: "ওয়েবসাইট ও অ্যাপ দুটোই"
   };
   var cfg = window.SITE_CONFIG || {};
-  var bkashNumber = String(cfg.paymentBkashNumber || "").replace(/[\s-]/g, "");
-  if (bkashNumber.indexOf("+880") === 0) bkashNumber = "0" + bkashNumber.slice(4);
-  var numberReady = /^01[0-9]{9}$/.test(bkashNumber);
-  var testMode = cfg.paymentTestMode === true && !numberReady;
-  var orderReady = numberReady || testMode;
+  function cleanCfgNumber(v) {
+    var n = String(v || "").replace(/[\s-]/g, "");
+    if (n.indexOf("+880") === 0) n = "0" + n.slice(4);
+    else if (n.indexOf("880") === 0 && n.length === 13) n = "0" + n.slice(3);
+    return /^01[0-9]{9}$/.test(n) ? n : "";
+  }
+  var METHODS = {
+    bkash:  { name: "বিকাশ", number: cleanCfgNumber(cfg.paymentBkashNumber) },
+    nagad:  { name: "নগদ",  number: cleanCfgNumber(cfg.paymentNagadNumber) },
+    rocket: { name: "রকেট", number: cleanCfgNumber(cfg.paymentRocketNumber) }
+  };
+  var anyNumberReady = !!(METHODS.bkash.number || METHODS.nagad.number || METHODS.rocket.number);
+  var testMode = cfg.paymentTestMode === true && !anyNumberReady;
+  var orderReady = anyNumberReady || testMode;
+  var selectedMethod = METHODS.bkash.number || testMode ? "bkash" :
+    (METHODS.nagad.number ? "nagad" : "rocket");
+  var customerPhone = "";
 
   function $(id) { return document.getElementById(id); }
   // মোবাইল নম্বর স্বাভাবিক করা: বাংলা সংখ্যা, +8801… / 8801… -> 01…
@@ -105,17 +119,19 @@
     });
   });
 
-  // বিকাশ নম্বর: config-এ না থাকলে সৎ বার্তা, অর্ডার বন্ধ
-  if (numberReady) {
+  // মাধ্যমের নম্বর: config-এ একটাও না থাকলে টেস্ট মোড ছাড়া অর্ডার বন্ধ
+  if (anyNumberReady) {
+    var readyNames = ["bkash", "nagad", "rocket"].filter(function (k) {
+      return METHODS[k].number;
+    }).map(function (k) { return METHODS[k].name; });
     $("pay-number-preview").hidden = false;
-    $("pay-number-preview-num").textContent = bkashNumber;
-    $("pay-bkash-number").textContent = bkashNumber;
+    $("pay-number-preview").firstChild.textContent =
+      "টাকা পাঠাতে পারবেন " + readyNames.join(", ") + "-এ। অর্ডার তৈরি হলে পেমেন্ট উইন্ডোতে নম্বর দেখাবে। ";
+    $("pay-number-preview-num").textContent = "";
   } else if (testMode) {
     var notice = $("pay-notice");
     notice.innerHTML = "<strong>টেস্ট মোড চালু আছে।</strong> এখন শুধু টেস্ট অর্ডার করা যাবে — আসল টাকা পাঠাতে হবে না, টেস্ট লেনদেনের কোড দিয়ে মেলাতে হবে।";
     notice.hidden = false;
-    $("pay-bkash-number").textContent = "টেস্ট মোড";
-    $("pay-copy-number").disabled = true;
   } else {
     $("pay-notice").hidden = false;
     $("pay-create-btn").disabled = true;
@@ -148,6 +164,7 @@
       sessionStorage.setItem("pa_payment_order", JSON.stringify({
         order: order, package: selected.package, billing: selected.billing,
         product: selected.product, renew: renew,
+        phone: customerPhone, method: selectedMethod,
         trxSubmitted: trxSubmitted
       }));
     } catch (err) {}
@@ -184,9 +201,66 @@
     return parts.join(" · ");
   }
 
-  function showOrderSteps() {
-    $("pay-step2").hidden = false;
-    $("pay-step3").hidden = false;
+  // ---- পেমেন্ট উইন্ডো (modal) ----
+  var methodBtns = document.querySelectorAll("[data-pay-method]");
+  function methodAvailable(key) { return testMode || !!METHODS[key].number; }
+  function renderMethod() {
+    methodBtns.forEach(function (b) {
+      var on = b.getAttribute("data-pay-method") === selectedMethod;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    var m = METHODS[selectedMethod];
+    $("pay-method-label").textContent = "এই " + m.name + " নম্বরে পাঠান";
+    var note = $("pay-method-note");
+    if (testMode) {
+      $("pay-method-number").textContent = "টেস্ট মোড";
+      $("pay-copy-number").disabled = true;
+      note.textContent = "টেস্ট মোডে আসল টাকা পাঠাতে হবে না — টেস্ট লেনদেনের কোড দিয়ে মেলান।";
+      note.hidden = false;
+    } else if (m.number) {
+      $("pay-method-number").textContent = m.number;
+      $("pay-copy-number").disabled = false;
+      note.hidden = true;
+    } else {
+      $("pay-method-number").textContent = "শীঘ্রই আসছে";
+      $("pay-copy-number").disabled = true;
+      note.textContent = m.name + " মাধ্যমে পেমেন্ট শীঘ্রই আসছে। এখন অন্য মাধ্যম বেছে নিন।";
+      note.hidden = false;
+    }
+    // যে মাধ্যম চালু নেই, সেটায় জমা দেওয়া যাবে না
+    if (!methodAvailable(selectedMethod)) $("pay-trx-btn").disabled = true;
+    else if (!$("pay-status").classList.contains("ok")) $("pay-trx-btn").disabled = false;
+  }
+  methodBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      selectedMethod = b.getAttribute("data-pay-method");
+      renderMethod();
+      saveOrder();
+    });
+  });
+
+  function openModal() {
+    if (!order) return;
+    renderMethod();
+    $("pay-modal").hidden = false;
+    document.body.classList.add("pay-modal-open");
+    var close = $("pay-modal-close");
+    if (close.focus) close.focus();
+  }
+  function closeModal() {
+    $("pay-modal").hidden = true;
+    document.body.classList.remove("pay-modal-open");
+  }
+  $("pay-open-btn").addEventListener("click", openModal);
+  $("pay-modal-close").addEventListener("click", closeModal);
+  $("pay-modal-overlay").addEventListener("click", closeModal);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("pay-modal").hidden) closeModal();
+  });
+
+  function showOrderSteps(openNow) {
+    $("pay-order-card").hidden = false;
     if (renew && renew.confirmed) {
       $("pay-step2-renew").hidden = false;
       $("pay-step2-renew-name").textContent = renew.name;
@@ -195,8 +269,12 @@
       $("pay-step2-renew").hidden = true;
     }
     $("pay-order-code").textContent = order.order_code || "—";
+    $("pay-order-code-card").textContent = order.order_code || "—";
     $("pay-amount").textContent = taka(order.amount);
-    $("pay-amount-inline").textContent = taka(order.amount);
+    // কাস্টমারের মোবাইল নম্বর ফর্ম থেকে আগে বসানো (বদলানো যাবে)
+    if (customerPhone && !$("pay-sender").value) $("pay-sender").value = customerPhone;
+    renderMethod();
+    if (openNow) openModal();
   }
 
   // লগইন ছাড়া রিনিউ: আইডি -> নাম দেখা -> নাম মিলিয়ে নিশ্চিত করা।
@@ -352,12 +430,11 @@
         amount: data.amount != null ? Number(data.amount) : expectedAmount()
       };
       trxSubmitted = false;
+      customerPhone = phone;
       saveOrder();
       lockSelection(true);
-      showOrderSteps();
       setBusy(btn, false, "", renew && renew.confirmed ? "রিনিউ অর্ডার তৈরি হয়েছে" : "অর্ডার তৈরি হয়েছে");
-      var step2 = $("pay-step2");
-      if (step2.scrollIntoView) step2.scrollIntoView({ behavior: "smooth", block: "start" });
+      showOrderSteps(true);
     }).catch(function (err) {
       msg.textContent = err.message;
       msg.className = "lead-msg err";
@@ -384,16 +461,54 @@
       ta.remove();
     }
   }
-  $("pay-copy-number").addEventListener("click", function () { copyText(bkashNumber, this); });
+  $("pay-copy-number").addEventListener("click", function () {
+    if (METHODS[selectedMethod].number) copyText(METHODS[selectedMethod].number, this);
+  });
   $("pay-copy-amount").addEventListener("click", function () {
     if (order) copyText(String(order.amount), this);
   });
 
-  // অবস্থা দেখানো: মিলেছে / অপেক্ষা / মেলেনি — ভুয়া সফল নয়
-  var SUCCESS = ["paid", "matched", "success", "successful", "verified", "confirmed", "completed", "approved"];
-  // অপেক্ষার অবস্থা যেমন: pending, waiting, submitted, checking, awaiting_sms
-  var FAILED = ["amount_mismatch", "sender_mismatch", "mismatch", "failed", "rejected", "invalid", "expired", "cancelled", "canceled", "duplicate"];
-  // অজানা অবস্থায় সফল/ব্যর্থ কোনোটাই দাবি না করে সার্ভারের বার্তা + আবার চেকের সুযোগ রাখা হয়।
+  // অবস্থা দেখানো: সার্ভারের আসল status অনুযায়ী (step10.sql যাচাই করা)
+  // সফল: matched, approved | অপেক্ষা: created, submitted (SMS এখনো মেলেনি)
+  // ব্যর্থ: sender_mismatch, amount_mismatch, rejected, expired
+  var SUCCESS = ["matched", "approved"];
+  var FAILED = ["amount_mismatch", "sender_mismatch", "rejected", "expired"];
+  var FAIL_TITLES = {
+    sender_mismatch: "পাঠানো নম্বর মেলেনি",
+    amount_mismatch: "পরিমাণ মেলেনি",
+    rejected: "অর্ডার বাতিল হয়েছে",
+    expired: "অর্ডারের মেয়াদ শেষ"
+  };
+  var ICON_TICK = '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  var ICON_CROSS = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+  function setStepState(state) {
+    // state: pay (পেমেন্ট চলছে) | done (কনফার্ম হয়ে গেছে)
+    var pay = $("pay-step-pay"), conf = $("pay-step-confirm");
+    pay.className = "pay-step" + (state === "done" ? " done" : " now");
+    conf.className = "pay-step" + (state === "done" ? " done" : "");
+    if (state === "done") {
+      pay.querySelector(".pay-step-dot").innerHTML =
+        '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+      conf.querySelector(".pay-step-dot").innerHTML =
+        '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    }
+  }
+
+  // প্রসেসিং অবস্থা: spinner + "পেমেন্ট যাচাই হচ্ছে"
+  function showProcessing() {
+    var box = $("pay-status");
+    box.hidden = false;
+    box.className = "pay-status wait processing";
+    var icon = $("pay-status-icon");
+    icon.hidden = false;
+    icon.innerHTML = '<span class="pay-spinner" aria-hidden="true"></span>';
+    $("pay-status-title").textContent = "পেমেন্ট যাচাই হচ্ছে";
+    $("pay-status-text").textContent = "একটু অপেক্ষা করুন — নম্বর, TrxID ও পরিমাণ মিলিয়ে দেখা হচ্ছে।";
+    $("pay-recheck").hidden = true;
+    $("pay-support").hidden = true;
+    if (box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 
   function stopPoll() {
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
@@ -411,12 +526,16 @@
   function showStatus(status, messageBn) {
     var s = String(status || "").toLowerCase();
     var box = $("pay-status"), title = $("pay-status-title"), text = $("pay-status-text");
+    var icon = $("pay-status-icon");
     box.hidden = false;
     $("pay-recheck").hidden = true;
     $("pay-support").hidden = true;
     if (SUCCESS.indexOf(s) >= 0) {
       stopPoll();
       box.className = "pay-status ok";
+      icon.hidden = false;
+      icon.innerHTML = ICON_TICK;
+      setStepState("done");
       title.textContent = "পেমেন্ট সফল হয়েছে";
       text.textContent = messageBn ||
         "ধন্যবাদ! আপনার পেমেন্ট মিলে গেছে। আমরা শীঘ্রই ফোন করে আপনার প্রতিষ্ঠানের সিস্টেম চালু করার ব্যবস্থা করব। অর্ডার নম্বরটি নিজের কাছে রেখে দিন।";
@@ -424,20 +543,33 @@
       $("pay-trx").disabled = true;
       $("pay-sender").disabled = true;
     } else if (FAILED.indexOf(s) < 0) {
-      // অপেক্ষা বা অজানা অবস্থা
-      box.className = "pay-status wait";
-      title.textContent = "যাচাই চলছে";
+      // অপেক্ষা (submitted/created) বা অজানা অবস্থা — সফল/ব্যর্থ দাবি নয়
+      box.className = "pay-status wait processing";
+      icon.hidden = false;
+      icon.innerHTML = '<span class="pay-spinner" aria-hidden="true"></span>';
+      title.textContent = "পেমেন্ট যাচাই হচ্ছে";
       text.textContent = messageBn ||
-        "আপনার ট্রানজেকশন আইডি পেয়েছি, কিন্তু বিকাশের SMS-এর সঙ্গে এখনো মেলেনি। কিছুক্ষণ অপেক্ষা করুন — সাধারণত অল্প সময়েই মিলে যায়। তারপর নিচের বোতামে আবার চেক করুন।";
+        "আপনার নম্বর ও ট্রানজেকশন আইডি পেয়েছি, কিন্তু পেমেন্টের SMS-এর সঙ্গে এখনো মেলেনি। কিছুক্ষণ অপেক্ষা করুন — সাধারণত অল্প সময়েই মিলে যায়। নম্বর বা TrxID ভুল থাকলে ঠিক করে আবার জমা দিতে পারবেন।";
       $("pay-recheck").hidden = false;
+      $("pay-trx-btn").disabled = !methodAvailable(selectedMethod);
+      $("pay-trx-btn").textContent = "আবার জমা দিন";
       startPoll();
     } else {
       stopPoll();
       box.className = "pay-status err";
-      title.textContent = "পেমেন্ট মেলেনি";
+      icon.hidden = false;
+      icon.innerHTML = ICON_CROSS;
+      title.textContent = FAIL_TITLES[s] || "পেমেন্ট মেলেনি";
       text.textContent = messageBn ||
-        "দুঃখিত, এই নম্বর ও ট্রানজেকশন আইডির সঙ্গে পেমেন্ট মেলানো যায়নি — পাঠানো নম্বর, পরিমাণ বা আইডিতে ভুল থাকতে পারে। ঠিক করে আবার জমা দিন, অথবা সাপোর্টে যোগাযোগ করুন। টাকা পাঠিয়ে থাকলে অর্ডার নম্বর, পাঠানো নম্বর ও ট্রানজেকশন আইডি জানালে আমরা যাচাই করে দেব।";
+        "দুঃখিত, পেমেন্ট মেলানো যায়নি। ঠিক করে আবার জমা দিন, অথবা সাপোর্টে যোগাযোগ করুন।";
       $("pay-support").hidden = false;
+      if (s === "sender_mismatch" || s === "amount_mismatch") {
+        // ঠিক করে আবার চেষ্টার সুযোগ
+        $("pay-trx").disabled = false;
+        $("pay-sender").disabled = false;
+        $("pay-trx-btn").disabled = !methodAvailable(selectedMethod);
+        $("pay-trx-btn").textContent = "ঠিক করে আবার জমা দিন";
+      }
     }
   }
 
@@ -457,6 +589,7 @@
           var box = $("pay-status");
           box.hidden = false;
           box.className = "pay-status wait";
+          $("pay-status-icon").hidden = true;
           $("pay-status-title").textContent = "অবস্থা জানা যায়নি";
           $("pay-status-text").textContent =
             "এই মুহূর্তে অর্ডারের অবস্থা জানা যাচ্ছে না। কিছুক্ষণ পরে আবার চেক করুন। টাকা পাঠিয়ে থাকলে চিন্তা নেই — অর্ডার নম্বর ও ট্রানজেকশন আইডি নিজের কাছে রাখুন।";
@@ -486,18 +619,22 @@
     msg.textContent = "";
     msg.className = "lead-msg";
     var btn = $("pay-trx-btn");
-    setBusy(btn, true, "জমা দেওয়া হচ্ছে…", "নম্বর ও ট্রানজেকশন আইডি জমা দিন");
+    setBusy(btn, true, "যাচাই হচ্ছে…", "পেমেন্ট জমা দিন");
+    showProcessing();
     postPayment({ action: "submit_trx", order_id: order.order_id, trx_id: trx, sender_number: sender })
       .then(function (data) {
         trxSubmitted = true;
         saveOrder();
-        setBusy(btn, false, "", "নম্বর ও ট্রানজেকশন আইডি জমা দিন");
+        btn.disabled = false;
+        btn.textContent = "পেমেন্ট জমা দিন";
         showStatus(data.status, data.message_bn);
       })
       .catch(function (err) {
+        $("pay-status").hidden = true;
         msg.textContent = err.message;
         msg.className = "lead-msg err";
-        setBusy(btn, false, "", "নম্বর ও ট্রানজেকশন আইডি জমা দিন");
+        btn.disabled = false;
+        btn.textContent = "পেমেন্ট জমা দিন";
       });
   });
 
@@ -510,12 +647,14 @@
     renewMsg("");
     try { sessionStorage.removeItem("pa_payment_order"); } catch (err) {}
     lockSelection(false);
-    $("pay-step2").hidden = true;
-    $("pay-step3").hidden = true;
+    closeModal();
+    $("pay-order-card").hidden = true;
     $("pay-status").hidden = true;
+    setStepState("pay");
     $("pay-trx").value = "";
     $("pay-trx").disabled = false;
     $("pay-sender").value = "";
+    customerPhone = "";
     $("pay-sender").disabled = false;
     $("pay-trx-btn").disabled = false;
     $("pay-create-btn").textContent = createBtnText();
@@ -529,7 +668,7 @@
   // পেজ রিফ্রেশ হলেও আগের অর্ডার ফিরিয়ে আনা (একই ব্রাউজার সেশনে)
   try {
     var saved = JSON.parse(sessionStorage.getItem("pa_payment_order") || "null");
-    if (saved && saved.order && saved.order.order_id != null && numberReady) {
+    if (saved && saved.order && saved.order.order_id != null && orderReady) {
       if (PACKAGES[saved.package]) selected.package = saved.package;
       if (saved.billing === "monthly" || saved.billing === "yearly") selected.billing = saved.billing;
       if (PRODUCTS[saved.product]) selected.product = saved.product;
@@ -546,12 +685,14 @@
       }
       order = saved.order;
       trxSubmitted = !!saved.trxSubmitted;
+      customerPhone = saved.phone || "";
+      if (METHODS[saved.method]) selectedMethod = saved.method;
       renderSelection();
       lockSelection(true);
       $("pay-create-btn").textContent = renew && renew.confirmed ? "রিনিউ অর্ডার তৈরি হয়েছে" : "অর্ডার তৈরি হয়েছে";
-      showOrderSteps();
+      showOrderSteps(false);
       if (trxSubmitted) {
-        showStatus("pending", "");
+        showStatus("submitted", "");
         checkStatus(true);
       }
     }
