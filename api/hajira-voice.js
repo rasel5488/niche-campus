@@ -1,5 +1,5 @@
-// হাজিরা কলের ভয়েস বানানো (Vercel Serverless, step33)
-// প্রতিষ্ঠানপ্রতি ৯টা variant একবারই বানানো হয় (Gemini TTS,
+// হাজিরা কলের ভয়েস বানানো (Vercel Serverless, step33+step35)
+// প্রতিষ্ঠানপ্রতি মাত্র দুইটা variant (present/absent) একবারই বানানো হয় (Gemini TTS,
 // সহকারীর একই key), Supabase storage-এর hajira-voice bucket-এ
 // cache থাকে। পরে কল গেলে অ্যাপ ওই ফাইলটাই বাজায়, নতুন করে
 // বানানো হয় না। নাম বদলালে DB-তে variant আবার pending হয়,
@@ -129,6 +129,7 @@ module.exports = async (req, res) => {
   try {
     rows = await sb(
       "/rest/v1/hajira_voice_files?madrasa_id=eq." + madrasaId +
+        "&variant=in.(present,absent)" +
         "&status=in.(pending,failed)" +
         "&select=id,variant,text_content,storage_path",
       { method: "GET" });
