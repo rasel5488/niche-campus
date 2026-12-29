@@ -33,6 +33,14 @@
       "destination": "https://institute-eight-phi.vercel.app/img/:path*"
     },
     {
+      "source": "/superadmin",
+      "destination": "https://institute-eight-phi.vercel.app/"
+    },
+    {
+      "source": "/superadmin/",
+      "destination": "https://institute-eight-phi.vercel.app/"
+    },
+    {
       "source": "/:slug([a-z0-9-]+)",
       "destination": "https://institute-eight-phi.vercel.app/"
     },
