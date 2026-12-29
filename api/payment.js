@@ -20,6 +20,8 @@ const LEAD_SUPABASE_URL = process.env.LEAD_SUPABASE_URL || "https://tqrtftnqtpia
 const LEAD_SUPABASE_ANON_KEY =
   process.env.LEAD_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRxcnRmdG5xdHBpYXdmY3FxZ3F6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NzI0MjAsImV4cCI6MjExMzM0ODQyMH0.3f9ZK-FQ-hglFMCzmdf4rBBNPiVCT6QUreAQO342tkU"; // anon key fallback, lead.js-এর একই
 
+const { rateLimited, clientIp } = require("./_institute");
+
 const PACKAGES = ["small", "medium", "large"];
 const BILLINGS = ["monthly", "yearly"];
 const PRODUCTS = ["website", "app", "both"];
@@ -73,10 +75,38 @@ function fail(res, code, messageBn) {
   return res.status(code).json({ error: "payment_failed", message_bn: messageBn });
 }
 
+// অপব্যবহারের সীমা (IP প্রতি, instance-ভিত্তিক): PA-1001 খুঁজে বের
+// করা, অর্ডার স্প্যাম ও TrxID অনুমান ঠেকাতে। status polling স্বাভাবিক
+// (২০ সেকেন্ডে একবার, সর্বোচ্চ ১৫ বার) বলে সেটার সীমা বেশি।
+const ACTION_LIMITS = {
+  lookup: 30, create: 10, submit_trx: 20, status: 120
+};
+function paymentRateLimited(req, action, body) {
+  const limit = ACTION_LIMITS[action];
+  if (!limit) return false;
+  const ip = clientIp(req);
+  if (rateLimited("pay-" + action + ":" + ip, limit, 60 * 60 * 1000)) {
+    return true;
+  }
+  // একই অর্ডারে TrxID অনুমানের আলাদা সীমা (IP বদলালেও)
+  if (action === "submit_trx" && body && body.order_id != null &&
+      rateLimited("pay-trx-order:" + String(body.order_id).slice(0, 64),
+                  10, 60 * 60 * 1000)) {
+    return true;
+  }
+  return false;
+}
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "method_not_allowed" });
   const body = req.body || {};
   const action = String(body.action || "");
+  if (paymentRateLimited(req, action, body)) {
+    return res.status(429).json({
+      error: "rate_limited",
+      message_bn: "অনেকবার চেষ্টা হয়েছে। অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন।"
+    });
+  }
 
   try {
     if (action === "lookup") {

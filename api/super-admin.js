@@ -12,8 +12,10 @@ const {
   defaultSettings,
   loadSettings,
   saveSettings,
-  publicSettings
+  publicSettings,
+  hasSettingsServiceKey
 } = require("./_settings");
+const { rateLimited, clientIp } = require("./_institute");
 
 const COOKIE = "nc_super_admin";
 
@@ -46,6 +48,14 @@ module.exports = async (req, res) => {
         "SETTINGS_SECRET environment variable বসানো হয়নি। Vercel প্রজেক্ট সেটিংসে কমপক্ষে ৩২ অক্ষরের একটি সিক্রেট বসিয়ে আবার ডিপ্লয় করুন।"
     });
   }
+  if (!hasSettingsServiceKey()) {
+    return res.status(503).json({
+      error: "settings_service_role_missing",
+      message:
+        "SETTINGS_SUPABASE_SERVICE_ROLE_KEY environment variable বসানো হয়নি। " +
+        "Vercel প্রজেক্ট সেটিংসে school-system Supabase-এর service-role key বসিয়ে আবার ডিপ্লয় করুন।"
+    });
+  }
   let settings;
   try {
     settings = await loadSettings();
@@ -72,12 +82,25 @@ module.exports = async (req, res) => {
   const action = body.action;
 
   try {
+    // brute-force সুরক্ষা: লগইন/সেটআপ/পাসওয়ার্ড বদল — IP প্রতি
+    // ১৫ মিনিটে ১০ চেষ্টা (instance-ভিত্তিক; ভুল চেষ্টায় বাড়তি দেরি
+    // আগের মতোই আছে)
+    if (action === "login" || action === "setup" ||
+        action === "change_password") {
+      if (rateLimited("super-auth:" + clientIp(req), 10, 15 * 60 * 1000)) {
+        return res.status(429).json({
+          error: "rate_limited",
+          message: "অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।"
+        });
+      }
+    }
+
     // ---- প্রথম সেটআপ: HM নিজের পাসওয়ার্ড বসান ----
     if (action === "setup") {
       if (setupDone) return res.status(400).json({ error: "already_setup", message: "পাসওয়ার্ড আগেই সেট করা আছে। লগইন করুন।" });
       const password = String(body.password || "");
-      if (password.length < 8)
-        return res.status(400).json({ error: "weak_password", message: "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।" });
+      if (password.length < 12)
+        return res.status(400).json({ error: "weak_password", message: "পাসওয়ার্ড কমপক্ষে ১২ অক্ষরের দিন।" });
       settings = settings || defaultSettings();
       settings.password = hashPassword(password);
       await saveSettings(settings);
@@ -168,10 +191,12 @@ module.exports = async (req, res) => {
     if (action === "change_password") {
       const current = String(body.currentPassword || "");
       const next = String(body.newPassword || "");
-      if (!verifyPassword(current, settings.password))
+      if (!verifyPassword(current, settings.password)) {
+        await new Promise((r) => setTimeout(r, 800));
         return res.status(401).json({ error: "wrong_password", message: "বর্তমান পাসওয়ার্ড মেলেনি।" });
-      if (next.length < 8)
-        return res.status(400).json({ error: "weak_password", message: "নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।" });
+      }
+      if (next.length < 12)
+        return res.status(400).json({ error: "weak_password", message: "নতুন পাসওয়ার্ড কমপক্ষে ১২ অক্ষরের দিন।" });
       settings.password = hashPassword(next);
       await saveSettings(settings);
       setSessionCookie(res, makeSessionToken(settings));

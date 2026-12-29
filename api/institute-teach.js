@@ -9,7 +9,8 @@
 const { loadSettings, activeKeys } = require("./_settings");
 const {
   rpc, cleanSlug, loadContext, dropContextCache, rateLimited,
-  clientIp, cors, contextText, askGemini, historyContents
+  clientIp, cors, contextText, askGemini, historyContents,
+  verifyAdminToken, madrasaIdBySlug
 } = require("./_institute");
 
 const NOTE_PROMPT =
@@ -51,7 +52,27 @@ module.exports = async (req, res) => {
     return res.status(429).json({ error: "rate_limited" });
   }
 
-  // অ্যাডমিন যাচাই সার্ভারেই: muhtamim না হলে RPC error দেবে
+  // অ্যাডমিন যাচাই + slug বাঁধা সার্ভারেই (অডিট 2026-12-29): token যে
+  // প্রতিষ্ঠানের, শুধু সেই slug-এর প্রসঙ্গ/quota-ই ব্যবহার হবে — অন্য
+  // প্রতিষ্ঠানের নোট দেখা বা quota শেষ করা যাবে না। service-role env
+  // না থাকলে fail-closed (503), যাচাই ছাড়া চলবে না।
+  let admin;
+  try {
+    admin = await verifyAdminToken(token);
+    if (!admin || admin.role !== "muhtamim" || !admin.madrasaId) {
+      return res.status(403).json({ error: "not_admin" });
+    }
+    const slugMadrasaId = await madrasaIdBySlug(clean);
+    if (!slugMadrasaId || slugMadrasaId !== admin.madrasaId) {
+      return res.status(403).json({ error: "slug_mismatch" });
+    }
+  } catch (e) {
+    if (e && e.message === "service_role_missing") {
+      return res.status(503).json({ error: "not_configured" });
+    }
+    return res.status(502).json({ error: "upstream" });
+  }
+  // বাড়তি যাচাই: muhtamim না হলে DB RPC-ও error দেবে
   try {
     await rpc("admin_assistant_notes", { p_token: token });
   } catch {
@@ -70,7 +91,7 @@ module.exports = async (req, res) => {
 
   let settings = null;
   try { settings = await loadSettings(); } catch { settings = null; }
-  const keys = activeKeys(settings);
+  const keys = activeKeys(settings, "institute");
   if (keys.length === 0) {
     return res.status(503).json({ error: "not_configured" });
   }

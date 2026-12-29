@@ -8,7 +8,12 @@
 // লেখা বদলালে DB-তে নতুন version path (v3) দিয়ে variant
 // আবার pending হবে, তখন এই endpoint নতুন ফাইল বানাবে।
 //
-// ডাক: POST /api/hajira-voice { madrasa_id }
+// ডাক: POST /api/hajira-voice { token, madrasa_id? }
+// প্রতিষ্ঠান অ্যাডমিনের token-ই যথেষ্ট (id token থেকে);
+// সুপার অ্যাডমিন madrasa_id দেবেন।
+// token = ওই প্রতিষ্ঠানের অ্যাডমিন সেশন token (সুপার অ্যাডমিনও চলবে);
+// token ছাড়া/অন্য প্রতিষ্ঠানের token-এ 401/403 — unauthenticated
+// ডাকে service-role লেখা ও TTS খরচ বন্ধ (অডিট 2026-12-29)।
 // শুধু ওই প্রতিষ্ঠানের pending/failed variant বানায়; ready
 // থাকলে কিছু করে না (idempotent)। অ্যাডমিন সেটিংস পেজ বা অ্যাপ
 // voice.status='pending' দেখলে এই endpoint-এ ping দেবে।
@@ -19,7 +24,8 @@
 // শুধু এ দিয়েই হয়। Gemini key আগের মতোই সেটিংস/env থেকে।
 
 const { loadSettings, activeKeys } = require("./_settings");
-const { rateLimited, clientIp, cors } = require("./_institute");
+const { rateLimited, clientIp, cors, verifyAdminToken } =
+  require("./_institute");
 
 const SUPABASE_URL = (
   process.env.INSTITUTE_SUPABASE_URL ||
@@ -130,19 +136,45 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "method_not_allowed" });
   }
-  const madrasaId = String((req.body || {}).madrasa_id || "");
-  if (!/^[0-9a-f-]{36}$/i.test(madrasaId)) {
+  // madrasa_id ঐচ্ছিক: প্রতিষ্ঠান অ্যাডমিন শুধু token পাঠালেই
+  // হবে, প্রতিষ্ঠান token থেকেই বের হয় (ওয়েবের কাছে id নেই,
+  // আর token-বাঁধা id বানিয়ে পাঠানোর সুযোগও থাকে না)।
+  // সুপার অ্যাডমিনকে madrasa_id দিতেই হবে।
+  let madrasaId = String((req.body || {}).madrasa_id || "");
+  if (madrasaId && !/^[0-9a-f-]{36}$/i.test(madrasaId)) {
     return res.status(400).json({ error: "bad_madrasa_id" });
   }
-  if (rateLimited("hajira-voice:" + clientIp(req), 20, 60 * 60 * 1000)) {
+  if (rateLimited("hajira-voice:" + clientIp(req), 20, 60 * 60 * 1000) ||
+      (madrasaId &&
+       rateLimited("hajira-voice-madrasa:" + madrasaId, 20, 60 * 60 * 1000))) {
     return res.status(429).json({ error: "rate_limited" });
+  }
+  // Auth: নিজের প্রতিষ্ঠানের অ্যাডমিন token লাগবে (সুপার অ্যাডমিন
+  // যেকোনো প্রতিষ্ঠানের জন্য পারবেন)। service-role env না থাকলে
+  // যাচাই সম্ভব নয় — fail-closed 503।
+  let admin;
+  try {
+    admin = await verifyAdminToken((req.body || {}).token);
+  } catch (e) {
+    if (e && e.message === "service_role_missing") {
+      return res.status(503).json({ error: "not_configured" });
+    }
+    return res.status(502).json({ error: "upstream" });
+  }
+  if (!admin) return res.status(401).json({ error: "not_logged_in" });
+  if (!madrasaId) madrasaId = admin.madrasaId || "";
+  if (!madrasaId) {
+    return res.status(400).json({ error: "bad_madrasa_id" });
+  }
+  if (admin.role !== "super_admin" && admin.madrasaId !== madrasaId) {
+    return res.status(403).json({ error: "madrasa_mismatch" });
   }
   if (!serviceKey()) {
     return res.status(503).json({ error: "not_configured" });
   }
   let settings = null;
   try { settings = await loadSettings(); } catch { settings = null; }
-  const keys = activeKeys(settings);
+  const keys = activeKeys(settings, "institute");
   if (keys.length === 0) {
     return res.status(503).json({ error: "not_configured" });
   }
@@ -156,7 +188,9 @@ module.exports = async (req, res) => {
         "&select=id,variant,text_content,storage_path",
       { method: "GET" });
   } catch (e) {
-    return res.status(502).json({ error: "upstream", detail: e.message });
+    // বিস্তারিত শুধু সার্ভার লগে, উত্তরে নয়
+    console.error("hajira-voice upstream failed", e && e.message);
+    return res.status(502).json({ error: "upstream" });
   }
   if (!rows || rows.length === 0) {
     // এই প্রতিষ্ঠান ready থাকলেও অন্য প্রতিষ্ঠানের সারি

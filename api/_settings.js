@@ -7,10 +7,19 @@
 
 const crypto = require("crypto");
 
-const SUPABASE_URL = process.env.SUPABASE_URL || "https://pdvulhzpuhxxfpafqbgj.supabase.co";
-// Publishable (anon) key — এটি পাবলিক key, স্কুল সাইটেও আছে; service-role নয়।
-const SUPABASE_ANON_KEY =
-  process.env.SUPABASE_ANON_KEY || "sb_publishable_1RU_7PaJq-4cSceBtEl3bw_Kj6MrwLY";
+const SUPABASE_URL = (process.env.SUPABASE_URL ||
+  "https://pdvulhzpuhxxfpafqbgj.supabase.co").replace(/\/$/, "");
+// সেটিংস row-তে পাসওয়ার্ড হ্যাশ ও এনক্রিপ্ট করা Gemini key থাকে, তাই
+// anon/publishable key দিয়ে পড়া/লেখা সম্পূর্ণ বন্ধ (অডিট 2026-12-29)।
+// শুধু এই Supabase প্রজেক্টের (school-system) service-role key, Vercel
+// env থেকে: SETTINGS_SUPABASE_SERVICE_ROLE_KEY (বা SUPABASE_SERVICE_ROLE_KEY)।
+// env না থাকলে পড়া/লেখা ব্যর্থ হবে — anon দিয়ে চুপচাপ চলবে না।
+// DB-তেও app_state-এ anon-এর privilege/RLS বন্ধ করতে হবে (SQL পক্ষ)।
+function settingsServiceKey() {
+  return process.env.SETTINGS_SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+}
+function hasSettingsServiceKey() { return !!settingsServiceKey(); }
 const ROW_ID = "company-settings";
 
 function serverSecret() {
@@ -110,11 +119,13 @@ function defaultSettings() {
 }
 
 async function sbFetch(path, options = {}) {
+  const key = settingsServiceKey();
+  if (!key) throw new Error("settings_service_role_missing");
   return fetch(SUPABASE_URL + path, {
     ...options,
     headers: {
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: "Bearer " + SUPABASE_ANON_KEY,
+      apikey: key,
+      Authorization: "Bearer " + key,
       "Content-Type": "application/json",
       ...(options.headers || {})
     }
@@ -172,9 +183,18 @@ function publicSettings(settings) {
 
 // চ্যাটের জন্য সক্রিয় key-গুলো (সার্ভারেই থাকে): চালু অ্যাকাউন্টগুলোর key
 // তালিকার ক্রমে (প্রথমটা ব্যর্থ হলে পরেরটা fallback), শেষে env fallback।
-function activeKeys(settings) {
+// scope: "shop" (দোকানের সহকারী) হলে supportEnabled বন্ধ মানে সব বন্ধ —
+// env key দিয়েও চলবে না। "institute" (প্রতিষ্ঠানের সহকারী/হাজিরা ভয়েস)
+// হলে দোকানের সুইচে প্রতিষ্ঠান বন্ধ হবে না; প্রতিষ্ঠানের নিজের
+// active/quota যাচাই কলারই করে। settings পড়া না গেলে (null) শুধু
+// env fallback থাকে, যাতে স্টোরেজ ডাউন হলেও সহকারী পুরো না মরে।
+function activeKeys(settings, scope) {
+  if (settings && scope !== "institute" &&
+      settings.supportEnabled === false) {
+    return [];
+  }
   const keys = [];
-  if (settings && settings.supportEnabled !== false) {
+  if (settings) {
     for (const account of settings.accounts || []) {
       if (account.enabled !== false && account.keyEnc) {
         const key = decryptText(account.keyEnc);
@@ -188,6 +208,7 @@ function activeKeys(settings) {
 
 module.exports = {
   hasSettingsSecret,
+  hasSettingsServiceKey,
   encryptText,
   decryptText,
   hashPassword,

@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
 
   let settings = null;
   try { settings = await loadSettings(); } catch { settings = null; }
-  const keys = activeKeys(settings);
+  const keys = activeKeys(settings, "institute");
   if (keys.length === 0) {
     return res.status(503).json({ error: "not_configured" });
   }

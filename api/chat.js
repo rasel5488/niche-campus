@@ -6,6 +6,7 @@
 const { loadSettings, activeKeys } = require("./_settings");
 const { INFO_PACKET } = require("./_info");
 const { saveLead } = require("./_lead");
+const { rateLimited, clientIp } = require("./_institute");
 
 
 
@@ -125,6 +126,12 @@ module.exports = async (req, res) => {
   if (!message || typeof message !== "string" || message.length > 1000) {
     return res.status(400).json({ error: "bad_message" });
   }
+  // Gemini খরচের অপব্যবহার ঠেকাতে: IP প্রতি মিনিটে ৮, ঘণ্টায় ৩০ বার্তা
+  const ip = clientIp(req);
+  if (rateLimited("shop-chat-min:" + ip, 8, 60 * 1000) ||
+      rateLimited("shop-chat:" + ip, 30, 60 * 60 * 1000)) {
+    return res.status(429).json({ error: "rate_limited" });
+  }
 
   let settings = null;
   try {
@@ -133,7 +140,7 @@ module.exports = async (req, res) => {
     settings = null; // স্টোরেজ না পেলে env fallback দিয়ে চেষ্টা হবে
   }
 
-  const keys = activeKeys(settings);
+  const keys = activeKeys(settings, "shop");
   if (keys.length === 0) {
     // Key সেভ করা হয়নি / সাপোর্ট বন্ধ — ভুয়া উত্তর নয়, সৎ বার্তা
     return res.status(503).json({ error: "not_configured" });
@@ -164,7 +171,6 @@ module.exports = async (req, res) => {
         const parsed = parseAction(leadParsed.reply, message);
         let reply = parsed.reply;
         if (leadParsed.lead) {
-          const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
           const saved = await saveLead(leadParsed.lead, ip);
           reply += saved.ok
             ? "\nআপনার তথ্য সংরক্ষণ করা হয়েছে। আমাদের পক্ষ থেকে ফোন করা হবে, ইনশাআল্লাহ।"
