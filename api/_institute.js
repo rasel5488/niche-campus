@@ -12,20 +12,33 @@ const INSTITUTE_SUPABASE_URL =
   "https://tqrtftnqtpiawfcqqgqz.supabase.co";
 // anon (publishable) key — Institute config.js-এর একই পাবলিক key,
 // service-role নয়; সব কাজ RPC-র ভেতরে যাচাই হয়ে হয়।
+// assistant_context/assistant_use ব্যতিক্রম: service_role (নিচে rpc)।
 const INSTITUTE_ANON_KEY =
   process.env.INSTITUTE_SUPABASE_ANON_KEY ||
   process.env.LEAD_SUPABASE_ANON_KEY ||
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRxcnRmdG5xdHBpYXdmY3FxZ3F6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NzI0MjAsImV4cCI6MjExMzM0ODQyMH0.3f9ZK-FQ-hglFMCzmdf4rBBNPiVCT6QUreAQO342tkU";
 
+// step46: assistant_context/assistant_use শুধু service_role
+// (slug জানলেই নোট পড়া ও quota শেষ করা যেত বলে anon বন্ধ)।
+// বাকি RPC (admin_assistant_*) টোকেন-যাচাইওয়ালা, anon-এই যায়।
+const SERVICE_ROLE_RPCS = new Set(["assistant_context", "assistant_use"]);
+
 async function rpc(name, args) {
+  let key = INSTITUTE_ANON_KEY;
+  if (SERVICE_ROLE_RPCS.has(name)) {
+    key = instituteServiceKey();
+    // env না থাকলে fail-closed; anon-এ ফিরে গেলে step46-এর
+    // পর DB এমনিতেই ফিরিয়ে দেবে, আর ভুলটা চাপা পড়বে।
+    if (!key) throw new Error("service_role_missing");
+  }
   const r = await fetch(
     INSTITUTE_SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/rpc/" + name,
     {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        apikey: INSTITUTE_ANON_KEY,
-        Authorization: "Bearer " + INSTITUTE_ANON_KEY
+        apikey: key,
+        Authorization: "Bearer " + key
       },
       body: JSON.stringify(args || {})
     }
@@ -74,8 +87,61 @@ function rateLimited(key, limit, windowMs) {
   return false;
 }
 function clientIp(req) {
-  return String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() ||
+  // Vercel নিজে বসানো header আগে (x-real-ip / x-vercel-forwarded-for);
+  // x-forwarded-for ক্লায়েন্ট বানিয়ে পাঠাতে পারে, তাই সবার শেষে।
+  const h = req.headers || {};
+  return String(h["x-real-ip"] || "").trim() ||
+    String(h["x-vercel-forwarded-for"] || "").split(",")[0].trim() ||
+    String(h["x-forwarded-for"] || "").split(",")[0].trim() ||
     "unknown";
+}
+
+// ---------- অ্যাডমিন token যাচাই (service-role দিয়ে, সার্ভারেই) ----------
+// institute-teach-এ slug বাঁধা ও hajira-voice auth-এর জন্য: token কোন
+// প্রতিষ্ঠানের, কোন ভূমিকার — DB থেকেই জানা হয়, ব্রাউজারের কথায় নয়।
+// env না থাকলে throw (কলার 503 দেবে, fail-closed); ভুল/মেয়াদোত্তীর্ণ
+// token হলে null।
+function instituteServiceKey() {
+  return process.env.INSTITUTE_SUPABASE_SERVICE_ROLE_KEY || "";
+}
+async function sbServiceGet(path) {
+  const key = instituteServiceKey();
+  if (!key) throw new Error("service_role_missing");
+  const r = await fetch(
+    INSTITUTE_SUPABASE_URL.replace(/\/$/, "") + path, {
+      headers: { apikey: key, Authorization: "Bearer " + key }
+    });
+  if (!r.ok) throw new Error("supabase_" + r.status);
+  return r.json();
+}
+async function verifyAdminToken(token) {
+  if (!token || !/^[0-9a-f-]{36}$/i.test(String(token))) return null;
+  const sessions = await sbServiceGet(
+    "/rest/v1/sessions?token=eq." + encodeURIComponent(token) +
+    "&kind=eq.admin&select=admin_user_id,madrasa_id,expires_at");
+  const s = Array.isArray(sessions) && sessions[0];
+  if (!s || !s.admin_user_id) return null;
+  if (!s.expires_at || new Date(s.expires_at).getTime() <= Date.now()) {
+    return null;
+  }
+  const users = await sbServiceGet(
+    "/rest/v1/admin_users?id=eq." + encodeURIComponent(s.admin_user_id) +
+    "&select=id,madrasa_id,role,is_active");
+  const a = Array.isArray(users) && users[0];
+  if (!a || a.is_active === false) return null;
+  // session ও admin row-র প্রতিষ্ঠান না মিললে বিশ্বাস নয়
+  if (s.madrasa_id && a.madrasa_id && s.madrasa_id !== a.madrasa_id) {
+    return null;
+  }
+  return { userId: a.id, madrasaId: a.madrasa_id || s.madrasa_id || null,
+           role: a.role };
+}
+async function madrasaIdBySlug(slug) {
+  const rows = await sbServiceGet(
+    "/rest/v1/madrasas?slug=eq." + encodeURIComponent(slug) +
+    "&select=id,is_active");
+  const m = Array.isArray(rows) && rows[0];
+  return m ? m.id : null;
 }
 
 // প্রতিষ্ঠানের সাইট pathangon.com/<slug> ছাড়াও সরাসরি institute
@@ -237,5 +303,5 @@ function historyContents(history, message) {
 module.exports = {
   rpc, cleanSlug, loadContext, dropContextCache,
   rateLimited, clientIp, cors, contextText, visitorInstruction,
-  askGemini, historyContents
+  askGemini, historyContents, verifyAdminToken, madrasaIdBySlug
 };
