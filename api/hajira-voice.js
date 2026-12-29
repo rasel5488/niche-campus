@@ -159,8 +159,49 @@ module.exports = async (req, res) => {
     return res.status(502).json({ error: "upstream", detail: e.message });
   }
   if (!rows || rows.length === 0) {
+    // এই প্রতিষ্ঠান ready থাকলেও অন্য প্রতিষ্ঠানের সারি
+    // pending থাকতে পারে; shared ফাইল থাকলে সব ready
+    // করে দেওয়া হয়, যাতে যেকোনো ping-এই সেরে যায়।
+    let healed = 0;
+    for (const p of ["shared/v2/present.wav", "shared/v2/absent.wav"]) {
+      if (await storageExists(p)) {
+        try {
+          await sb("/rest/v1/hajira_voice_files?storage_path=eq." +
+            encodeURIComponent(p) + "&status=in.(pending,failed)", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              status: "ready", error: "",
+              generated_at: new Date().toISOString(),
+              updated_at: new Date().toISOString()
+            })
+          });
+          healed++;
+        } catch (_) { /* পরের ping-এ আবার হবে */ }
+      }
+    }
     return res.status(200).json(
-      { ok: true, generated: 0, reused: 0, remaining: 0 });
+      { ok: true, generated: 0, reused: healed, remaining: 0 });
+  }
+
+  // step42-র shared ফাইল সব প্রতিষ্ঠানের একই, তাই একটা
+  // path ready হলে ওই path-এর সব প্রতিষ্ঠানের pending/
+  // failed সারি ready করতে হবে। আগে শুধু ডাক দেওয়া
+  // প্রতিষ্ঠান ready হতো; বাকিদের সারি pending থেকে
+  // যাওয়ায় অ্যাপ ফাইল থাকলেও "ভয়েস ফাইল পাওয়া
+  // যায়নি" দেখাত (2026-12-29 step42-র পর ধরা পড়ে)।
+  async function markPathReady(storagePath) {
+    await sb("/rest/v1/hajira_voice_files?storage_path=eq." +
+      encodeURIComponent(storagePath) +
+      "&status=in.(pending,failed)", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        status: "ready", error: "",
+        generated_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      })
+    });
   }
 
   let generated = 0;
@@ -173,15 +214,7 @@ module.exports = async (req, res) => {
       // path version-সহ (shared/v2/...) বলে পুরনো লেখার
       // ফাইল ভুল করে ready হওয়ার সুযোগ নেই।
       if (await storageExists(row.storage_path)) {
-        await sb("/rest/v1/hajira_voice_files?id=eq." + row.id, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            status: "ready", error: "",
-            generated_at: new Date().toISOString(),
-            updated_at: new Date().toISOString()
-          })
-        });
+        await markPathReady(row.storage_path);
         reused++;
         continue;
       }
@@ -196,15 +229,7 @@ module.exports = async (req, res) => {
         headers: { "Content-Type": "audio/wav", "x-upsert": "true" },
         body: wav
       });
-      await sb("/rest/v1/hajira_voice_files?id=eq." + row.id, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          status: "ready", error: "",
-          generated_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        })
-      });
+      await markPathReady(row.storage_path);
       generated++;
     } catch (e) {
       failed.push(row.variant);
