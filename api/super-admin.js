@@ -52,8 +52,8 @@ module.exports = async (req, res) => {
     return res.status(503).json({
       error: "settings_service_role_missing",
       message:
-        "SETTINGS_SUPABASE_SERVICE_ROLE_KEY environment variable বসানো হয়নি। " +
-        "Vercel প্রজেক্ট সেটিংসে school-system Supabase-এর service-role key বসিয়ে আবার ডিপ্লয় করুন।"
+        "INSTITUTE_SUPABASE_SERVICE_ROLE_KEY environment variable বসানো হয়নি। " +
+        "Vercel প্রজেক্ট সেটিংসে madrasa-system Supabase-এর service-role key বসিয়ে আবার ডিপ্লয় করুন।"
     });
   }
   let settings;

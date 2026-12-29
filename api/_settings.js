@@ -1,25 +1,32 @@
 // কোম্পানি সেটিংস — সার্ভার-সাইড শেয়ার্ড লাইব্রেরি (ব্রাউজারে যায় না)
-// স্টোরেজ: HM-এর Supabase "school-system" প্রজেক্টের app_state টেবিলে
-// আলাদা row id='company-settings' (স্কুলের id='main' row-এ হাত দেওয়া হয় না)।
+// স্টোরেজ: madrasa-system প্রজেক্টের company_settings টেবিলে
+// row id='company-settings'। মাইগ্রেশনের সময় পুরোনো school-system-এর
+// app_state row শুধু fallback/mirror হিসেবে থাকে (school এখনো মোছা হয়নি)।
 // API key AES-256-GCM দিয়ে এনক্রিপ্ট করে রাখা হয়; পাসওয়ার্ড scrypt হ্যাশ।
 // এনক্রিপশন সিক্রেট: শুধু SETTINGS_SECRET environment variable থেকে আসবে।
 // কোডে কোনো fallback সিক্রেট নেই — env না বসালে এনক্রিপশন/সেশন কাজ করবে না।
 
 const crypto = require("crypto");
 
-const SUPABASE_URL = (process.env.SUPABASE_URL ||
+const SUPABASE_URL = (process.env.SETTINGS_SUPABASE_URL ||
+  process.env.INSTITUTE_SUPABASE_URL ||
+  "https://tqrtftnqtpiawfcqqgqz.supabase.co").replace(/\/$/, "");
+const LEGACY_SUPABASE_URL = (process.env.LEGACY_SETTINGS_SUPABASE_URL ||
   "https://pdvulhzpuhxxfpafqbgj.supabase.co").replace(/\/$/, "");
 // সেটিংস row-তে পাসওয়ার্ড হ্যাশ ও এনক্রিপ্ট করা Gemini key থাকে, তাই
 // anon/publishable key দিয়ে পড়া/লেখা সম্পূর্ণ বন্ধ (অডিট 2026-12-29)।
-// শুধু এই Supabase প্রজেক্টের (school-system) service-role key, Vercel
-// env থেকে: SETTINGS_SUPABASE_SERVICE_ROLE_KEY (বা SUPABASE_SERVICE_ROLE_KEY)।
-// env না থাকলে পড়া/লেখা ব্যর্থ হবে — anon দিয়ে চুপচাপ চলবে না।
-// DB-তেও app_state-এ anon-এর privilege/RLS বন্ধ করতে হবে (SQL পক্ষ)।
+// মূল key: madrasa-system-এর INSTITUTE_SUPABASE_SERVICE_ROLE_KEY।
+// পুরোনো school-system key SETTINGS_SUPABASE_SERVICE_ROLE_KEY শুধু
+// মাইগ্রেশন fallback/mirror-এর জন্য; মূল জায়গায় ওটা ব্যবহার হয় না।
 function settingsServiceKey() {
-  return process.env.SETTINGS_SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  return process.env.INSTITUTE_SUPABASE_SERVICE_ROLE_KEY || "";
 }
-function hasSettingsServiceKey() { return !!settingsServiceKey(); }
+function legacySettingsServiceKey() {
+  return process.env.SETTINGS_SUPABASE_SERVICE_ROLE_KEY || "";
+}
+function hasSettingsServiceKey() {
+  return !!(settingsServiceKey() || legacySettingsServiceKey());
+}
 const ROW_ID = "company-settings";
 
 function serverSecret() {
@@ -118,10 +125,9 @@ function defaultSettings() {
   };
 }
 
-async function sbFetch(path, options = {}) {
-  const key = settingsServiceKey();
+async function sbFetch(baseUrl, key, path, options = {}) {
   if (!key) throw new Error("settings_service_role_missing");
-  return fetch(SUPABASE_URL + path, {
+  return fetch(baseUrl + path, {
     ...options,
     headers: {
       apikey: key,
@@ -132,14 +138,57 @@ async function sbFetch(path, options = {}) {
   });
 }
 
-// সেটিংস পড়া। row না থাকলে null (প্রথম সেটআপ বাকি)।
-// স্টোরেজে পৌঁছানো না গেলে error throw করে — কলার সৎ বার্তা দেখাবে।
-async function loadSettings() {
-  const r = await sbFetch(`/rest/v1/app_state?id=eq.${ROW_ID}&select=data`);
+async function loadRaw(baseUrl, key, table) {
+  const r = await sbFetch(baseUrl, key,
+    `/rest/v1/${table}?id=eq.${ROW_ID}&select=data`);
   if (!r.ok) throw new Error("storage_read_failed_" + r.status);
   const rows = await r.json();
   if (!Array.isArray(rows) || rows.length === 0) return null;
-  const data = rows[0].data || {};
+  return rows[0].data || {};
+}
+
+async function saveRaw(baseUrl, key, table, settings) {
+  const r = await sbFetch(baseUrl, key, `/rest/v1/${table}`, {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates" },
+    body: JSON.stringify({
+      id: ROW_ID, data: settings, updated_at: new Date().toISOString()
+    })
+  });
+  if (!r.ok) throw new Error("storage_write_failed_" + r.status);
+}
+
+// সেটিংস পড়া। মূল madrasa-system row না থাকলে পুরোনো school-system
+// row পড়ে মূল জায়গায় কপি করা হয় (একবারের মাইগ্রেশন)। দুই জায়গাতেই
+// row না থাকলে null (প্রথম সেটআপ বাকি)।
+async function loadSettings() {
+  let data = null;
+  let primaryError = null;
+  if (settingsServiceKey()) {
+    try {
+      data = await loadRaw(SUPABASE_URL, settingsServiceKey(),
+        "company_settings");
+    } catch (e) { primaryError = e; }
+  }
+  if (!data && legacySettingsServiceKey()) {
+    const legacy = await loadRaw(LEGACY_SUPABASE_URL,
+      legacySettingsServiceKey(), "app_state");
+    if (legacy) {
+      data = legacy;
+      if (settingsServiceKey() && !primaryError) {
+        // কপি ব্যর্থ হলেও (যেমন SQL এখনো চালানো হয়নি) পুরোনো row
+        // দিয়েই চলবে; পরের load/save-এ আবার চেষ্টা হবে।
+        try {
+          await saveRaw(SUPABASE_URL, settingsServiceKey(),
+            "company_settings", legacy);
+        } catch {}
+      }
+    }
+  }
+  if (!data) {
+    if (primaryError && !legacySettingsServiceKey()) throw primaryError;
+    return null;
+  }
   const base = defaultSettings();
   // পুরনো slots ফরম্যাট থাকলে accounts-এ রূপান্তর
   let accounts = Array.isArray(data.accounts) ? data.accounts : null;
@@ -158,12 +207,18 @@ async function loadSettings() {
 }
 
 async function saveSettings(settings) {
-  const r = await sbFetch(`/rest/v1/app_state`, {
-    method: "POST",
-    headers: { Prefer: "resolution=merge-duplicates" },
-    body: JSON.stringify({ id: ROW_ID, data: settings, updated_at: new Date().toISOString() })
-  });
-  if (!r.ok) throw new Error("storage_write_failed_" + r.status);
+  // মূল জায়গায় সেভ বাধ্যতামূলক; ব্যর্থ হলে সৎ error।
+  await saveRaw(SUPABASE_URL, settingsServiceKey(),
+    "company_settings", settings);
+  // Rollback নিরাপত্তা: পুরোনো school-system-এ mirror (best-effort)।
+  // school মুছে ফেলার পর এই ধাপ নিজে থেকেই ব্যর্থ হয়ে উপেক্ষিত হবে;
+  // তখন SETTINGS_SUPABASE_SERVICE_ROLE_KEY env-ও সরিয়ে দেওয়া যাবে।
+  if (legacySettingsServiceKey()) {
+    try {
+      await saveRaw(LEGACY_SUPABASE_URL, legacySettingsServiceKey(),
+        "app_state", settings);
+    } catch {}
+  }
 }
 
 // ব্রাউজারে পাঠানোর মতো নিরাপদ রূপ — আসল key কখনো যায় না, শুধু শেষ ৪ অক্ষর।
