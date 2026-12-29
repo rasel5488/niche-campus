@@ -4,17 +4,15 @@ const LEAD_SUPABASE_URL = process.env.LEAD_SUPABASE_URL || "https://tqrtftnqtpia
 const LEAD_SUPABASE_ANON_KEY =
   process.env.LEAD_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRxcnRmdG5xdHBpYXdmY3FxZ3F6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NzI0MjAsImV4cCI6MjExMzM0ODQyMH0.3f9ZK-FQ-hglFMCzmdf4rBBNPiVCT6QUreAQO342tkU"; // anon key fallback, Institute config.js-এর একই
 
-// অপব্যবহার ঠেকাতে IP প্রতি ঘণ্টায় সীমা (instance-ভিত্তিক হালকা সুরক্ষা)
-const RATE_LIMIT = 5;
-const rateMap = new Map();
+// অপব্যবহার ঠেকাতে সীমা (instance-ভিত্তিক হালকা সুরক্ষা; কেন্দ্রীয়
+// rate limit পরে): IP প্রতি ঘণ্টায় ৫, একই মোবাইল নম্বরে ঘণ্টায় ৩ —
+// IP বদলে একই নম্বরে স্প্যামও আটকাবে।
+const { rateLimited: sharedRateLimited } = require("./_institute");
 function rateLimited(ip) {
-  const now = Date.now();
-  const list = (rateMap.get(ip) || []).filter((t) => t > now - 60 * 60 * 1000);
-  if (list.length >= RATE_LIMIT) { rateMap.set(ip, list); return true; }
-  list.push(now);
-  rateMap.set(ip, list);
-  if (rateMap.size > 5000) rateMap.clear();
-  return false;
+  return sharedRateLimited("lead-ip:" + ip, 5, 60 * 60 * 1000);
+}
+function phoneRateLimited(phone) {
+  return sharedRateLimited("lead-phone:" + phone, 3, 60 * 60 * 1000);
 }
 
 // বাংলা সংখ্যা, +880, স্পেস/ড্যাশ — সব স্বাভাবিক 01... রূপে
@@ -40,14 +38,21 @@ function cleanLead(input) {
 async function saveLead(input, ip) {
   const lead = cleanLead(input);
   if (!lead) return { ok: false, error: "invalid" };
-  if (ip && rateLimited(ip)) return { ok: false, error: "rate_limited" };
+  if ((ip && rateLimited(ip)) || phoneRateLimited(lead.phone)) {
+    return { ok: false, error: "rate_limited" };
+  }
   let stored = false;
   try {
+    // service-role env থাকলে সেটা দিয়েই insert, যাতে DB-তে anon-এর
+    // সরাসরি insert বন্ধ করা যায় (rate limit বাইপাসের পথ)। env না
+    // থাকলে আগের anon পথ — DB পক্ষে বন্ধ করার আগে env বসাতে হবে।
+    const insertKey = process.env.INSTITUTE_SUPABASE_SERVICE_ROLE_KEY;
+    if (!insertKey) throw new Error("lead_service_role_missing");
     const r = await fetch(LEAD_SUPABASE_URL + "/rest/v1/pathangon_leads", {
       method: "POST",
       headers: {
-        apikey: LEAD_SUPABASE_ANON_KEY,
-        Authorization: "Bearer " + LEAD_SUPABASE_ANON_KEY,
+        apikey: insertKey,
+        Authorization: "Bearer " + insertKey,
         "Content-Type": "application/json",
         Prefer: "return=minimal"
       },

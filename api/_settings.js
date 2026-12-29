@@ -8,9 +8,10 @@
 
 const crypto = require("crypto");
 
-const SUPABASE_URL = (process.env.SETTINGS_SUPABASE_URL ||
-  process.env.INSTITUTE_SUPABASE_URL ||
-  "https://tqrtftnqtpiawfcqqgqz.supabase.co").replace(/\/$/, "");
+// step49: primary URL pinned to madrasa-system; a stale
+// SETTINGS_SUPABASE_URL pointing at school-system is ignored.
+const PRIMARY_SUPABASE_URL = "https://tqrtftnqtpiawfcqqgqz.supabase.co";
+const SUPABASE_URL = PRIMARY_SUPABASE_URL;
 const LEGACY_SUPABASE_URL = (process.env.LEGACY_SETTINGS_SUPABASE_URL ||
   "https://pdvulhzpuhxxfpafqbgj.supabase.co").replace(/\/$/, "");
 // সেটিংস row-তে পাসওয়ার্ড হ্যাশ ও এনক্রিপ্ট করা Gemini key থাকে, তাই
@@ -25,7 +26,7 @@ function legacySettingsServiceKey() {
   return process.env.SETTINGS_SUPABASE_SERVICE_ROLE_KEY || "";
 }
 function hasSettingsServiceKey() {
-  return !!(settingsServiceKey() || legacySettingsServiceKey());
+  return !!settingsServiceKey();
 }
 const ROW_ID = "company-settings";
 
@@ -170,10 +171,11 @@ async function loadSettings() {
         "company_settings");
     } catch (e) { primaryError = e; }
   }
-  if (!data && legacySettingsServiceKey()) {
+  const primaryUsable = !!(data && data.password && data.password.hash);
+  if (!primaryUsable && legacySettingsServiceKey()) {
     const legacy = await loadRaw(LEGACY_SUPABASE_URL,
       legacySettingsServiceKey(), "app_state");
-    if (legacy) {
+    if (legacy && legacy.password && legacy.password.hash) {
       data = legacy;
       if (settingsServiceKey() && !primaryError) {
         // কপি ব্যর্থ হলেও (যেমন SQL এখনো চালানো হয়নি) পুরোনো row
@@ -185,7 +187,7 @@ async function loadSettings() {
       }
     }
   }
-  if (!data) {
+  if (!data || !data.password || !data.password.hash) {
     if (primaryError && !legacySettingsServiceKey()) throw primaryError;
     return null;
   }

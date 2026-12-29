@@ -150,7 +150,7 @@ module.exports = async (req, res) => {
       // রিনিউ হলে প্রতিষ্ঠানের আইডি, নতুন কাস্টমার হলে null
       const rawCode = body.institution_code == null ? "" : String(body.institution_code).trim();
       const institutionCode = rawCode ? cleanCode(rawCode) : null;
-      if (!institution || !contact || !/^01[0-9]{9}$/.test(phone) ||
+      if (!institution || !contact || !/^01[3-9][0-9]{8}$/.test(phone) ||
           PACKAGES.indexOf(pkg) < 0 || BILLINGS.indexOf(billing) < 0 ||
           PRODUCTS.indexOf(product) < 0 || (rawCode && !institutionCode)) {
         return res.status(400).json({
@@ -225,8 +225,26 @@ module.exports = async (req, res) => {
           message_bn: "ট্রানজেকশন আইডি ঠিকমতো লিখুন — বিকাশের SMS-এ থাকা আইডিটি হুবহু বসান।"
         });
       }
+      // মাধ্যম: ক্লায়েন্ট পাঠায়, এখানে যাচাই হয়। রকেটের নম্বর এখনো
+      // চালু নয় — রকেট বেছে জমা দিলে ফিরিয়ে দেওয়া হয় (নম্বর চালু
+      // হলে এখানেও যোগ করতে হবে)। মাধ্যম না পাঠালে (পুরনো ক্যাশের
+      // পেজ) আগের মতোই চলবে। DB RPC payment_submit_trx এখনো
+      // p_method নেয় না, তাই মাধ্যম মেলানো DB পক্ষে যোগ করা বাকি।
+      const method = String(body.method || "").trim().toLowerCase();
+      if (method === "rocket") {
+        return res.status(400).json({
+          error: "method_coming_soon",
+          message_bn: "রকেট মাধ্যমে পেমেন্ট শীঘ্রই আসছে। অনুগ্রহ করে বিকাশ বা নগদ বেছে টাকা পাঠান।"
+        });
+      }
+      if (method && method !== "bkash" && method !== "nagad") {
+        return res.status(400).json({
+          error: "invalid_method",
+          message_bn: "পেমেন্টের মাধ্যম ঠিকমতো বেছে নিন — বিকাশ বা নগদ।"
+        });
+      }
       const senderNumber = cleanPhone(body.sender_number);
-      if (!/^01[0-9]{9}$/.test(senderNumber)) {
+      if (!/^01[3-9][0-9]{8}$/.test(senderNumber)) {
         return res.status(400).json({
           error: "missing_or_invalid_fields",
           message_bn: "যে নম্বর থেকে টাকা পাঠিয়েছেন সেই সঠিক মোবাইল নম্বর দিন — 01 দিয়ে শুরু, ১১ সংখ্যা।"
