@@ -1,9 +1,12 @@
-// হাজিরা কলের ভয়েস বানানো (Vercel Serverless, step33+step35)
-// প্রতিষ্ঠানপ্রতি মাত্র দুইটা variant (present/absent) একবারই বানানো হয় (Gemini TTS,
-// সহকারীর একই key), Supabase storage-এর hajira-voice bucket-এ
-// cache থাকে। পরে কল গেলে অ্যাপ ওই ফাইলটাই বাজায়, নতুন করে
-// বানানো হয় না। নাম বদলালে DB-তে variant আবার pending হয়,
-// তখন এই endpoint আবার ডাকলেই নতুন ফাইল তৈরি হবে।
+// হাজিরা কলের ভয়েস বানানো (Vercel Serverless, step33+35+42)
+// step42 থেকে মাত্র দুইটা variant (present/absent), সব
+// প্রতিষ্ঠানের জন্য একই shared ফাইল (shared/v2/*.wav,
+// প্রতিষ্ঠানের নাম নেই)। একবার বানানো হলেই (Gemini TTS,
+// সহকারীর একই key) Supabase storage-এর hajira-voice
+// bucket-এ থাকে; অন্য প্রতিষ্ঠানের pending সারি এলে ফাইল
+// আগে থেকে থাকায় নতুন করে না বানিয়ে ready করা হয়।
+// লেখা বদলালে DB-তে নতুন version path (v3) দিয়ে variant
+// আবার pending হবে, তখন এই endpoint নতুন ফাইল বানাবে।
 //
 // ডাক: POST /api/hajira-voice { madrasa_id }
 // শুধু ওই প্রতিষ্ঠানের pending/failed variant বানায়; ready
@@ -103,6 +106,25 @@ async function ttsWav(key, text) {
   return wavWrap(Buffer.from(b64, "base64"), m ? Number(m[1]) : 24000);
 }
 
+// storage-এ ফাইলটা আছে কিনা (HEAD; ভুল হলে নেই ধরা হয়,
+// তখন স্বাভাবিকভাবে বানানো হবে)।
+async function storageExists(path) {
+  try {
+    const r = await fetch(
+      SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + path,
+      {
+        method: "HEAD",
+        headers: {
+          apikey: serviceKey(),
+          Authorization: "Bearer " + serviceKey()
+        }
+      });
+    return r.ok;
+  } catch (_) {
+    return false;
+  }
+}
+
 module.exports = async (req, res) => {
   if (cors(req, res)) return;
   if (req.method !== "POST") {
@@ -137,13 +159,32 @@ module.exports = async (req, res) => {
     return res.status(502).json({ error: "upstream", detail: e.message });
   }
   if (!rows || rows.length === 0) {
-    return res.status(200).json({ ok: true, generated: 0, remaining: 0 });
+    return res.status(200).json(
+      { ok: true, generated: 0, reused: 0, remaining: 0 });
   }
 
   let generated = 0;
+  let reused = 0;
   const failed = [];
   for (const row of rows) {
     try {
+      // shared ফাইল আগে বানানো থাকলে (অন্য প্রতিষ্ঠানের
+      // ডাকে) TTS আবার না চালিয়ে সারিটা ready করা হয়।
+      // path version-সহ (shared/v2/...) বলে পুরনো লেখার
+      // ফাইল ভুল করে ready হওয়ার সুযোগ নেই।
+      if (await storageExists(row.storage_path)) {
+        await sb("/rest/v1/hajira_voice_files?id=eq." + row.id, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            status: "ready", error: "",
+            generated_at: new Date().toISOString(),
+            updated_at: new Date().toISOString()
+          })
+        });
+        reused++;
+        continue;
+      }
       let wav = null, lastErr = null;
       for (const key of keys) {
         try { wav = await ttsWav(key, row.text_content); break; }
@@ -180,7 +221,7 @@ module.exports = async (req, res) => {
     }
   }
   return res.status(200).json({
-    ok: failed.length === 0, generated, failed,
+    ok: failed.length === 0, generated, reused, failed,
     remaining: failed.length
   });
 };
