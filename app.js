@@ -104,7 +104,7 @@
       sec.hidden = false;
     }
   }
-  // ট্যাবযুক্ত UI প্রিভিউ (হিরো / স্কুল / মাদ্রাসা)
+  // ট্যাবযুক্ত UI নমুনা (হিরো / স্কুল / মাদ্রাসা)
   document.querySelectorAll("[data-ui-tabs]").forEach(function(box){
     var tabs = box.querySelectorAll("[data-tab]");
     tabs.forEach(function(tab){ tab.addEventListener("click", function(){
@@ -177,8 +177,8 @@
   // পুরনো /preview লিংক — ডিজাইন গ্যালারি আর নেই, আসল সিস্টেমের পেজে পাঠানো হয়
   var previewRoot = document.querySelector("[data-preview-root]");
   if (previewRoot) {
-    document.title = "প্রিভিউ — পাঠাঙ্গন";
-    previewRoot.innerHTML = '<div class="tpl-preview-error"><h1>এই প্রিভিউ লিংকটি আর চালু নেই</h1>' +
+    document.title = "নমুনা প্রতিষ্ঠান — পাঠাঙ্গন";
+    previewRoot.innerHTML = '<div class="tpl-preview-error"><h1>এই নমুনার লিংকটি আর চালু নেই</h1>' +
       '<p>এখন আমাদের আসল স্কুল ও মাদ্রাসা সিস্টেমের লাইভ নমুনা সরাসরি দেখতে পারবেন।</p>' +
       '<p><a class="btn btn-primary" href="/school">স্কুল সিস্টেম দেখুন</a> ' +
       '<a class="btn btn-ghost" href="/madrasa">মাদ্রাসা সিস্টেম দেখুন</a></p></div>';
