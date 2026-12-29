@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>জামিয়া রহমানিয়া মাদ্রাসা — প্রিভিউ</title>
+<title>জামিয়া রহমানিয়া মাদ্রাসা — নমুনা প্রতিষ্ঠান</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -366,7 +366,7 @@ $('#admissionForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.targe
   show('#admissionMsg','ধন্যবাদ! '+f.get('sname')+'-এর ভর্তি আবেদন পৌঁছেছে। অফিস থেকে শীঘ্রই ফোন করা হবে।');e.target.reset();};
 $('#accountForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
   if(!validPhone(f.get('phone'))){show('#accountMsg','সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।');return;}
-  show('#accountMsg','এটি প্রিভিউ, এখানে আসল লগইন হয় না।');};
+  show('#accountMsg','এটি নমুনা প্রতিষ্ঠান, এখানে আসল লগইন হয় না।');};
 $('#contactForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
   if(!validPhone(f.get('phone'))){show('#contactMsg','সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।');return;}
   show('#contactMsg','ধন্যবাদ! আপনার বার্তা পৌঁছেছে।');e.target.reset();};

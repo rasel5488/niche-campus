@@ -345,7 +345,7 @@ document.getElementById('accForm').addEventListener('submit',function(e){
   var pin=document.getElementById('apin').value.trim();
   if(!validMobile(mob)){show('accMsg','সঠিক ১১ অঙ্কের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।',false);return;}
   if(pin.length<4){show('accMsg','পিন নম্বর কমপক্ষে ৪ অঙ্কের হতে হবে।',false);return;}
-  show('accMsg','এটি নমুনা প্রিভিউ — আসল সিস্টেমে এখান থেকে অভিভাবক ড্যাশবোর্ড খুলবে।',true);
+  show('accMsg','এটি নমুনা প্রতিষ্ঠান — আসল সিস্টেমে এখান থেকে অভিভাবক ড্যাশবোর্ড খুলবে।',true);
 });
 document.getElementById('conForm').addEventListener('submit',function(e){
   e.preventDefault();

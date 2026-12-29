@@ -534,7 +534,7 @@ document.getElementById("loginForm").addEventListener("submit", function (e) {
   var pin = document.getElementById("loginPin").value.trim();
   if (!validMobile(mob)) { showMsg("loginMsg", false, "সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01 দিয়ে শুরু)।"); return; }
   if (!/^\d{4}$/.test(pin)) { showMsg("loginMsg", false, "৪ সংখ্যার পিন নম্বর দিন।"); return; }
-  showMsg("loginMsg", true, "এটি নমুনা প্রিভিউ — আসল সিস্টেমে এই লগইন দিয়ে সন্তানের হাজিরা, ফি ও ফলাফল দেখা যাবে।");
+  showMsg("loginMsg", true, "এটি নমুনা প্রতিষ্ঠান — আসল সিস্টেমে এই লগইন দিয়ে সন্তানের হাজিরা, ফি ও ফলাফল দেখা যাবে।");
 });
 document.getElementById("contactForm").addEventListener("submit", function (e) {
   e.preventDefault();
