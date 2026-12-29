@@ -1,5 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /super-admin
+Disallow: /superadmin
+Disallow: /payment
+Disallow: /preview
+Disallow: /preview-
 
 Sitemap: https://pathangon.com/sitemap.xml

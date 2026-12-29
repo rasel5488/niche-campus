@@ -1,4 +1,4 @@
-/* পাঠাঙ্গন (PathAngon) — গভীর পান্না #04543f (গাঢ় #03392b) + কমলা #ff8a00 (লেখায় #d96f00), হালকা পট #e9eff6, শিরোনাম নেভি #12314e। কমলা শুধু প্রধান বাটন/নির্বাচিত মেনুতে। হিরো ও ফুটার গভীর পান্না, শিরোনামে Kalpurush। */
+/* পাঠাঙ্গন (PathAngon) — গভীর পান্না #04543f (গাঢ় #03392b) + কমলা #ff8a00 (ওপরে গাঢ় লেখা — contrast ঠিক রাখতে; লেখায় #d96f00), হালকা পট #e9eff6, শিরোনাম নেভি #12314e। কমলা শুধু প্রধান বাটন/নির্বাচিত মেনুতে। হিরো ও ফুটার গভীর পান্না, শিরোনামে Kalpurush। */
 :root{--white:#ffffff;--surface:#ffffff;--slate:#e9eff6;--ink:#17283b;--navy:#12314e;--muted:#4b5a6a;--green:#04543f;--green-dark:#03392b;--green-soft:#e7f2ec;--orange:#ff8a00;--orange-dark:#d96f00;--line:#d7e3ee;--radius-btn:11px;--radius-card:16px;--shadow:0 10px 30px rgba(18,49,78,.10);--shadow-green:0 10px 24px rgba(4,84,63,.28);--shadow-orange:0 10px 24px rgba(255,138,0,.32)}
 *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;background:var(--green-dark);scrollbar-gutter:stable;color-scheme:light}
 body{font-family:"Hind Siliguri",sans-serif;background:var(--white);color:var(--ink);line-height:1.65}
@@ -11,11 +11,11 @@ a{color:inherit;text-decoration:none}img,svg{max-width:100%}.ic{flex:none;vertic
 .brand{display:flex;align-items:center;gap:11px}.logo-mark{width:48px;height:44px;flex:none;object-fit:contain}
 .brand-text{display:flex;flex-direction:column;line-height:1.2}.brand-text strong{font-size:1.18rem}.brand-text small{color:var(--muted);font-weight:600}
 .nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-.nav a{padding:8px 13px;border-radius:var(--radius-btn);font-weight:600}.nav a:hover{background:var(--green-soft)}.nav a.active{background:var(--orange);color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px}
-.nav .nav-cta{background:var(--orange);color:#fff;margin-left:8px;box-shadow:var(--shadow-orange)}.nav .nav-cta:hover{background:var(--orange-dark)}
+.nav a{padding:8px 13px;border-radius:var(--radius-btn);font-weight:600}.nav a:hover{background:var(--green-soft)}.nav a.active{background:var(--orange);color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.nav .nav-cta{background:var(--orange);color:var(--ink);margin-left:8px;box-shadow:var(--shadow-orange)}.nav .nav-cta:hover{background:#ffa02e}
 .menu-btn{display:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-btn);padding:8px 10px;color:var(--ink);cursor:pointer}
 .btn{display:inline-block;padding:12px 24px;border-radius:var(--radius-btn);font-weight:700;border:1px solid transparent;cursor:pointer;font-family:inherit;font-size:1rem;text-align:center}
-.btn-primary{background:var(--orange);color:#fff;box-shadow:var(--shadow-orange);transition:background .2s,transform .2s}.btn-primary:hover{background:var(--orange-dark);transform:translateY(-1px)}
+.btn-primary{background:var(--orange);color:var(--ink);box-shadow:var(--shadow-orange);transition:background .2s,transform .2s}.btn-primary:hover{background:#ffa02e;transform:translateY(-1px)}
 .btn-teal{background:var(--green);color:#fff;box-shadow:var(--shadow-green);transition:background .2s,transform .2s}.btn-teal:hover{background:var(--green-dark);transform:translateY(-1px)}
 .btn-ghost{background:var(--surface);border-color:var(--line)}.btn-ghost:hover{border-color:var(--green);color:var(--green)}.btn-block{width:100%}
 .hero{padding:64px 0 72px;background:linear-gradient(135deg,var(--green),var(--green-dark));color:#fff}
@@ -61,7 +61,7 @@ a{color:inherit;text-decoration:none}img,svg{max-width:100%}.ic{flex:none;vertic
 .product-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .25s,transform .25s,border-color .25s}.product-card:hover{box-shadow:var(--shadow);transform:translateY(-3px);border-color:#a9c8b8}
 .product-media{position:relative;display:block;background:var(--green-soft)}
 .thumb-svg{display:block;width:100%;height:auto}
-.product-tag{position:absolute;left:14px;bottom:14px;background:var(--orange);color:#fff;font-weight:700;font-size:.85rem;padding:5px 14px;border-radius:999px}
+.product-tag{position:absolute;left:14px;bottom:14px;background:var(--orange);color:var(--ink);font-weight:700;font-size:.85rem;padding:5px 14px;border-radius:999px}
 .product-media-id{display:grid;place-items:center;padding:26px 0 34px;background:var(--slate)}
 .mini-idcard{width:150px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:center;box-shadow:var(--shadow)}
 .mini-id-head{background:var(--green);color:#fff;padding:9px 6px;display:flex;flex-direction:column;line-height:1.3}.mini-id-head small{opacity:.85}
@@ -78,7 +78,7 @@ a{color:inherit;text-decoration:none}img,svg{max-width:100%}.ic{flex:none;vertic
 .feat,.step{background:var(--slate);border:1px solid var(--line);border-radius:var(--radius-card);padding:26px;transition:box-shadow .25s,border-color .25s}.feat:hover,.step:hover{box-shadow:var(--shadow);border-color:#a9c8b8}
 .section.alt .feat,.section.alt .step{background:var(--white)}
 .feat h3{margin-bottom:8px}.feat p,.step p{color:var(--muted)}
-.step-no{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--orange);color:#fff;font-weight:700;font-size:1.15rem;margin-bottom:14px}
+.step-no{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--orange);color:var(--ink);font-weight:700;font-size:1.15rem;margin-bottom:14px}
 .cost-block{margin-top:64px}
 .tier{background:var(--slate);border:1px solid var(--line);border-radius:var(--radius-card);padding:30px;display:flex;flex-direction:column;gap:10px}
 .tier.featured{border:2px solid var(--orange);background:#fff7ee;box-shadow:var(--shadow-orange)}.tier p{color:var(--muted)}
@@ -116,7 +116,7 @@ a{color:inherit;text-decoration:none}img,svg{max-width:100%}.ic{flex:none;vertic
 .price-note p{color:var(--muted);margin-top:8px;max-width:720px}.price-note .btn{flex:none}
 .cat-tabs{display:flex;justify-content:center;gap:8px;margin-bottom:36px;flex-wrap:wrap}
 .cat-tabs button{padding:11px 30px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-family:inherit;font-weight:700;font-size:1.02rem;color:var(--muted);cursor:pointer}
-.cat-tabs button[aria-selected="true"]{background:var(--orange);border-color:var(--orange);color:#fff}
+.cat-tabs button[aria-selected="true"]{background:var(--orange);border-color:var(--orange);color:var(--ink)}
 .id-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
 .id-item{text-align:center}.id-item h3{margin-top:16px}.id-item p{color:var(--muted);font-size:.94rem}
 .footer{background:var(--green-dark);color:#cfe0d6;padding:64px 0 120px}
@@ -179,7 +179,7 @@ section[id],#lead-form{scroll-margin-top:84px}
 .live-system{display:grid;grid-template-columns:1.15fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);overflow:hidden;box-shadow:var(--shadow)}
 .live-system-media{position:relative;min-height:320px}
 .live-system-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.live-system-badge{position:absolute;top:16px;left:16px;background:var(--orange);color:#fff;font-weight:700;font-size:.85rem;padding:5px 14px;border-radius:999px}
+.live-system-badge{position:absolute;top:16px;left:16px;background:var(--orange);color:var(--ink);font-weight:700;font-size:.85rem;padding:5px 14px;border-radius:999px}
 .live-system-body{padding:38px;display:flex;flex-direction:column;justify-content:center;gap:12px}
 .live-system-body h3{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.6rem;color:var(--navy)}
 .live-system-body p{color:var(--muted)}
@@ -206,7 +206,7 @@ section[id],#lead-form{scroll-margin-top:84px}
 .billing-opt:hover{color:var(--green)}
 .billing-opt.on{background:var(--green);color:#fff;box-shadow:var(--shadow-green)}
 .billing-opt:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
-.billing-badge{position:absolute;top:-17px;right:-16px;background:var(--orange);color:#fff;font-family:"Hind Siliguri",sans-serif;font-size:.85rem;font-weight:700;line-height:1.4;padding:3px 13px;border-radius:999px;box-shadow:var(--shadow-orange);white-space:nowrap}
+.billing-badge{position:absolute;top:-17px;right:-16px;background:var(--orange);color:var(--ink);font-family:"Hind Siliguri",sans-serif;font-size:.85rem;font-weight:700;line-height:1.4;padding:3px 13px;border-radius:999px;box-shadow:var(--shadow-orange);white-space:nowrap}
 .tier-price{font-family:"Kalpurush","Hind Siliguri",sans-serif;font-size:1.6rem}
 .tier-sub{font-weight:700;color:var(--green)!important;margin-top:-6px}
 .tier-save{display:inline-block;align-self:flex-start;background:var(--green-soft);color:var(--green-dark)!important;font-weight:700;font-size:.92rem;padding:4px 14px;border-radius:999px}
@@ -313,7 +313,7 @@ body.pay-modal-open{overflow:hidden}
 .pay-step.done{color:var(--green)}
 .pay-step.done .pay-step-dot{background:var(--green);border-color:var(--green);color:#fff}
 .pay-step.now{color:var(--green-dark)}
-.pay-step.now .pay-step-dot{background:var(--orange);border-color:var(--orange);color:#fff}
+.pay-step.now .pay-step-dot{background:var(--orange);border-color:var(--orange);color:var(--ink)}
 .pay-step-line{width:34px;height:2px;background:var(--line);border-radius:2px}
 .pay-modal-order{text-align:center;margin-bottom:14px}
 .pay-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
@@ -428,7 +428,7 @@ html[lang="bn"] .topbar .brand-text strong{order:2;font-family:"Hind Siliguri",s
 /* হিরো: কমলা ব্যাজ, বড় শিরোনাম, পাশাপাশি দুই বোতাম, ছবি, পরিসংখ্যান কার্ড */
 .hero{padding:34px 0 40px}
 .hero-in{gap:26px}
-.hero-eyebrow{background:var(--orange);color:#fff;padding:6px 18px;margin-bottom:18px}
+.hero-eyebrow{background:var(--orange);color:var(--ink);padding:6px 18px;margin-bottom:18px}
 .hero h1{font-size:1.9rem;line-height:1.32;margin-bottom:14px}
 .hero-copy>p{font-size:1.02rem;line-height:1.7;margin-bottom:22px}
 .hero-btns{flex-wrap:nowrap;width:100%;gap:10px;margin-bottom:24px}
@@ -477,7 +477,7 @@ html[lang="bn"] .topbar .brand-text strong{order:2;font-family:"Hind Siliguri",s
 .billing-badge{top:-15px;right:6px}
 .tier{padding:24px 20px;border-radius:18px;position:relative}
 .tier.featured{margin-top:14px}
-.tier.featured::before{content:"সবচেয়ে জনপ্রিয়";position:absolute;top:-15px;right:16px;background:var(--orange);color:#fff;font-weight:700;font-size:.85rem;line-height:1.4;padding:4px 14px;border-radius:999px;box-shadow:var(--shadow-orange)}
+.tier.featured::before{content:"সবচেয়ে জনপ্রিয়";position:absolute;top:-15px;right:16px;background:var(--orange);color:var(--ink);font-weight:700;font-size:.85rem;line-height:1.4;padding:4px 14px;border-radius:999px;box-shadow:var(--shadow-orange)}
 .tier .btn{width:100%}
 .tier-talk{padding:8px 0 2px}
 
