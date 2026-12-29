@@ -206,7 +206,12 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var data = Object.fromEntries(new FormData(form).entries());
-      if (!data.name.trim() || !data.institution.trim() || !/^01[0-9]{9}$/.test(data.phone.replace(/[\s-]/g, ""))) {
+      data.phone = String(data.phone || "").replace(/[০-৯]/g, function (d) {
+        return "০১২৩৪৫৬৭৮৯".indexOf(d);
+      }).replace(/[\s-]/g, "");
+      if (data.phone.indexOf("+880") === 0) data.phone = "0" + data.phone.slice(4);
+      else if (data.phone.indexOf("880") === 0 && data.phone.length === 13) data.phone = "0" + data.phone.slice(3);
+      if (!data.name.trim() || !data.institution.trim() || !/^01[3-9][0-9]{8}$/.test(data.phone)) {
         leadMsg.textContent = "অনুগ্রহ করে নাম, প্রতিষ্ঠান ও সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।";
         leadMsg.className = "lead-msg err"; return;
       }

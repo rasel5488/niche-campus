@@ -24,7 +24,7 @@
     var n = String(v || "").replace(/[\s-]/g, "");
     if (n.indexOf("+880") === 0) n = "0" + n.slice(4);
     else if (n.indexOf("880") === 0 && n.length === 13) n = "0" + n.slice(3);
-    return /^01[0-9]{9}$/.test(n) ? n : "";
+    return /^01[3-9][0-9]{8}$/.test(n) ? n : "";
   }
   var METHODS = {
     bkash:  { name: "বিকাশ", number: cleanCfgNumber(cfg.paymentBkashNumber) },
@@ -406,10 +406,9 @@
     }
     var institution = renew && renew.confirmed ? renew.name : $("pay-institution").value.trim();
     var contact = $("pay-contact").value.trim();
-    var phone = $("pay-phone").value.replace(/[\s-]/g, "");
-    if (phone.indexOf("+880") === 0) phone = "0" + phone.slice(4);
+    var phone = cleanNumber($("pay-phone").value);
     var msg = $("pay-form-msg");
-    if (!institution || !contact || !/^01[0-9]{9}$/.test(phone)) {
+    if (!institution || !contact || !/^01[3-9][0-9]{8}$/.test(phone)) {
       msg.textContent = "অনুগ্রহ করে প্রতিষ্ঠানের নাম, যোগাযোগের নাম ও সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন।";
       msg.className = "lead-msg err";
       return;
@@ -513,14 +512,30 @@
   function stopPoll() {
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   }
+  // pollCount এখানে reset হয় না: checkStatus -> showStatus -> startPoll
+  // চক্রে reset হলে polling কখনোই থামত না। নতুন TrxID জমায় reset হয়।
   function startPoll() {
     stopPoll();
-    pollCount = 0;
+    if (pollCount >= 15) { pollTimedOut(); return; }
     pollTimer = setInterval(function () {
       pollCount++;
-      if (pollCount > 15 || !order) { stopPoll(); return; }
+      if (pollCount > 15 || !order) { stopPoll(); if (order) pollTimedOut(); return; }
       checkStatus(true);
     }, 20000);
+  }
+  function pollTimedOut() {
+    // প্রায় ৫ মিনিট যাচাইয়ের পর নিজে থেকে চেক বন্ধ — হাতে আবার চেক করা যাবে
+    var box = $("pay-status");
+    box.hidden = false;
+    box.className = "pay-status wait";
+    $("pay-status-icon").hidden = true;
+    $("pay-status-title").textContent = "যাচাইয়ে সময় লাগছে";
+    $("pay-status-text").textContent =
+      "অনেকক্ষণ ধরে পেমেন্টের SMS-এর সঙ্গে মেলেনি, তাই নিজে থেকে চেক করা বন্ধ করা হয়েছে। " +
+      "কিছুক্ষণ পরে নিচের বোতামে আবার চেক করুন, অথবা সাপোর্টে যোগাযোগ করুন। " +
+      "টাকা পাঠিয়ে থাকলে অর্ডার নম্বর ও ট্রানজেকশন আইডি নিজের কাছে রাখুন।";
+    $("pay-recheck").hidden = false;
+    $("pay-support").hidden = false;
   }
 
   function showStatus(status, messageBn) {
@@ -599,7 +614,7 @@
         }
       });
   }
-  $("pay-recheck").addEventListener("click", function () { checkStatus(false); });
+  $("pay-recheck").addEventListener("click", function () { pollCount = 0; checkStatus(false); });
 
   // ধাপ ৩: ট্রানজেকশন আইডি জমা
   $("pay-trx-form").addEventListener("submit", function (e) {
@@ -608,7 +623,7 @@
     var sender = cleanNumber($("pay-sender").value);
     var trx = $("pay-trx").value.replace(/\s/g, "").toUpperCase();
     var msg = $("pay-trx-msg");
-    if (!/^01[0-9]{9}$/.test(sender)) {
+    if (!/^01[3-9][0-9]{8}$/.test(sender)) {
       msg.textContent = "যে নম্বর থেকে টাকা পাঠিয়েছেন সেই সঠিক মোবাইল নম্বর দিন — 01 দিয়ে শুরু, ১১ সংখ্যা।";
       msg.className = "lead-msg err";
       return;
@@ -622,8 +637,11 @@
     msg.className = "lead-msg";
     var btn = $("pay-trx-btn");
     setBusy(btn, true, "যাচাই হচ্ছে…", "পেমেন্ট জমা দিন");
+    pollCount = 0;
     showProcessing();
-    postPayment({ action: "submit_trx", order_id: order.order_id, trx_id: trx, sender_number: sender })
+    // মাধ্যমও সার্ভারে যায়: সার্ভার যাচাই করে (রকেট চালু না হলে ফিরিয়ে দেয়);
+    // DB RPC-তে p_method যোগ হলে মাধ্যম মেলানোও চালু হবে।
+    postPayment({ action: "submit_trx", order_id: order.order_id, trx_id: trx, sender_number: sender, method: selectedMethod })
       .then(function (data) {
         trxSubmitted = true;
         saveOrder();
@@ -643,6 +661,7 @@
   // নতুন অর্ডার শুরু (প্যাকেজ বদলাতে চাইলে)
   $("pay-reset").addEventListener("click", function () {
     stopPoll();
+    pollCount = 0;
     order = null;
     trxSubmitted = false;
     clearRenew(true);
