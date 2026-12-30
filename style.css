@@ -651,3 +651,20 @@ body.reg-page,body.login-page{background:linear-gradient(180deg,#fdf6ea 0,#f7f1e
 .login-choice:hover{border-color:var(--green);background:var(--green-soft)}
 .login-foot{text-align:center;margin-top:16px;font-weight:600;color:#5c6b5f}
 .login-foot a{color:var(--green);font-weight:700;text-decoration:underline}
+
+/* ===== হালকা পান্না minimal রঙ (Rasel বাছাই 2026-12-30) ===== */
+:root{--green:#0B5D4E;--green-dark:#084a3e;--green-soft:#E7F3EF;--orange:#F59E0B;--orange-dark:#B45309;--navy:#0B5D4E;--shadow-green:none;--shadow-orange:none}
+body{background:#FFF9F0}
+.nav a.active{background:#E7F3EF;color:#0B5D4E}
+.cat-tabs button[aria-selected="true"]{background:#E7F3EF;border-color:#0B5D4E;color:#0B5D4E}
+.billing-opt.on{background:#E7F3EF;color:#0B5D4E;box-shadow:inset 0 0 0 1px #0B5D4E}
+.pay-pkg-btn.on{border-color:#0B5D4E;background:#E7F3EF}
+.btn-primary{background:#F59E0B;box-shadow:none}
+.btn-teal,.pay-submit-btn{background:#F59E0B;color:#1c2420;box-shadow:none}
+.btn-teal:hover,.pay-submit-btn:hover{background:#d97706}
+.reg-section{background:#FFF9F0}
+.reg-eyebrow{background:#E7F3EF;color:#0B5D4E}
+.reg-seg input:checked+span{border-color:#0B5D4E;background:#E7F3EF;color:#0B5D4E}
+.reg-tpl-grid input:checked+.reg-tpl-card{border-color:#0B5D4E;background:#E7F3EF;box-shadow:none}
+.pay-step.done .pay-step-dot{background:#E7F3EF;border-color:#0B5D4E;color:#0B5D4E}
+.pay-status.ok .pay-status-icon{background:#E7F3EF;color:#0B5D4E;box-shadow:none}
