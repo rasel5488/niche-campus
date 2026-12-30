@@ -695,3 +695,49 @@ body{background:#F6FBEE}
 .billing-opt:focus-visible{outline-color:#0B7A1E}
 .tpl-4{background:linear-gradient(135deg,#065C14,#0B7A1E 55%,#8CCB57)}
 .tpl-5{background:linear-gradient(180deg,#fff 0 55%,#0B7A1E 55% 72%,#fff 72%)}
+
+/* ===== Perfect palette (Rasel 2026-12-30) — আগের system/layout, শুধু রং; website side ===== */
+:root{--slate:#F0FDFA;--ink:#0F172A;--navy:#0F172A;--muted:#475569;--green:#0D6E5C;--green-dark:#095245;--green-soft:#F0FDFA;--orange:#0D6E5C;--orange-dark:#095245;--line:#E2E8F0;--shadow:0 10px 30px rgba(15,23,42,.08);--shadow-green:0 10px 24px rgba(13,110,92,.25);--shadow-orange:0 10px 24px rgba(13,110,92,.25)}
+html{background:#F8FAFC}
+body{background:#F8FAFC;color:#475569}
+h1,h2,h3,.brand-text strong,.sec-title{color:#0F172A}
+.hero{background:linear-gradient(180deg,#F0FDFA 0%,#F8FAFC 70%);color:#475569}
+.hero::after{background:linear-gradient(90deg,#99F6E4,#0D6E5C);opacity:.14}
+.hero::before{background:linear-gradient(90deg,#FDE68A,#D97706);opacity:.16}
+.hero h1,.page-hero h1{color:#0F172A}
+.hero-eyebrow,.reg-eyebrow,.sec-kicker{background:#F0FDFA;border:1px solid #99F6E4;color:#0D6E5C}
+.btn-primary,.btn-teal,.pay-submit-btn,.nav .nav-cta{background:#0D6E5C;color:#fff;box-shadow:0 8px 20px rgba(13,110,92,.22)}
+.btn-primary:hover,.btn-teal:hover,.pay-submit-btn:hover,.nav .nav-cta:hover{background:#095245;color:#fff}
+.btn-ghost{background:#fff;border-color:#E2E8F0;color:#0F172A}
+.btn-ghost:hover{border-color:#0D6E5C;color:#0D6E5C}
+.hero .btn-ghost,.page-hero .btn-ghost{background:#fff;border:1.5px solid #E2E8F0;color:#0D6E5C}
+.hero .btn-ghost:hover,.page-hero .btn-ghost:hover{border-color:#0D6E5C;background:#F0FDFA;color:#095245}
+.nav a:hover,.nav a.active{background:#F0FDFA;color:#0D6E5C}
+.hero-points{color:#0F172A}
+.hero-points li::before{border-left-color:#0D6E5C;border-bottom-color:#0D6E5C}
+.product-card,.feat,.step,.tier,.review,.ui-preview,.lead-form{background:#fff;border:1px solid #E2E8F0;box-shadow:0 1px 3px rgba(15,23,42,.06)}
+.product-card:hover,.feat:hover,.tier:hover{box-shadow:0 10px 30px rgba(15,23,42,.10);border-color:#99F6E4}
+.icon-box{background:#F0FDFA;color:#0D6E5C}
+.product-tag,.live-system-badge,.step-no{background:#F0FDFA;color:#0D6E5C;border:1px solid #99F6E4}
+.billing-badge,.tier.featured::before{background:#D97706;color:#fff;border:1px solid #D97706}
+.tier.featured{border:2px solid #0D6E5C;background:#fff}
+.tier-price,.pay-summary-amount strong,.pay-big-amount{color:#0D6E5C!important}
+.section.alt{background:#F0FDFA;border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0}
+.footer{background:#0F172A;color:#94A3B8;border-top:3px solid #0D6E5C}
+.footer h4,.footer .brand-text strong{color:#fff}
+.footer .brand-text small{color:#94A3B8}
+.footer a:hover{color:#2DD4BF}
+.footer-bottom{border-top:1px solid #1E293B}
+.chat-form button,.support-btn{background:#0D6E5C;color:#fff}
+.pay-notice,.pay-status.wait,.pay-renew-confirm{background:#F0FDFA;border-color:#99F6E4}
+.pay-status.wait h3,.pay-renew-question{color:#0F172A}
+.pay-pkg-btn.on{border-color:#0D6E5C;background:#F0FDFA}
+.pay-step.now .pay-step-dot{background:#0D6E5C;border-color:#0D6E5C;color:#fff}
+.pay-spinner{border-color:#E2E8F0;border-top-color:#0D6E5C}
+.setup-free .ic{color:#0D6E5C}
+.billing-opt.on{background:#F0FDFA;color:#0D6E5C;box-shadow:inset 0 0 0 1px #0D6E5C}
+.cat-tabs button[aria-selected="true"]{background:#F0FDFA;border-color:#0D6E5C;color:#0D6E5C}
+.reg-section{background:#F8FAFC}
+.reg-seg input:checked+span,.reg-tpl-grid input:checked+.reg-tpl-card{border-color:#0D6E5C;background:#F0FDFA;color:#0D6E5C}
+.tpl-4{background:linear-gradient(135deg,#095245,#0D6E5C 55%,#2DD4BF)}
+.tpl-5{background:linear-gradient(180deg,#fff 0 55%,#0D6E5C 55% 72%,#fff 72%)}
