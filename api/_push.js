@@ -154,7 +154,7 @@ function buildMessage(item, device) {
       body: String(item.body || "").slice(0, 500)
     };
     msg.android.notification = {
-      channel_id: "pathangon_default",
+      channel_id: "pathangon_notice_v2",
       click_action: "FLUTTER_NOTIFICATION_CLICK"
     };
   }
