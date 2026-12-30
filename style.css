@@ -741,3 +741,15 @@ h1,h2,h3,.brand-text strong,.sec-title{color:#0F172A}
 .reg-seg input:checked+span,.reg-tpl-grid input:checked+.reg-tpl-card{border-color:#0D6E5C;background:#F0FDFA;color:#0D6E5C}
 .tpl-4{background:linear-gradient(135deg,#095245,#0D6E5C 55%,#2DD4BF)}
 .tpl-5{background:linear-gradient(180deg,#fff 0 55%,#0D6E5C 55% 72%,#fff 72%)}
+
+/* Page transition: header/footer স্থির, content একপাশ থেকে smooth */
+.topbar{view-transition-name:site-header}
+.footer{view-transition-name:site-footer}
+::view-transition-old(site-header),::view-transition-new(site-header),::view-transition-old(site-footer),::view-transition-new(site-footer){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){animation:vt-out .18s ease both}
+::view-transition-new(root){animation:vt-in .28s cubic-bezier(.22,.61,.36,1) both}
+@keyframes vt-out{to{opacity:0;transform:translateX(-14px)}}
+@keyframes vt-in{from{opacity:0;transform:translateX(22px)}}
+body{min-height:100dvh}
+img{max-width:100%}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
