@@ -12,7 +12,7 @@ const INSTITUTE_SUPABASE_URL =
   "https://tqrtftnqtpiawfcqqgqz.supabase.co";
 // anon (publishable) key — Institute config.js-এর একই পাবলিক key,
 // service-role নয়; সব কাজ RPC-র ভেতরে যাচাই হয়ে হয়।
-// assistant_context/assistant_use ব্যতিক্রম: service_role (নিচে rpc)।
+// assistant_context/assistant_use/ai_scan_consume ব্যতিক্রম: service_role (নিচে rpc)।
 const INSTITUTE_ANON_KEY =
   process.env.INSTITUTE_SUPABASE_ANON_KEY ||
   process.env.LEAD_SUPABASE_ANON_KEY ||
@@ -20,8 +20,12 @@ const INSTITUTE_ANON_KEY =
 
 // step46: assistant_context/assistant_use শুধু service_role
 // (slug জানলেই নোট পড়া ও quota শেষ করা যেত বলে anon বন্ধ)।
+// ai_scan_consume-ও service_role: token যাচাই, module/duty ও দৈনিক
+// quota খরচ সার্ভার থেকেই হবে, anon দিয়ে quota শেষ করা যাবে না।
 // বাকি RPC (admin_assistant_*) টোকেন-যাচাইওয়ালা, anon-এই যায়।
-const SERVICE_ROLE_RPCS = new Set(["assistant_context", "assistant_use"]);
+const SERVICE_ROLE_RPCS = new Set([
+  "assistant_context", "assistant_use", "ai_scan_consume"
+]);
 
 async function rpc(name, args) {
   let key = INSTITUTE_ANON_KEY;
