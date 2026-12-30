@@ -127,28 +127,36 @@ function stringData(data) {
   return out;
 }
 
-// এক ফোনের FCM বার্তা। hajira_call data-only high priority:
-// অ্যাপ বন্ধ/ঘুমন্ত থাকলেও জেগে রিং+ভয়েস বাজাবে; notification
-// payload থাকলে Android নিজে দেখিয়ে অ্যাপকে জাগাত না।
+// এক ফোনের FCM বার্তা। hajira_call ও guardian_call data-only
+// high priority: অ্যাপ বন্ধ/ঘুমন্ত থাকলেও জেগে রিং বাজাবে;
+// notification payload থাকলে Android নিজে দেখিয়ে অ্যাপকে
+// জাগাত না। guardian_call-এ data {type:'call', related_id,
+// caller_name, student_name} backend-ই দেয়, এখানে হুবহু থাকে;
+// কল মাত্র ৪৫ সেকেন্ড বাজে বলে ttl-ও ৪৫s —
+// দেরিতে পৌঁছানো কল যাতে পরে হঠাৎ না বাজে।
 // বাকি সব notification + data (ট্যাপ করলে অ্যাপ ওই পেজ খুলবে)।
 function buildMessage(item, device) {
   const data = stringData(item.data);
   data.outbox_id = String(item.id || "");
   data.event_type = String(item.event_type || "");
   const hajira = item.event_type === "hajira_call";
+  const guardianCall = item.event_type === "guardian_call";
+  const dataOnly = hajira || guardianCall;
   const msg = {
     token: device.fcm_token,
     data,
     android: {
       priority: "high",
-      // হাজিরা ১০ মিনিটের বেশি দেরি হলে অর্থহীন; নোটিশ ১ দিন
-      ttl: hajira ? "600s" : "86400s",
-      collapse_key: hajira
-        ? "hajira_" + (data.student_id || "") + "_" + (data.date || "")
-        : String(item.id || "")
+      // অভিভাবক কল ৪৫ সেকেন্ড, হাজিরা ১০ মিনিট, নোটিশ ১ দিন
+      ttl: guardianCall ? "45s" : hajira ? "600s" : "86400s",
+      collapse_key: guardianCall
+        ? "guardian_call_" + (data.related_id || data.call_id || "")
+        : hajira
+          ? "hajira_" + (data.student_id || "") + "_" + (data.date || "")
+          : String(item.id || "")
     }
   };
-  if (!hajira) {
+  if (!dataOnly) {
     msg.notification = {
       title: String(item.title || "পাঠাঙ্গন").slice(0, 200),
       body: String(item.body || "").slice(0, 500)
