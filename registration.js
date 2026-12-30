@@ -3,7 +3,7 @@
    code বসালে তবেই আবেদন কর্তৃপক্ষের কাছে পৌঁছাবে। সফল হলে
    popup: আবেদন পৌঁছেছে, অতি শীঘ্রই যোগাযোগ করবেন; একান্ত
    প্রয়োজনে WhatsApp/call, নিচে website visit।
-   Backend: POST /api/registration (step57)। */
+   Backend: POST /api/lead (step57, function সীমার জন্য lead-এ মেশানো)। */
 (function () {
   "use strict";
 
@@ -21,7 +21,7 @@
   }
 
   function api(payload) {
-    return fetch("/api/registration", {
+    return fetch("/api/lead", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)

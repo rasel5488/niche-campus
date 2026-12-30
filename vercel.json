@@ -71,6 +71,14 @@
   ],
   "rewrites": [
     {
+      "source": "/api/registration",
+      "destination": "/api/lead?kind=registration"
+    },
+    {
+      "source": "/api/call-ice",
+      "destination": "/api/lead?kind=call-ice"
+    },
+    {
       "source": "/css/:path*",
       "destination": "https://institute-eight-phi.vercel.app/css/:path*"
     },
