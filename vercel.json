@@ -35,7 +35,7 @@
       ]
     },
     {
-      "source": "/:page(index|school|madrasa|id-card|payment|preview|super-admin)",
+      "source": "/:page(index|school|madrasa|id-card|payment|preview|super-admin|registration|login)",
       "headers": [
         {
           "key": "Content-Security-Policy",

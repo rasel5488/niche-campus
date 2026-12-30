@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>প্রতিষ্ঠান রেজিস্ট্রেশন — পাঠাঙ্গন</title><meta name="description" content="স্কুল বা মাদ্রাসার প্রতিষ্ঠান রেজিস্ট্রেশন করুন পাঠাঙ্গনে।"><meta name="robots" content="noindex, follow"><link rel="canonical" href="https://pathangon.com/registration"><meta name="theme-color" content="#04543f"><link rel="icon" type="image/png" href="/favicon.png"><link rel="shortcut icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://fonts.maateen.me"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.maateen.me/kalpurush/font.css" rel="stylesheet"><link rel="stylesheet" href="/style.css?v=35"></head><body>
+<header class="topbar"><div class="wrap topbar-in"><a class="brand" href="/"><img class="logo-mark" src="/images/logo.png" alt="পাঠাঙ্গন লোগো"><span class="brand-text"><strong data-company>PathAngon</strong><small data-company-bn>পাঠাঙ্গন</small></span></a>
+<button id="menu-btn" class="menu-btn" aria-label="মেনু" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<nav class="nav" id="main-nav"><a href="/">হোম</a><a href="/school">স্কুল সিস্টেম</a><a href="/madrasa">মাদ্রাসা সিস্টেম</a><a href="/id-card">আইডি কার্ড</a><a href="/#features">সুবিধা</a><a href="/#how">কীভাবে কাজ করে</a><a href="/#contact">যোগাযোগ করুন</a><a href="/login" class="nav-login">Login</a><a href="/registration" class="nav-cta nav-register" aria-current="page">রেজিস্ট্রেশন</a></nav></div></header>
+
+<section class="reg-section"><div class="wrap reg-wrap">
+<div class="reg-head"><p class="hero-eyebrow reg-eyebrow">স্কুল ও মাদ্রাসার জন্য</p>
+<h1>প্রতিষ্ঠান রেজিস্ট্রেশন</h1>
+<p>প্রতিষ্ঠানের তথ্য দিন। ওয়েবসাইটের ঠিকানা আমরাই তৈরি করে আপনাকে জানিয়ে দেব।</p></div>
+
+<form id="reg-form" class="reg-form" novalidate>
+<div class="reg-grid">
+<label class="reg-field reg-wide">প্রতিষ্ঠানের নাম<input name="institution_name" required autocomplete="organization" placeholder="যেমন: দারুল উলুম মাদ্রাসা"><span class="reg-err" data-err="institution_name"></span></label>
+<fieldset class="reg-field reg-wide reg-type"><legend>প্রতিষ্ঠানের ধরন</legend>
+<div class="reg-seg" role="radiogroup" aria-label="প্রতিষ্ঠানের ধরন">
+<label><input type="radio" name="institution_type" value="madrasa" checked><span>মাদ্রাসা</span></label>
+<label><input type="radio" name="institution_type" value="school"><span>স্কুল</span></label>
+</div><span class="reg-err" data-err="institution_type"></span></fieldset>
+<label class="reg-field">জেলা<input name="district" required placeholder="জেলার নাম"><span class="reg-err" data-err="district"></span></label>
+<label class="reg-field">উপজেলা<input name="upazila" required placeholder="উপজেলার নাম"><span class="reg-err" data-err="upazila"></span></label>
+<label class="reg-field reg-wide">ঠিকানা<input name="address" required autocomplete="street-address" placeholder="গ্রাম/মহল্লা, ইউনিয়ন, ডাকঘর"><span class="reg-err" data-err="address"></span></label>
+<label class="reg-field">মোট ছাত্রসংখ্যা<input name="student_count" required inputmode="numeric" placeholder="যেমন: ৩৫০"><span class="reg-err" data-err="student_count"></span></label>
+<label class="reg-field">মোহতামিম / প্রধান শিক্ষকের নাম<input name="head_name" required autocomplete="name" placeholder="পুরো নাম"><span class="reg-err" data-err="head_name"></span></label>
+<label class="reg-field">মোবাইল নম্বর <small>(এই নম্বর দিয়ে Login হবে)</small><input name="mobile" required inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" dir="ltr"><span class="reg-err" data-err="mobile"></span></label>
+<label class="reg-field">Email<input name="email" type="email" required autocomplete="email" placeholder="example@mail.com" dir="ltr"><span class="reg-err" data-err="email"></span></label>
+<label class="reg-field">PIN বসান<input name="pin" type="password" required inputmode="numeric" autocomplete="new-password" placeholder="কমপক্ষে ৪ সংখ্যা" dir="ltr"><span class="reg-err" data-err="pin"></span></label>
+<label class="reg-field">আবার PIN বসান<input name="pin_confirm" type="password" required inputmode="numeric" autocomplete="new-password" placeholder="একই PIN আবার দিন" dir="ltr"><span class="reg-err" data-err="pin_confirm"></span></label>
+</div>
+
+<fieldset class="reg-field reg-template"><legend>Template পছন্দ করুন</legend>
+<div class="reg-tpl-grid" role="radiogroup" aria-label="Template পছন্দ">
+<label><input type="radio" name="template" value="1" checked><span class="reg-tpl-card"><span class="reg-tpl-preview tpl-1"></span><strong>Template ১</strong></span></label>
+<label><input type="radio" name="template" value="2"><span class="reg-tpl-card"><span class="reg-tpl-preview tpl-2"></span><strong>Template ২</strong></span></label>
+<label><input type="radio" name="template" value="3"><span class="reg-tpl-card"><span class="reg-tpl-preview tpl-3"></span><strong>Template ৩</strong></span></label>
+<label><input type="radio" name="template" value="4"><span class="reg-tpl-card"><span class="reg-tpl-preview tpl-4"></span><strong>Template ৪</strong></span></label>
+<label><input type="radio" name="template" value="5"><span class="reg-tpl-card"><span class="reg-tpl-preview tpl-5"></span><strong>Template ৫</strong></span></label>
+</div><span class="reg-err" data-err="template"></span></fieldset>
+
+<p class="reg-note">ওয়েবসাইটের ঠিকানা আমরাই তৈরি করে আপনাকে জানিয়ে দেব।</p>
+<button type="submit" class="btn btn-primary btn-block reg-submit">রেজিস্ট্রেশন করুন</button>
+<p id="reg-msg" class="lead-msg reg-msg" role="status"></p>
+<p class="reg-login-line">আগেই account আছে? <a href="/login">Login করুন</a></p>
+</form>
+
+<div id="reg-code-step" class="reg-form reg-code-step" hidden>
+<h2>Email-এর কোড বসান</h2>
+<p class="reg-code-text">আপনার Email <strong id="reg-code-email" dir="ltr"></strong>-এ ৬ সংখ্যার একটি কোড পাঠানো হয়েছে। কোডটি বসালে রেজিস্ট্রেশন সম্পূর্ণ হবে। কোডের মেয়াদ ১০ মিনিট।</p>
+<label class="reg-field">কোড<input id="reg-code-input" inputmode="numeric" autocomplete="one-time-code" placeholder="৬ সংখ্যার কোড" dir="ltr" maxlength="6"></label>
+<p id="reg-code-msg" class="lead-msg reg-msg" role="status"></p>
+<button type="button" id="reg-code-submit" class="btn btn-primary btn-block reg-submit">কোড যাচাই করে জমা দিন</button>
+<div class="reg-code-actions">
+<button type="button" id="reg-code-resend" class="reg-link-btn" disabled>আবার কোড পাঠান</button>
+<button type="button" id="reg-code-back" class="reg-link-btn">তথ্য ঠিক করুন</button>
+</div>
+</div>
+</div></section>
+
+<div id="reg-success" class="reg-popup-back" hidden>
+<div class="reg-popup" role="dialog" aria-modal="true" aria-labelledby="reg-success-title">
+<div class="reg-popup-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+<h2 id="reg-success-title">রেজিস্ট্রেশন পৌঁছেছে</h2>
+<p>আপনার registration form-টি কর্তৃপক্ষের কাছে পৌঁছেছে, তাঁরা অতি শীঘ্রই আপনার সঙ্গে যোগাযোগ করবেন।</p>
+<p class="reg-popup-urgent">একান্ত প্রয়োজনে যোগাযোগ করুন:</p>
+<div class="reg-popup-btns">
+<a class="btn btn-primary" href="https://wa.me/8801606446847" target="_blank" rel="noopener">WhatsApp করুন</a>
+<a class="btn btn-ghost" href="tel:+8801606446847">সরাসরি কল করুন</a>
+</div>
+<p class="reg-popup-visit"><a href="/">website visit করুন</a></p>
+</div>
+</div>
+
+<footer class="footer reg-footer"><div class="wrap"><div class="footer-bottom"><span>© <span class="num" id="year"></span> <span data-company>PathAngon</span>। সর্বস্বত্ব সংরক্ষিত।</span><span><a href="/">ওয়েবসাইটে ফিরুন</a></span></div></div></footer>
+<script src="/config.js?v=2"></script><script src="/app.js?v=24"></script><script src="/registration.js?v=2"></script><script src="/lang-dict.js?v=6"></script><script src="/lang.js?v=2"></script></body></html>
