@@ -8,10 +8,14 @@
 
 const { loadSettings, activeKeys } = require("./_settings");
 const {
-  rpc, cleanSlug, loadContext, dropContextCache, rateLimited,
+  rpc, cleanSlug, parseBody, loadContext, dropContextCache, rateLimited,
   clientIp, cors, contextText, askGemini, historyContents,
   verifyAdminToken, madrasaIdBySlug
 } = require("./_institute");
+
+function fail(res, status, error, message_bn) {
+  return res.status(status).json({ error, message_bn });
+}
 
 const NOTE_PROMPT =
   "\nশেখানো কথা সংরক্ষণ: অ্যাডমিন যখন কোনো তথ্য, নিয়ম বা নির্দেশ " +
@@ -41,15 +45,25 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "method_not_allowed" });
   }
-  const { slug, token, message, history } = req.body || {};
+  const { slug, token, message, history } = parseBody(req);
   const clean = cleanSlug(slug);
-  if (!clean || !token || typeof token !== "string" ||
-      !/^[0-9a-f-]{36}$/i.test(token) ||
-      !message || typeof message !== "string" || message.length > 2000) {
-    return res.status(400).json({ error: "bad_message" });
+  if (!clean) {
+    return fail(res, 400, "bad_slug",
+      "প্রতিষ্ঠানের ঠিকানা (slug) ঠিকমতো আসেনি।");
+  }
+  if (!token || typeof token !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+        .test(token)) {
+    return fail(res, 400, "bad_token",
+      "Login token ঠিকমতো আসেনি। আবার login করে চেষ্টা করুন।");
+  }
+  if (!message || typeof message !== "string" || message.length > 2000) {
+    return fail(res, 400, "bad_message",
+      "বার্তা খালি অথবা ২০০০ অক্ষরের বেশি বড়।");
   }
   if (rateLimited("teach:" + clientIp(req), 120, 60 * 60 * 1000)) {
-    return res.status(429).json({ error: "rate_limited" });
+    return fail(res, 429, "rate_limited",
+      "একটু বেশি চেষ্টা হয়েছে, কিছুক্ষণ পরে আবার চেষ্টা করুন।");
   }
 
   // অ্যাডমিন যাচাই + slug বাঁধা সার্ভারেই (অডিট 2026-12-29): token যে
@@ -60,50 +74,51 @@ module.exports = async (req, res) => {
   try {
     admin = await verifyAdminToken(token);
     if (!admin || admin.role !== "muhtamim" || !admin.madrasaId) {
-      return res.status(403).json({ error: "not_admin" });
+      return fail(res, 403, "not_admin", "শুধু প্রতিষ্ঠানের মোহতামিম সহকারীকে শেখাতে পারবেন।");
     }
     const slugMadrasaId = await madrasaIdBySlug(clean);
     if (!slugMadrasaId || slugMadrasaId !== admin.madrasaId) {
-      return res.status(403).json({ error: "slug_mismatch" });
+      return fail(res, 403, "slug_mismatch", "এই login অন্য প্রতিষ্ঠানের, এই প্রতিষ্ঠানে শেখানো যাবে না।");
     }
   } catch (e) {
     if (e && e.message === "service_role_missing") {
-      return res.status(503).json({ error: "not_configured" });
+      return fail(res, 503, "not_configured", "সহকারী এখনো চালু হয়নি, পরে চেষ্টা করুন।");
     }
-    return res.status(502).json({ error: "upstream" });
+    return fail(res, 502, "upstream", "এখন উত্তর দেওয়া যাচ্ছে না, আবার চেষ্টা করুন।");
   }
   // বাড়তি যাচাই: muhtamim না হলে DB RPC-ও error দেবে
   try {
     await rpc("admin_assistant_notes", { p_token: token });
   } catch {
-    return res.status(403).json({ error: "not_admin" });
+    return fail(res, 403, "not_admin", "শুধু প্রতিষ্ঠানের মোহতামিম সহকারীকে শেখাতে পারবেন।");
   }
 
-  let ctx;
+  // context ও settings একসঙ্গে (আগে একটার পর একটা, ধীর ছিল)
+  let ctx, settings = null;
   try {
-    ctx = await loadContext(clean);
+    [ctx, settings] = await Promise.all([
+      loadContext(clean),
+      loadSettings().catch(() => null)
+    ]);
   } catch {
-    return res.status(502).json({ error: "upstream" });
+    return fail(res, 502, "upstream", "এখন উত্তর দেওয়া যাচ্ছে না, আবার চেষ্টা করুন।");
   }
   if (!ctx || !ctx.found || !ctx.active) {
-    return res.status(404).json({ error: "not_found" });
+    return fail(res, 404, "not_found", "প্রতিষ্ঠান খুঁজে পাওয়া যায়নি।");
   }
-
-  let settings = null;
-  try { settings = await loadSettings(); } catch { settings = null; }
   const keys = activeKeys(settings, "institute");
   if (keys.length === 0) {
-    return res.status(503).json({ error: "not_configured" });
+    return fail(res, 503, "not_configured", "সহকারী এখনো চালু হয়নি, পরে চেষ্টা করুন।");
   }
 
   try {
     const use = await rpc("assistant_use",
       { p_slug: clean, p_kind: "teach" });
     if (!use || !use.ok) {
-      return res.status(429).json({ error: "daily_limit" });
+      return fail(res, 429, "daily_limit", "আজকের শেখানোর সীমা শেষ, কাল আবার চেষ্টা করুন।");
     }
   } catch {
-    return res.status(502).json({ error: "upstream" });
+    return fail(res, 502, "upstream", "এখন উত্তর দেওয়া যাচ্ছে না, আবার চেষ্টা করুন।");
   }
 
   let model =
@@ -150,7 +165,8 @@ module.exports = async (req, res) => {
       lastStatus = 502;
     }
   }
-  return res.status(502).json({ error: "upstream", status: lastStatus });
+  return res.status(502).json({ error: "upstream", status: lastStatus,
+    message_bn: "এখন উত্তর দেওয়া যাচ্ছে না, আবার চেষ্টা করুন।" });
 };
 
 module.exports.parseNote = parseNote;

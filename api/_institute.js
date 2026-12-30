@@ -24,7 +24,11 @@ const INSTITUTE_ANON_KEY =
 // quota খরচ সার্ভার থেকেই হবে, anon দিয়ে quota শেষ করা যাবে না।
 // বাকি RPC (admin_assistant_*) টোকেন-যাচাইওয়ালা, anon-এই যায়।
 const SERVICE_ROLE_RPCS = new Set([
-  "assistant_context", "assistant_use", "ai_scan_consume"
+  "assistant_context", "assistant_use", "ai_scan_consume",
+  // step57: registration code বানানো/যাচাই শুধু সার্ভার থেকে;
+  // anon ডাকলে অন্যের email-এ code পাঠানো/আবেদন বানানো যেত।
+  "registration_request_code", "registration_resend_code",
+  "registration_verify_code"
 ]);
 
 async function rpc(name, args) {
@@ -59,10 +63,48 @@ async function rpc(name, args) {
   return data;
 }
 
-// slug যাচাই: ছোট হাতের অক্ষর, সংখ্যা, হাইফেন
+// slug যাচাই: ছোট হাতের অক্ষর, সংখ্যা, হাইফেন। অ্যাপ কখনো পুরো
+// ঠিকানা (pathangon.com/iqra-bismi) পাঠালে শেষ অংশটাই slug।
 function cleanSlug(slug) {
-  const s = String(slug || "").trim().toLowerCase();
+  let s = String(slug || "").trim().toLowerCase();
+  s = s.replace(/^https?:\/\//, "").replace(/[?#].*$/, "")
+    .replace(/\/+$/, "");
+  if (s.includes("/")) s = s.split("/").filter(Boolean).pop() || "";
   return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s) && s.length <= 80 ? s : null;
+}
+
+// অ্যাপ থেকে body নানা আকারে আসতে পারে: JSON object, JSON string
+// (Content-Type ঠিক না থাকলে Vercel string দেয়), p-wrapper
+// ({p_token, p:{...}}), বিকল্প field নাম (p_token/session_token,
+// text/body)। সব এক আকারে আনা হয়; যাচাই পরে RPC দিয়েই হয়।
+function parseBody(req) {
+  let b = (req && req.body) || {};
+  if (typeof b === "string") {
+    try { b = JSON.parse(b); } catch { b = {}; }
+  }
+  if (!b || typeof b !== "object" || Array.isArray(b)) b = {};
+  const inner = (b.p && typeof b.p === "object" && !Array.isArray(b.p))
+    ? b.p : {};
+  const pick = (...names) => {
+    for (const n of names) {
+      if (b[n] !== undefined && b[n] !== null && b[n] !== "") return b[n];
+      if (inner[n] !== undefined && inner[n] !== null &&
+          inner[n] !== "") return inner[n];
+    }
+    return undefined;
+  };
+  let token = pick("token", "p_token", "session_token", "sessionToken");
+  if (typeof token === "string") {
+    token = token.trim().replace(/^"+|"+$/g, "").trim();
+  }
+  let message = pick("message", "text", "body", "p_message", "prompt");
+  if (typeof message === "string") message = message.trim();
+  return {
+    slug: pick("slug", "p_slug", "institution_slug"),
+    token,
+    message,
+    history: pick("history", "messages", "p_history")
+  };
 }
 
 // তথ্য ৬০ সেকেন্ড cache — প্রতিটি বার্তায় DB ডাক নয়, তবু শেখানো
@@ -211,10 +253,19 @@ function contextText(ctx) {
       (n.body ? ": " + clip(n.body, 600) : "")).join("\n"));
   }
   if (Array.isArray(ctx.notes) && ctx.notes.length) {
+    // মোট সীমা: ১০০ নোট × ২০০০ অক্ষর হলে context বিশাল হয়ে
+    // উত্তর ধীর হয়; সাম্প্রতিক নোট আগে রেখে মোট ~১২০০০ অক্ষর।
+    const picked = [];
+    let total = 0;
+    for (const n of ctx.notes) {
+      const t = clip(n, 1000);
+      if (total + t.length > 12000) break;
+      picked.push(t); total += t.length;
+    }
     lines.push("প্রতিষ্ঠান কর্তৃপক্ষের শেখানো কথা (এগুলোই সবচেয়ে " +
       "হালনাগাদ ও নির্ভরযোগ্য; অন্য তথ্যের সঙ্গে মিল না হলে " +
       "এগুলোই মানবে):\n" +
-      ctx.notes.map((n, i) => (i + 1) + ". " + clip(n, 2000)).join("\n"));
+      picked.map((n, i) => (i + 1) + ". " + n).join("\n"));
   }
   return lines.join("\n");
 }
@@ -274,6 +325,7 @@ async function askGemini(apiKey, model, systemText, contents) {
       model + ":generateContent",
     {
       method: "POST",
+      signal: AbortSignal.timeout(25000),
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemText }] },
@@ -294,9 +346,15 @@ function historyContents(history, message) {
   const contents = [];
   if (Array.isArray(history)) {
     for (const h of history.slice(-6)) {
-      if (h && (h.role === "user" || h.role === "model") &&
-          typeof h.text === "string") {
-        contents.push({ role: h.role, parts: [{ text: h.text.slice(0, 1000) }] });
+      if (!h || typeof h !== "object") continue;
+      const role = h.role === "assistant" || h.role === "model" ||
+        h.role === "bot" ? "model"
+        : h.role === "user" || h.role === "human" ? "user" : null;
+      const text = typeof h.text === "string" ? h.text
+        : typeof h.content === "string" ? h.content
+        : typeof h.message === "string" ? h.message : null;
+      if (role && text) {
+        contents.push({ role, parts: [{ text: text.slice(0, 1000) }] });
       }
     }
   }
@@ -305,7 +363,7 @@ function historyContents(history, message) {
 }
 
 module.exports = {
-  rpc, cleanSlug, loadContext, dropContextCache,
+  rpc, cleanSlug, parseBody, loadContext, dropContextCache,
   rateLimited, clientIp, cors, contextText, visitorInstruction,
   askGemini, historyContents, verifyAdminToken, madrasaIdBySlug
 };

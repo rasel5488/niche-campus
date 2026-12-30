@@ -5,7 +5,7 @@
 
 const { loadSettings, activeKeys } = require("./_settings");
 const {
-  rpc, cleanSlug, loadContext, rateLimited, clientIp, cors,
+  rpc, cleanSlug, parseBody, loadContext, rateLimited, clientIp, cors,
   visitorInstruction, askGemini, historyContents
 } = require("./_institute");
 
@@ -14,29 +14,34 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "method_not_allowed" });
   }
-  const { slug, message, history } = req.body || {};
+  const { slug, message, history } = parseBody(req);
   const clean = cleanSlug(slug);
-  if (!clean || !message || typeof message !== "string" ||
-      message.length > 1000) {
-    return res.status(400).json({ error: "bad_message" });
+  if (!clean) {
+    return res.status(400).json({ error: "bad_slug",
+      message_bn: "প্রতিষ্ঠানের ঠিকানা (slug) ঠিকমতো আসেনি।" });
+  }
+  if (!message || typeof message !== "string" || message.length > 1000) {
+    return res.status(400).json({ error: "bad_message",
+      message_bn: "বার্তা খালি অথবা ১০০০ অক্ষরের বেশি বড়।" });
   }
   // এক IP থেকে ঘণ্টায় ৬০ বার্তা (প্রতিষ্ঠানপ্রতি দৈনিক সীমা DB-তে)
   if (rateLimited("chat:" + clientIp(req), 60, 60 * 60 * 1000)) {
     return res.status(429).json({ error: "rate_limited" });
   }
 
-  let ctx;
+  // context ও settings একসঙ্গে (আগে একটার পর একটা, ধীর ছিল)
+  let ctx, settings = null;
   try {
-    ctx = await loadContext(clean);
+    [ctx, settings] = await Promise.all([
+      loadContext(clean),
+      loadSettings().catch(() => null)
+    ]);
   } catch {
     return res.status(502).json({ error: "upstream" });
   }
   if (!ctx || !ctx.found || !ctx.active) {
     return res.status(404).json({ error: "not_found" });
   }
-
-  let settings = null;
-  try { settings = await loadSettings(); } catch { settings = null; }
   const keys = activeKeys(settings, "institute");
   if (keys.length === 0) {
     return res.status(503).json({ error: "not_configured" });
