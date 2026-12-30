@@ -18,24 +18,40 @@
 const crypto = require("crypto");
 
 function parseServiceAccount(raw) {
-  const text = String(raw || "").trim();
+  let text = String(raw || "").trim();
   if (!text) return null;
+  // env-এ ভুল করে উদ্ধৃতি ("...") সহ বসালে খুলে নেওয়া
+  if (text.length > 1 &&
+      ((text[0] === '"' && text.endsWith('"')) ||
+       (text[0] === "'" && text.endsWith("'")))) {
+    text = text.slice(1, -1).trim();
+  }
   let json = text;
   if (!text.startsWith("{")) {
-    try { json = Buffer.from(text, "base64").toString("utf8"); }
+    // base64 / base64url, মাঝে newline থাকলেও চলবে
+    const compact = text.replace(/\s+/g, "")
+      .replace(/-/g, "+").replace(/_/g, "/");
+    try { json = Buffer.from(compact, "base64").toString("utf8"); }
     catch (_) { return null; }
   }
   let sa;
   try { sa = JSON.parse(json); } catch (_) { return null; }
   if (!sa || !sa.client_email || !sa.private_key) return null;
+  const privateKey = String(sa.private_key).replace(/\\n/g, "\n");
+  if (!privateKey.includes("BEGIN PRIVATE KEY")) return null;
+  const projectId = String(
+    process.env.FIREBASE_PROJECT_ID || sa.project_id || "").trim();
+  // project id-তে অদ্ভুত অক্ষর থাকলে URL ভাঙবে — আগেই বাদ
+  if (projectId && !/^[a-z0-9][a-z0-9-]*[a-z0-9]$|^[a-z0-9]$/
+      .test(projectId)) return null;
+  // token_uri শুধু Google-এর হলেই বিশ্বাস; নইলে নির্দিষ্টটা
+  const uri = String(sa.token_uri || "");
   return {
-    projectId: String(
-      process.env.FIREBASE_PROJECT_ID || sa.project_id || "").trim(),
-    clientEmail: String(sa.client_email),
-    // env-এ \n আকারে এলে আসল newline করে নেওয়া
-    privateKey: String(sa.private_key).replace(/\\n/g, "\n"),
-    tokenUri: String(sa.token_uri ||
-      "https://oauth2.googleapis.com/token")
+    projectId,
+    clientEmail: String(sa.client_email).trim(),
+    privateKey,
+    tokenUri: /^https:\/\/oauth2\.googleapis\.com\//.test(uri)
+      ? uri : "https://oauth2.googleapis.com/token"
   };
 }
 
@@ -69,6 +85,11 @@ function makeJwt(sa, nowSec) {
 }
 
 let tokenCache = { value: "", expiresAt: 0, email: "" };
+// FCM 401 দিলে (token বাতিল/মেয়াদ) cache ফেলে নতুন নিতে হয়,
+// নইলে outbox retry-ও একই মরা token দিয়ে ব্যর্থ হবে
+function clearTokenCache() {
+  tokenCache = { value: "", expiresAt: 0, email: "" };
+}
 async function accessToken(sa, fetchFn) {
   const f = fetchFn || fetch;
   if (tokenCache.value && tokenCache.email === sa.clientEmail &&
@@ -77,6 +98,7 @@ async function accessToken(sa, fetchFn) {
   }
   const r = await f(sa.tokenUri, {
     method: "POST",
+    signal: AbortSignal.timeout(10000),
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: "grant_type=" +
       encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer") +
@@ -156,6 +178,7 @@ async function sendOne(sa, token, item, device, fetchFn) {
     encodeURIComponent(sa.projectId) + "/messages:send";
   const r = await f(url, {
     method: "POST",
+    signal: AbortSignal.timeout(15000),
     headers: {
       "Content-Type": "application/json",
       Authorization: "Bearer " + token
@@ -166,10 +189,19 @@ async function sendOne(sa, token, item, device, fetchFn) {
   if (r.ok && data && data.name) {
     return { ok: true, messageId: String(data.name) };
   }
-  return { ok: false, errorCode: errorCode(r.status, data) };
+  const code = errorCode(r.status, data);
+  return {
+    ok: false,
+    errorCode: code,
+    status: r.status,
+    // আবার চেষ্টায় লাভ হতে পারে এমন ভুল (outbox retry-র জন্য)
+    retryable: r.status === 429 || r.status >= 500 ||
+      code === "QUOTA_EXCEEDED" || code === "UNAVAILABLE" ||
+      code === "INTERNAL"
+  };
 }
 
 module.exports = {
   parseServiceAccount, loadServiceAccount, makeJwt, accessToken,
-  stringData, buildMessage, errorCode, sendOne
+  clearTokenCache, stringData, buildMessage, errorCode, sendOne
 };
