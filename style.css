@@ -753,3 +753,62 @@ h1,h2,h3,.brand-text strong,.sec-title{color:#0F172A}
 body{min-height:100dvh}
 img{max-width:100%}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+
+/* ===== প্রথম সবুজ/কমলা রঙ ফেরত (Rasel 2026-12-31) — সব জায়গায় একই, header স্থির ===== */
+:root{--white:#ffffff;--surface:#ffffff;--slate:#EDF6DE;--ink:#1E3318;--navy:#0B6D14;--muted:#4E6446;--green:#0B7A1E;--green-dark:#065C14;--green-soft:#EAF6DC;--orange:#F5820B;--orange-dark:#d96f00;--line:#D8EBC4;--shadow:0 10px 30px rgba(11,109,20,.10);--shadow-green:0 10px 24px rgba(11,122,30,.28);--shadow-orange:0 10px 24px rgba(245,130,11,.32)}
+html{background:#EDF6DE}
+body{background:#EDF6DE;color:#4E6446}
+h1,h2,h3,.brand-text strong,.sec-title{color:#0B6D14}
+.hero{background:linear-gradient(180deg,#EAF6DC 0%,#EDF6DE 70%);color:#4E6446}
+.hero::after{background:linear-gradient(90deg,#8CCB57,#3FA72A 55%,#0B7A1E);opacity:.20}
+.hero::before{background:linear-gradient(90deg,#F5B81E,#F5820B);opacity:.28}
+.hero h1,.page-hero h1{color:#0B6D14}
+.hero-eyebrow,.reg-eyebrow,.sec-kicker{background:#EAF6DC;border:1px solid #CBE7AE;color:#065C14}
+.btn-primary,.nav .nav-cta{background:#F5820B;color:#1E3318;box-shadow:var(--shadow-orange)}
+.btn-primary:hover,.nav .nav-cta:hover{background:#FF9A1F;color:#1E3318;transform:none}
+.btn-teal,.pay-submit-btn{background:#0B7A1E;color:#fff;box-shadow:var(--shadow-green)}
+.btn-teal:hover,.pay-submit-btn:hover{background:#065C14;color:#fff;transform:none}
+.btn-ghost{background:#fff;border-color:#D8EBC4;color:#0B6D14}
+.btn-ghost:hover{border-color:#0B7A1E;color:#065C14}
+.hero .btn-ghost,.page-hero .btn-ghost{background:#fff;border:1.5px solid #D8EBC4;color:#065C14}
+.hero .btn-ghost:hover,.page-hero .btn-ghost:hover{border-color:#0B7A1E;background:#EAF6DC;color:#065C14}
+.hero-points{color:#1E3318}
+.hero-points li::before{border-left-color:#F5820B;border-bottom-color:#F5820B}
+.product-card,.feat,.step,.tier,.review,.ui-preview,.lead-form{background:#fff;border:1px solid #D8EBC4;box-shadow:0 1px 3px rgba(11,109,20,.06)}
+.product-card:hover,.feat:hover,.tier:hover{box-shadow:var(--shadow);border-color:#A9D68F}
+.icon-box{background:#EAF6DC;color:#0B7A1E}
+.product-tag,.live-system-badge,.step-no{background:#EAF6DC;color:#065C14;border:1px solid #CBE7AE}
+.billing-badge,.tier.featured::before{background:#F5820B;color:#1E3318;border:1px solid #F5820B}
+.tier.featured{border:2px solid #F5820B;background:#fff}
+.tier-price,.pay-summary-amount strong,.pay-big-amount{color:#065C14!important}
+.section.alt{background:#EAF6DC;border-top:1px solid #D8EBC4;border-bottom:1px solid #D8EBC4}
+.footer{background:#065C14;color:#D8EBC4;border-top:3px solid #F5820B}
+.footer h4,.footer .brand-text strong{color:#fff}
+.footer .brand-text small{color:#D8EBC4}
+.footer a:hover{color:#F5B81E}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.18)}
+.chat-form button,.support-btn{background:#0B7A1E;color:#fff}
+.pay-notice,.pay-status.wait,.pay-renew-confirm{background:#EAF6DC;border-color:#CBE7AE}
+.pay-status.wait h3,.pay-renew-question{color:#0B6D14}
+.pay-pkg-btn.on{border-color:#0B7A1E;background:#EAF6DC}
+.pay-step.now .pay-step-dot{background:#0B7A1E;border-color:#0B7A1E;color:#fff}
+.pay-step.done .pay-step-dot{background:#EAF6DC;border-color:#0B7A1E;color:#0B7A1E}
+.pay-spinner{border-color:#D8EBC4;border-top-color:#0B7A1E}
+.setup-free .ic{color:#0B7A1E}
+.billing-opt.on{background:#EAF6DC;color:#065C14;box-shadow:inset 0 0 0 1px #0B7A1E}
+.billing-opt:focus-visible{outline-color:#0B7A1E}
+.cat-tabs button[aria-selected="true"]{background:#EAF6DC;border-color:#0B7A1E;color:#065C14}
+.reg-section{background:#EDF6DE}
+.reg-seg input:checked+span,.reg-tpl-grid input:checked+.reg-tpl-card{border-color:#0B7A1E;background:#EAF6DC;color:#065C14}
+.tpl-4{background:linear-gradient(135deg,#065C14,#0B7A1E 55%,#8CCB57)}
+.tpl-5{background:linear-gradient(180deg,#fff 0 55%,#0B7A1E 55% 72%,#fff 72%)}
+/* Header স্থির: এক উচ্চতা, এক লাইন, active/hover-এ মাপ বদলাবে না, নড়াচড়া নেই */
+.topbar-in{min-height:68px;padding-top:8px;padding-bottom:8px;flex-wrap:nowrap}
+.nav{flex-wrap:nowrap;gap:2px}
+.nav a{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 12px;white-space:nowrap;font-weight:600;text-decoration:none;transition:background .15s,color .15s}
+.nav a:hover{background:#EAF6DC;color:#065C14;transform:none}
+.nav a.active{background:#F5820B;color:#1E3318;font-weight:600;text-decoration:none}
+.nav .nav-login{height:40px;padding:0 14px;border:2px solid #0B7A1E;color:#065C14}
+.nav .nav-login:hover{background:#EAF6DC;color:#065C14}
+.nav .nav-cta{height:40px;padding:0 16px}
+@media(max-width:960px){.nav a{height:auto;padding:12px 14px}.nav .nav-login,.nav .nav-cta{height:auto;padding:13px 14px}}
