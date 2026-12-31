@@ -9,8 +9,8 @@
 //     -> { order_id, order_code, amount }
 //        p_product: 'website' | 'app' | 'both' (দাম একই, পছন্দটাই অর্ডারে যায়)
 //        p_institution_code: রিনিউ হলে প্রতিষ্ঠানের আইডি (যেমন PA-1001), নইলে null
-//   payment_submit_trx(p_order_id, p_trx_id, p_sender_number)
-//     নম্বর + TrxID + পরিমাণ তিনটাই SMS-এর সঙ্গে মিললেই matched
+//   payment_submit_trx(p_order_id, p_trx_id, p_sender_number, p_method)
+//     নম্বর + TrxID + পরিমাণ + মাধ্যম চারটাই SMS-এর সঙ্গে মিললেই matched
 //     -> { status, message_bn }
 //   payment_order_status(p_order_id)
 //     -> { status, message_bn }   (ডেটাবেস ওয়ার্কারের কাছে এই নামেই চাওয়া হয়েছে)
@@ -20,7 +20,7 @@ const LEAD_SUPABASE_URL = process.env.LEAD_SUPABASE_URL || "https://tqrtftnqtpia
 const LEAD_SUPABASE_ANON_KEY =
   process.env.LEAD_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRxcnRmdG5xdHBpYXdmY3FxZ3F6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NzI0MjAsImV4cCI6MjExMzM0ODQyMH0.3f9ZK-FQ-hglFMCzmdf4rBBNPiVCT6QUreAQO342tkU"; // anon key fallback, lead.js-এর একই
 
-const { rateLimited, clientIp } = require("./_institute");
+const { rateLimited, clientIp, fetchWithTimeout } = require("./_institute");
 
 const PACKAGES = ["small", "medium", "large"];
 const BILLINGS = ["monthly", "yearly"];
@@ -44,7 +44,7 @@ function cleanPhone(phone) {
 
 // Supabase RPC ডাকা; উত্তর object, এক-সারির array বা scalar — সবই সামলানো হয়
 async function callRpc(fn, params) {
-  const r = await fetch(LEAD_SUPABASE_URL + "/rest/v1/rpc/" + fn, {
+  const r = await fetchWithTimeout(LEAD_SUPABASE_URL + "/rest/v1/rpc/" + fn, {
     method: "POST",
     headers: {
       apikey: LEAD_SUPABASE_ANON_KEY,
@@ -52,7 +52,7 @@ async function callRpc(fn, params) {
       "Content-Type": "application/json"
     },
     body: JSON.stringify(params)
-  });
+  }, 15000);
   const text = await r.text();
   let data = null;
   try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
@@ -225,11 +225,13 @@ module.exports = async (req, res) => {
           message_bn: "ট্রানজেকশন আইডি ঠিকমতো লিখুন — বিকাশের SMS-এ থাকা আইডিটি হুবহু বসান।"
         });
       }
-      // মাধ্যম: ক্লায়েন্ট পাঠায়, এখানে যাচাই হয়। রকেটের নম্বর এখনো
-      // চালু নয় — রকেট বেছে জমা দিলে ফিরিয়ে দেওয়া হয় (নম্বর চালু
-      // হলে এখানেও যোগ করতে হবে)। মাধ্যম না পাঠালে (পুরনো ক্যাশের
-      // পেজ) আগের মতোই চলবে। DB RPC payment_submit_trx এখনো
-      // p_method নেয় না, তাই মাধ্যম মেলানো DB পক্ষে যোগ করা বাকি।
+      // মাধ্যম: ক্লায়েন্ট পাঠায়, এখানে যাচাই হয়, তারপর DB-র
+      // ৪-আর্গুমেন্ট payment_submit_trx-এ p_method হিসেবে যায়
+      // (step71, audit ৯) — বিকাশ বেছে নগদের SMS দিলে আর match নয়।
+      // রকেটের নম্বর এখনো চালু নয় — রকেট বেছে জমা দিলে ফিরিয়ে
+      // দেওয়া হয় (নম্বর চালু হলে এখানেও যোগ করতে হবে)। মাধ্যম না
+      // পাঠালে (পুরনো ক্যাশের পেজ) p_method null যায়, তখন মাধ্যম
+      // মেলানো হয় না — বাকি তিনটি মিললেই আগের মতো চলবে।
       const method = String(body.method || "").trim().toLowerCase();
       if (method === "rocket") {
         return res.status(400).json({
@@ -253,7 +255,8 @@ module.exports = async (req, res) => {
       const result = await callRpc("payment_submit_trx", {
         p_order_id: orderId,
         p_trx_id: trxId,
-        p_sender_number: senderNumber
+        p_sender_number: senderNumber,
+        p_method: method || null
       });
       const row = (result && typeof result === "object") ? result : { status: result };
       if (!row || !row.status) {

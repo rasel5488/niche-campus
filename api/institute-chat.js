@@ -39,6 +39,18 @@ module.exports = async (req, res) => {
   } catch {
     return res.status(502).json({ error: "upstream" });
   }
+  // step71: payment_pending/trial শেষ হলে সহকারী বন্ধ —
+  // Gemini ডাকা হবে না, বন্ধ-বার্তাই ফিরবে।
+  if (ctx && ctx.found && !ctx.active &&
+      (ctx.code === "payment_pending" ||
+       ctx.code === "trial_expired")) {
+    return res.status(403).json({
+      error: ctx.code, code: ctx.code,
+      payment_pending: ctx.code === "payment_pending",
+      message_bn: ctx.message_bn ||
+        "এই প্রতিষ্ঠানের সহকারী এখন বন্ধ আছে।"
+    });
+  }
   if (!ctx || !ctx.found || !ctx.active) {
     return res.status(404).json({ error: "not_found" });
   }
@@ -52,6 +64,17 @@ module.exports = async (req, res) => {
     const use = await rpc("assistant_use",
       { p_slug: clean, p_kind: "chat" });
     if (!use || !use.ok) {
+      // step71: ok=false হলে (payment_pending/trial_expired
+      // সহ) এখানেই থামা — নিচে Gemini ডাকা হবে না।
+      const code = use && (use.code || use.error);
+      if (code === "payment_pending" || code === "trial_expired") {
+        return res.status(403).json({
+          error: code, code,
+          payment_pending: code === "payment_pending",
+          message_bn: use.message_bn ||
+            "এই প্রতিষ্ঠানের সহকারী এখন বন্ধ আছে।"
+        });
+      }
       return res.status(429).json({ error: "daily_limit" });
     }
   } catch {

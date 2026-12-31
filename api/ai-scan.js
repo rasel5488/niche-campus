@@ -8,9 +8,11 @@
 // (নিচে slug যাচাইয়ের মন্তব্য দেখুন)।
 //
 // নিরাপত্তা/খরচের ক্রম ইচ্ছে করেই এমন:
-//   ১) IP rate limit, ২) token-এর আকার, ৩) ছবি যাচাই — quota খরচের আগে,
-//   ৪) backend RPC ai_scan_consume (service-role; module/duty/দৈনিক সীমা
-//      ও quota একসঙ্গেই যাচাই+খরচ হয়), ৫) Gemini vision।
+//   ১) IP rate limit, ২) token-এর আকার, ৩) ছবি যাচাই, ৪) Gemini key
+//      আছে কিনা যাচাই — সবই quota খরচের আগে (step71, audit ১৩: key
+//      না থাকলে দৈনিক সীমা পুড়বে না),
+//   ৫) backend RPC ai_scan_consume (service-role; module/duty/দৈনিক সীমা
+//      ও quota একসঙ্গেই যাচাই+খরচ হয়), ৬) Gemini vision।
 // খাতার ছবি কোথাও save/log হয় না; token/base64 console-এ যায় না।
 // AI শুধু পড়ে সাজিয়ে দেয় — save করা এই endpoint-এর কাজ নয়, মানুষের
 // যাচাইয়ের পর অন্য ধাপে হবে।
@@ -498,6 +500,17 @@ function createHandler(deps) {
       }
     }
 
+    // key যাচাই quota খরচের আগে (step71, audit ১৩): key না থাকলে/
+    // settings পড়া না গেলে consume ডাকাই হয় না, দৈনিক সীমা অক্ষত।
+    let settings = null;
+    try { settings = await d.loadSettings(); } catch { settings = null; }
+    let keys = [];
+    try { keys = d.activeKeys(settings, "institute") || []; } catch { keys = []; }
+    if (!Array.isArray(keys) || keys.length === 0) {
+      return fail(res, 503, "not_configured", ERR.notConfigured);
+    }
+    const model = pickModel(settings, d.env);
+
     // module/duty/দৈনিক সীমা যাচাই + quota খরচ এক RPC-তে (service-role)
     let consume;
     try {
@@ -543,15 +556,6 @@ function createHandler(deps) {
       }
     }
     const { usage } = pickUsage(consume);
-
-    let settings = null;
-    try { settings = await d.loadSettings(); } catch { settings = null; }
-    let keys = [];
-    try { keys = d.activeKeys(settings, "institute") || []; } catch { keys = []; }
-    if (!Array.isArray(keys) || keys.length === 0) {
-      return fail(res, 503, "not_configured", ERR.notConfigured);
-    }
-    const model = pickModel(settings, d.env);
 
     // key fallback: HTTP/network ব্যর্থতায় পরের key, কিন্তু মোট সময়
     // একটাই deadline (৪৫s) — timeout হলে আরেক key দিয়ে আবার পুরো

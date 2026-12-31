@@ -31,6 +31,20 @@ const SERVICE_ROLE_RPCS = new Set([
   "registration_verify_code"
 ]);
 
+// বাইরের সব fetch-এ timeout (step71, audit ১৩): AbortController দিয়ে
+// নির্দিষ্ট সময়ে abort, নইলে ধীর/ঝুলে থাকা upstream পুরো function
+// আটকে রাখে। timer unref করা — response শেষ হলে process আটকাবে না,
+// কিন্তু body পড়া (r.text/r.json) পর্যন্ত deadline প্রযোজ্য থাকে।
+// caller নিজে signal দিলে সেটাই থাকে (দ্বিতীয় timeout নয়)।
+async function fetchWithTimeout(url, options, timeoutMs) {
+  const opts = options || {};
+  if (opts.signal) return fetch(url, opts);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  if (timer.unref) timer.unref();
+  return fetch(url, { ...opts, signal: controller.signal });
+}
+
 async function rpc(name, args) {
   let key = INSTITUTE_ANON_KEY;
   if (SERVICE_ROLE_RPCS.has(name)) {
@@ -39,7 +53,7 @@ async function rpc(name, args) {
     // পর DB এমনিতেই ফিরিয়ে দেবে, আর ভুলটা চাপা পড়বে।
     if (!key) throw new Error("service_role_missing");
   }
-  const r = await fetch(
+  const r = await fetchWithTimeout(
     INSTITUTE_SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/rpc/" + name,
     {
       method: "POST",
@@ -49,7 +63,8 @@ async function rpc(name, args) {
         Authorization: "Bearer " + key
       },
       body: JSON.stringify(args || {})
-    }
+    },
+    15000
   );
   const text = await r.text();
   let data = null;
@@ -153,10 +168,10 @@ function instituteServiceKey() {
 async function sbServiceGet(path) {
   const key = instituteServiceKey();
   if (!key) throw new Error("service_role_missing");
-  const r = await fetch(
+  const r = await fetchWithTimeout(
     INSTITUTE_SUPABASE_URL.replace(/\/$/, "") + path, {
       headers: { apikey: key, Authorization: "Bearer " + key }
-    });
+    }, 10000);
   if (!r.ok) throw new Error("supabase_" + r.status);
   return r.json();
 }
@@ -320,19 +335,19 @@ function visitorInstruction(ctx, voice) {
 
 // ---------- Gemini ডাক (দোকানের chat.js-এর একই ধাঁচ) ----------
 async function askGemini(apiKey, model, systemText, contents) {
-  const r = await fetch(
+  const r = await fetchWithTimeout(
     "https://generativelanguage.googleapis.com/v1beta/models/" +
       model + ":generateContent",
     {
       method: "POST",
-      signal: AbortSignal.timeout(25000),
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemText }] },
         contents,
         generationConfig: { maxOutputTokens: 400 }
       })
-    }
+    },
+    25000
   );
   if (!r.ok) return { ok: false, status: r.status };
   const data = await r.json();
@@ -363,7 +378,7 @@ function historyContents(history, message) {
 }
 
 module.exports = {
-  rpc, cleanSlug, parseBody, loadContext, dropContextCache,
+  rpc, fetchWithTimeout, cleanSlug, parseBody, loadContext, dropContextCache,
   rateLimited, clientIp, cors, contextText, visitorInstruction,
   askGemini, historyContents, verifyAdminToken, madrasaIdBySlug
 };

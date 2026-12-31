@@ -6,6 +6,7 @@
 
 const { loadSettings, activeKeys } = require("./_settings");
 const { INFO_PACKET } = require("./_info");
+const { fetchWithTimeout } = require("./_institute");
 
 const SESSION_MINUTES = 5; // একবারের কথোপকথনের সর্বোচ্চ সময়
 const RATE_LIMIT = 6; // এক IP থেকে ঘণ্টায় সর্বোচ্চ এতবার ভয়েস শুরু
@@ -93,7 +94,8 @@ const TOOLS = [{
 
 async function mintToken(apiKey, model) {
   const now = Date.now();
-  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_tokens", {
+  // timeout ১০s (step71, audit ১৩) — token mint ঝুলে থাকবে না
+  const r = await fetchWithTimeout("https://generativelanguage.googleapis.com/v1beta/auth_tokens", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({
@@ -115,7 +117,7 @@ async function mintToken(apiKey, model) {
         outputAudioTranscription: {}
       }
     })
-  });
+  }, 10000);
   if (!r.ok) return { ok: false, status: r.status };
   const data = await r.json();
   return data && data.name ? { ok: true, token: data.name } : { ok: false, status: 502 };
@@ -128,7 +130,7 @@ module.exports = async (req, res) => {
 
   let settings = null;
   try { settings = await loadSettings(); } catch { settings = null; }
-  const keys = activeKeys(settings);
+  const keys = activeKeys(settings, "shop");
   if (keys.length === 0) return res.status(503).json({ error: "not_configured" });
 
   const model = process.env.GEMINI_LIVE_MODEL || "gemini-3.1-flash-live-preview";

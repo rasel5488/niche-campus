@@ -6,7 +6,7 @@
 const { loadSettings, activeKeys } = require("./_settings");
 const {
   rpc, cleanSlug, loadContext, rateLimited, clientIp, cors,
-  visitorInstruction
+  visitorInstruction, fetchWithTimeout
 } = require("./_institute");
 
 const SESSION_MINUTES = 5;
@@ -37,7 +37,8 @@ const TOOLS = [{
 
 async function mintToken(apiKey, model, instruction) {
   const now = Date.now();
-  const r = await fetch(
+  // timeout ১০s (step71, audit ১৩) — quota খরচের পর mint ঝুলবে না
+  const r = await fetchWithTimeout(
     "https://generativelanguage.googleapis.com/v1beta/auth_tokens",
     {
       method: "POST",
@@ -67,7 +68,8 @@ async function mintToken(apiKey, model, instruction) {
           outputAudioTranscription: {}
         }
       })
-    }
+    },
+    10000
   );
   if (!r.ok) return { ok: false, status: r.status };
   const data = await r.json();
@@ -94,13 +96,25 @@ module.exports = async (req, res) => {
   } catch {
     return res.status(502).json({ error: "upstream" });
   }
+  // step71: payment_pending/trial শেষ হলে সহকারী বন্ধ —
+  // Gemini token বানানো হবে না, বন্ধ-বার্তাই ফিরবে।
+  if (ctx && ctx.found && !ctx.active &&
+      (ctx.code === "payment_pending" ||
+       ctx.code === "trial_expired")) {
+    return res.status(403).json({
+      error: ctx.code, code: ctx.code,
+      payment_pending: ctx.code === "payment_pending",
+      message_bn: ctx.message_bn ||
+        "এই প্রতিষ্ঠানের সহকারী এখন বন্ধ আছে।"
+    });
+  }
   if (!ctx || !ctx.found || !ctx.active) {
     return res.status(404).json({ error: "not_found" });
   }
 
   let settings = null;
   try { settings = await loadSettings(); } catch { settings = null; }
-  const keys = activeKeys(settings);
+  const keys = activeKeys(settings, "institute");
   if (keys.length === 0) {
     return res.status(503).json({ error: "not_configured" });
   }
@@ -110,6 +124,17 @@ module.exports = async (req, res) => {
     const use = await rpc("assistant_use",
       { p_slug: clean, p_kind: "voice" });
     if (!use || !use.ok) {
+      // step71: ok=false হলে (payment_pending/trial_expired
+      // সহ) এখানেই থামা — Gemini token বানানো হবে না।
+      const code = use && (use.code || use.error);
+      if (code === "payment_pending" || code === "trial_expired") {
+        return res.status(403).json({
+          error: code, code,
+          payment_pending: code === "payment_pending",
+          message_bn: use.message_bn ||
+            "এই প্রতিষ্ঠানের সহকারী এখন বন্ধ আছে।"
+        });
+      }
       return res.status(429).json({ error: "daily_limit" });
     }
   } catch {

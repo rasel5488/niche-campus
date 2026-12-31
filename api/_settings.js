@@ -7,6 +7,7 @@
 // কোডে কোনো fallback সিক্রেট নেই — env না বসালে এনক্রিপশন/সেশন কাজ করবে না।
 
 const crypto = require("crypto");
+const { fetchWithTimeout } = require("./_institute");
 
 // step49: primary URL pinned to madrasa-system; a stale
 // SETTINGS_SUPABASE_URL pointing at school-system is ignored.
@@ -128,7 +129,9 @@ function defaultSettings() {
 
 async function sbFetch(baseUrl, key, path, options = {}) {
   if (!key) throw new Error("settings_service_role_missing");
-  return fetch(baseUrl + path, {
+  // timeout (step71): settings পড়া chat/teach/voice/ai-scan-এর
+  // quota-র আগের ধাপ — ঝুলে থাকলে পুরো অনুরোধ আটকে থাকে।
+  return fetchWithTimeout(baseUrl + path, {
     ...options,
     headers: {
       apikey: key,
@@ -136,7 +139,7 @@ async function sbFetch(baseUrl, key, path, options = {}) {
       "Content-Type": "application/json",
       ...(options.headers || {})
     }
-  });
+  }, 10000);
 }
 
 async function loadRaw(baseUrl, key, table) {

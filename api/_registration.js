@@ -163,7 +163,9 @@ module.exports = async (req, res) => {
     return fail(res, 400, (issued && issued.code) || "rejected",
       (issued && issued.error) || "কোড পাঠানো যায়নি।",
       issued && issued.registration_id
-        ? { registration_id: issued.registration_id, email: issued.email }
+        ? { registration_id: issued.registration_id,
+            email: issued.email,
+            resumed: issued.resumed === true }
         : null);
 
   try {
@@ -173,11 +175,15 @@ module.exports = async (req, res) => {
     // পাঠানোর সুযোগ UI-তেই থাকবে।
     return fail(res, 502, "mail_failed",
       "ইমেইল পাঠানো যায়নি। এক মিনিট পর আবার কোড পাঠান।",
-      { registration_id: issued.registration_id, email: issued.email });
+      { registration_id: issued.registration_id,
+        email: issued.email,
+        resumed: issued.resumed === true });
   }
   return res.status(200).json({
     ok: true, sent: true,
-    registration_id: issued.registration_id, email: issued.email
+    registration_id: issued.registration_id, email: issued.email,
+    // step71: অসমাপ্ত আগের আবেদনই চলছে কিনা UI জানবে
+    resumed: issued.resumed === true
   });
 };
 

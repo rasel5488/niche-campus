@@ -7,7 +7,8 @@ const LEAD_SUPABASE_ANON_KEY =
 // অপব্যবহার ঠেকাতে সীমা (instance-ভিত্তিক হালকা সুরক্ষা; কেন্দ্রীয়
 // rate limit পরে): IP প্রতি ঘণ্টায় ৫, একই মোবাইল নম্বরে ঘণ্টায় ৩ —
 // IP বদলে একই নম্বরে স্প্যামও আটকাবে।
-const { rateLimited: sharedRateLimited } = require("./_institute");
+const { rateLimited: sharedRateLimited, fetchWithTimeout } =
+  require("./_institute");
 function rateLimited(ip) {
   return sharedRateLimited("lead-ip:" + ip, 5, 60 * 60 * 1000);
 }
@@ -48,26 +49,28 @@ async function saveLead(input, ip) {
     // থাকলে আগের anon পথ — DB পক্ষে বন্ধ করার আগে env বসাতে হবে।
     const insertKey = process.env.INSTITUTE_SUPABASE_SERVICE_ROLE_KEY;
     if (!insertKey) throw new Error("lead_service_role_missing");
-    const r = await fetch(LEAD_SUPABASE_URL + "/rest/v1/pathangon_leads", {
-      method: "POST",
-      headers: {
-        apikey: insertKey,
-        Authorization: "Bearer " + insertKey,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal"
-      },
-      body: JSON.stringify(lead)
-    });
+    const r = await fetchWithTimeout(
+      LEAD_SUPABASE_URL + "/rest/v1/pathangon_leads", {
+        method: "POST",
+        headers: {
+          apikey: insertKey,
+          Authorization: "Bearer " + insertKey,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify(lead)
+      }, 10000);
     stored = r.ok;
   } catch (e) { stored = false; }
   const webhook = process.env.LEAD_WEBHOOK_URL;
   if (webhook) {
     try {
-      await fetch(webhook, {
+      // webhook best-effort — উত্তরে দেরি না করে ৫ সেকেন্ডে ছাড়া হয়
+      await fetchWithTimeout(webhook, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...lead, at: new Date().toISOString() })
-      });
+      }, 5000);
       stored = true;
     } catch (e) { /* webhook ব্যর্থ হলে stored আগের অবস্থাতেই */ }
   }

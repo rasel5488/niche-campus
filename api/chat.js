@@ -6,7 +6,7 @@
 const { loadSettings, activeKeys } = require("./_settings");
 const { INFO_PACKET } = require("./_info");
 const { saveLead } = require("./_lead");
-const { rateLimited, clientIp } = require("./_institute");
+const { rateLimited, clientIp, fetchWithTimeout } = require("./_institute");
 
 
 
@@ -92,7 +92,8 @@ function parseAction(reply, message) {
 }
 
 async function askGemini(apiKey, model, contents, page) {
-  const r = await fetch(
+  // timeout ২৫s (step71, audit ১৩) — প্রতিষ্ঠানের askGemini-র একই সীমা
+  const r = await fetchWithTimeout(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
       method: "POST",
@@ -110,7 +111,8 @@ async function askGemini(apiKey, model, contents, page) {
         contents,
         generationConfig: { maxOutputTokens: 350 }
       })
-    }
+    },
+    25000
   );
   if (!r.ok) return { ok: false, status: r.status };
   const data = await r.json();
