@@ -25,7 +25,7 @@
 </head>
 <body>
 <div id="pa-demo-bar">
-  <span>নমুনা প্রতিষ্ঠানের ডেমো — তথ্য আসল নয়, বদলালে আসল হিসাবে যাবে না।</span>
+  <span>ডেমো প্রতিষ্ঠান</span>
   <span>লগইন: <b dir="ltr">01606446847</b> · PIN: <b>123456</b></span>
   <span><a href="/demo/admin">অ্যাডমিন</a> · <a href="/demo/teacher">শিক্ষক</a> ·
     <a href="/demo/guardian">অভিভাবক</a></span>
@@ -36,7 +36,7 @@
 "use strict";
 /* ============================================================
    পাঠাঙ্গন ডেমো — আসল প্যানেলের হুবহু code (/css/app.css,
-   /js/app.js) চলবে, শুধু তথ্য আসবে এই ফাইলের নমুনা state
+   /js/app.js) চলবে, শুধু তথ্য আসবে এই ফাইলের ডেমো state
    থেকে। আসল backend/database-এ কোনো ডাক যাবে না:
    window.API এখানেই বসানো, fetch-এর /api/* ডাকও আটকানো।
    ============================================================ */
@@ -78,7 +78,7 @@ window.APP_CONFIG = {
   paymentBkashNumber: DEMO_NUMBER
 };
 
-/* ---------- নমুনা তথ্য ---------- */
+/* ---------- ডেমো তথ্য ---------- */
 var BN_MONTHS = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন",
   "জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
 function bnNum(n){return String(n).replace(/[0-9]/g,function(d){return "০১২৩৪৫৬৭৮৯"[d];});}
@@ -92,20 +92,20 @@ function iso(offsetDays){
 }
 function seed() {
   var students = [
-    ["s1","আব্দুল্লাহ","মো. করিম উদ্দিন","c1","1",800],
+    ["s1","মো. আব্দুল্লাহ হাসান","মো. করিম উদ্দিন","c1","1",800],
     ["s2","মুহাম্মদ ইয়াসিন","মো. সেলিম রেজা","c1","2",800],
-    ["s3","ফাতিমা","মোছা. রহিমা বেগম","c2","1",600],
+    ["s3","ফাতিমা আক্তার","মোছা. রহিমা বেগম","c2","1",600],
     ["s4","উমর ফারুক","মো. জসিম উদ্দিন","c3","1",1000],
     ["s5","আয়েশা সিদ্দিকা","মো. হাবিবুর রহমান","c2","2",600],
-    ["s6","হাসান","মো. নুরুল ইসলাম","c3","2",1000],
-    ["s7","ইউসুফ","মো. আব্দুল হক","c1","3",800],
-    ["s8","মারিয়াম","মোছা. শাহানা বেগম","c2","3",600]
+    ["s6","হাসান মাহমুদ","মো. নুরুল ইসলাম","c3","2",1000],
+    ["s7","ইউসুফ আলী","মো. আব্দুল হক","c1","3",800],
+    ["s8","মারিয়াম আক্তার","মোছা. শাহানা বেগম","c2","3",600]
   ].map(function (r, i) {
     return { id:r[0], name:r[1], guardian_name:r[2], class_id:r[3],
       roll_no:r[4], monthly_fee:r[5], student_code:"100"+(i+1),
       guardian_mobile:"0171000000"+(i+1), father_name:r[2],
       mother_name:"", date_of_birth:"2014-05-10", blood_group:"B+",
-      address:"নমুনা গ্রাম, নমুনা উপজেলা", admission_fee:1000,
+      address:"মাদরাসা সড়ক, সদর উপজেলা", admission_fee:1000,
       has_pin:true, is_active:true, photo_data:null,
       card_expiry:"2027-12-31",
       present: i !== 2,
@@ -115,17 +115,17 @@ function seed() {
   return {
     ts: Date.now(), seq: 100,
     settings: {
-      name:"নমুনা প্রতিষ্ঠান", slogan:"দ্বীনি ও আধুনিক শিক্ষার সমন্বয়",
+      name:"ডেমো প্রতিষ্ঠান", slogan:"দ্বীনি ও আধুনিক শিক্ষার সমন্বয়",
       phone:DEMO_NUMBER, email:"demo@pathangon.com", website:"",
       bkash_number:DEMO_NUMBER, logo_data:null,
-      address:"নমুনা সড়ক, নমুনা উপজেলা, নমুনা জেলা",
-      about:"এটি পাঠাঙ্গনের নমুনা প্রতিষ্ঠান। এখানে সব তথ্য ডেমোর জন্য সাজানো।",
+      address:"মাদরাসা সড়ক, সদর উপজেলা, ঢাকা",
+      about:"ডেমো প্রতিষ্ঠানে দ্বীনি ও আধুনিক শিক্ষার সমন্বয়ে যত্নসহকারে পাঠদান করা হয়।",
       departments:"নূরানী বিভাগ\nহিফজ বিভাগ\nকিতাব বিভাগ",
       admission_info:"ভর্তি চলছে। অফিসে যোগাযোগ করুন।",
       opening_balance:5000, opening_zakat_balance:1000,
       id_card_template:"green-wave", site_template:"madrasa-1",
       hero_title:"", hero_text:"", hero_photo_data:null,
-      principal_name:"মাওলানা নমুনা হক", principal_designation:"মুহতামিম",
+      principal_name:"মাওলানা মুহাম্মদ আব্দুল হালিম", principal_designation:"মুহতামিম",
       principal_message:"আসসালামু আলাইকুম। আমাদের প্রতিষ্ঠানে স্বাগতম।",
       principal_photo_data:null, office_hours:"শনি–বৃহস্পতি সকাল ৯টা–বিকাল ৪টা",
       facebook_url:"", youtube_url:"", map_url:"",
@@ -138,7 +138,7 @@ function seed() {
       {id:"c3",name:"কিতাব বিভাগ",section:"ক"}],
     students: students,
     teachers:[
-      {id:"t1",name:"মাওলানা নমুনা হক",designation:"মুহতামিম",mobile:"01710000101",
+      {id:"t1",name:"মাওলানা মুহাম্মদ আব্দুল হালিম",designation:"মুহতামিম",mobile:"01710000101",
        joining_date:"2020-01-01",monthly_salary:25000,is_active:true,
        photo_data:null,sort_order:1,has_login:true,last_paid_month:null,
        class_ids:["c1","c2","c3"],class_names:["হিফজ বিভাগ","নূরানী বিভাগ","কিতাব বিভাগ"]},
@@ -185,17 +185,17 @@ function seed() {
        teacher_name:"মোছা. ফারহানা আক্তার",homework:"পৃষ্ঠা ৪২-এর অঙ্কগুলো বাড়ির কাজ।",
        note:"",comment_count:0,mine:false}],
     diaryComments:{ d1:[{id:"dc1",body:"জাযাকাল্লাহু খাইরান, বাড়িতে পড়ানো হয়েছে।",
-      created_at:iso(0)+"T15:00:00",student_name:"আব্দুল্লাহ",
+      created_at:iso(0)+"T15:00:00",student_name:"মো. আব্দুল্লাহ হাসান",
       class_name:"হিফজ বিভাগ",guardian_name:"মো. করিম উদ্দিন"}] },
     complaints:[
-      {id:"cp1",photo_data:null,student_name:"আব্দুল্লাহ",student_code:"1001",
+      {id:"cp1",photo_data:null,student_name:"মো. আব্দুল্লাহ হাসান",student_code:"1001",
        roll_no:"1",class_name:"হিফজ বিভাগ",guardian_name:"মো. করিম উদ্দিন",
        guardian_mobile:"01710000001",created_at:iso(-1)+"T09:00:00",
        status:"new",subject:"হাজিরা নিয়ে কথা",
        body:"আসসালামু আলাইকুম। গতকাল আমার ছেলে উপস্থিত ছিল, কিন্তু অনুপস্থিত দেখাচ্ছে।",
        reply:null,replied_by_name:null}],
     leave:[
-      {id:"l1",student_id:"s3",student_name:"ফাতিমা",class_name:"নূরানী বিভাগ",
+      {id:"l1",student_id:"s3",student_name:"ফাতিমা আক্তার",class_name:"নূরানী বিভাগ",
        roll_no:"1",student_code:"1003",status:"pending",
        from_date:iso(1),to_date:iso(2),reason:"অসুস্থতার কারণে",
        guardian_name:"মোছা. রহিমা বেগম",guardian_mobile:"01710000003",
@@ -203,7 +203,7 @@ function seed() {
     bkash:[
       {id:"b1",student_id:"s2",student_name:"মুহাম্মদ ইয়াসিন",student_code:"1002",
        class_name:"হিফজ বিভাগ",fee_title:"মাসিক বেতন",amount:800,
-       trx_id:"DEMO123456",created_at:iso(0)+"T12:00:00",status:"pending",
+       trx_id:"9HX7K2LMNP",created_at:iso(0)+"T12:00:00",status:"pending",
        receipt_no:null,decision_note:null,screenshot_data:null}],
     exams:[
       {id:"e1",name:"বার্ষিক পরীক্ষা",class_id:"c1",class_name:"হিফজ বিভাগ",
@@ -228,7 +228,7 @@ function seed() {
       {id:"r1",class_id:"c1",day_of_week:0,period_no:1,subject:"কুরআন",
        time_text:"৮:০০–৮:৪৫",teacher_id:"t2",teacher_name:"হাফেজ আব্দুর রহমান"},
       {id:"r2",class_id:"c1",day_of_week:0,period_no:2,subject:"আরবি",
-       time_text:"৮:৪৫–৯:৩০",teacher_id:"t1",teacher_name:"মাওলানা নমুনা হক"},
+       time_text:"৮:৪৫–৯:৩০",teacher_id:"t1",teacher_name:"মাওলানা মুহাম্মদ আব্দুল হালিম"},
       {id:"r3",class_id:"c1",day_of_week:1,period_no:1,subject:"কুরআন",
        time_text:"৮:০০–৮:৪৫",teacher_id:"t2",teacher_name:"হাফেজ আব্দুর রহমান"},
       {id:"r4",class_id:"c2",day_of_week:0,period_no:1,subject:"কুরআন",
@@ -236,9 +236,9 @@ function seed() {
       {id:"r5",class_id:"c2",day_of_week:0,period_no:2,subject:"গণিত",
        time_text:"৮:৪৫–৯:৩০",teacher_id:"t3",teacher_name:"মোছা. ফারহানা আক্তার"}],
     donors:[
-      {id:"dn1",name:"মো. হাজী আব্দুল করিম",mobile:"01710000301",address:"নমুনা গ্রাম",
+      {id:"dn1",name:"মো. হাজী আব্দুল করিম",mobile:"01710000301",address:"চরপাড়া গ্রাম",
        total:15000,donation_count:3,zakat_total:5000,last_on:iso(-10)},
-      {id:"dn2",name:"মোছা. আমিনা বেগম",mobile:"01710000302",address:"নমুনা পাড়া",
+      {id:"dn2",name:"মোছা. আমিনা বেগম",mobile:"01710000302",address:"উত্তর পাড়া",
        total:6000,donation_count:2,zakat_total:2000,last_on:iso(-20)}],
     donations:[
       {id:"do1",donated_on:iso(-10),donor_name:"মো. হাজী আব্দুল করিম",note:"",
@@ -263,7 +263,7 @@ function seed() {
       {id:"bk2",title:"সীরাতে ইবনে হিশাম",author:"ইবনে হিশাম",
        total_copies:3,copies_out:0,copies_available:3}],
     loans:[
-      {id:"lo1",book_title:"রিয়াদুস সালেহীন",student_name:"আব্দুল্লাহ",
+      {id:"lo1",book_title:"রিয়াদুস সালেহীন",student_name:"মো. আব্দুল্লাহ হাসান",
        student_code:"1001",class_name:"হিফজ বিভাগ",issued_on:iso(-7),
        due_on:iso(7),returned_on:null,is_overdue:false}],
     files:[
@@ -279,7 +279,7 @@ function seed() {
       {id:"an1",body:"ভর্তির সময় সকাল ৯টা থেকে বিকাল ৪টা পর্যন্ত অফিস খোলা থাকে।",
        source:"manual",created_at:iso(-3)+"T10:00:00"}],
     dutyPeople:[
-      {id:"t1",display_name:"মাওলানা নমুনা হক",role:"muhtamim"},
+      {id:"t1",display_name:"মাওলানা মুহাম্মদ আব্দুল হালিম",role:"muhtamim"},
       {id:"t2",display_name:"হাফেজ আব্দুর রহমান",role:"teacher"},
       {id:"t3",display_name:"মোছা. ফারহানা আক্তার",role:"teacher"}],
     dutyAssigned:[
@@ -302,18 +302,18 @@ function seed() {
       entry_message:"", exit_message:"" },
     monthlyFeeDay: 1,
     order: null, orderPolls: 0,
-    incomingCallAt: 0, incomingCallDone: false
+
   };
 }
 function loadState() {
   try {
-    var s = JSON.parse(sessionStorage.getItem("pa_demo_state_v2") || "null");
+    var s = JSON.parse(sessionStorage.getItem("pa_demo_state_v3") || "null");
     if (!s || Date.now() - s.ts > 30 * 60 * 1000) { s = seed(); saveState(s); }
     return s;
   } catch (e) { return seed(); }
 }
 function saveState(s) {
-  try { sessionStorage.setItem("pa_demo_state_v2", JSON.stringify(s)); } catch (e) {}
+  try { sessionStorage.setItem("pa_demo_state_v3", JSON.stringify(s)); } catch (e) {}
 }
 var S = loadState();
 function save() { saveState(S); }
@@ -428,7 +428,7 @@ var RPC = {
       return { ok:false, error:"ডেমো পেজ থেকে অ্যাডমিন, শিক্ষক বা অভিভাবক বেছে ঢুকুন।" };
     var role = demoRole === "admin" ? "muhtamim" : demoRole;
     return { ok:true, token:"demo-token-" + role, role:role, slug:"demo",
-      display_name: role === "muhtamim" ? "মাওলানা নমুনা হক"
+      display_name: role === "muhtamim" ? "মাওলানা মুহাম্মদ আব্দুল হালিম"
         : role === "teacher" ? "হাফেজ আব্দুর রহমান" : "মো. করিম উদ্দিন",
       duties: role === "teacher"
         ? ["attendance","diary","ai_scan","guardian_call"] : [],
@@ -935,7 +935,7 @@ Object.assign(RPC, {
   admin_complaint_reply: function (a) {
     var c = S.complaints.find(function(x){return x.id===a.p_complaint_id;});
     if (c) { c.reply = a.p_reply || ""; c.status = "resolved";
-      c.replied_by_name = "মাওলানা নমুনা হক"; }
+      c.replied_by_name = "মাওলানা মুহাম্মদ আব্দুল হালিম"; }
     save(); return { ok:true };
   },
   admin_complaint_delete: function (a) {
@@ -960,7 +960,7 @@ Object.assign(RPC, {
     return S.groupMessages[cid] || [];
   },
   app_jamaat_members: function () {
-    return [{name:"মাওলানা নমুনা হক",kind:"muhtamim"},
+    return [{name:"মাওলানা মুহাম্মদ আব্দুল হালিম",kind:"muhtamim"},
       {name:"হাফেজ আব্দুর রহমান",kind:"teacher"}].concat(
       S.students.map(function(s){
         return {name:s.guardian_name,kind:"guardian"};}));
@@ -970,7 +970,7 @@ Object.assign(RPC, {
     var cid = p.class_id || "c1";
     var msg = { id:nid("g"), body:p.body || "",
       sender_name: demoRole === "guardian" ? "মো. করিম উদ্দিন"
-        : demoRole === "teacher" ? "হাফেজ আব্দুর রহমান" : "মাওলানা নমুনা হক",
+        : demoRole === "teacher" ? "হাফেজ আব্দুর রহমান" : "মাওলানা মুহাম্মদ আব্দুল হালিম",
       sender_kind: demoRole === "guardian" ? "guardian"
         : demoRole === "teacher" ? "teacher" : "muhtamim",
       created_at:new Date().toISOString(),
@@ -1095,7 +1095,7 @@ Object.assign(RPC, {
     Object.assign(S.smsSettings, a.p || {}); save(); return { ok:true };
   },
   admin_list_sms_log: function () {
-    return [{ created_at:iso(0)+"T08:00:00", student_name:"আব্দুল্লাহ",
+    return [{ created_at:iso(0)+"T08:00:00", student_name:"মো. আব্দুল্লাহ হাসান",
       mobile:"01710000001", message:"ডেমো SMS — আসল SMS পাঠানো হয়নি।",
       status:"sent" }];
   },
@@ -1351,7 +1351,13 @@ Object.assign(RPC, {
   }
 });
 
-/* ---------- ডেমো কল: আসল call screen, loopback peer ---------- */
+/* ---------- ডেমো কল: আসল call screen, cross-tab ----------
+   Admin/teacher tab থেকে কল দিলে একই browser-এর guardian
+   tab-এ incoming ring যাবে (BroadcastChannel, না থাকলে
+   localStorage event)। ধরলে দুই tab-এর মধ্যে আসল WebRTC
+   কথা/timer, কাটলে দুই দিকেই বন্ধ। Guardian tab খোলা না
+   থাকলে আগের মতো loopback peer ধরে নেবে, যাতে এক tab-এও
+   demo কল দেখা যায়। */
 function demoAudioTrack(pc) {
   try {
     var ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1361,26 +1367,148 @@ function demoAudioTrack(pc) {
     dest.stream.getAudioTracks().forEach(function(t){ pc.addTrack(t, dest.stream); });
   } catch (e) {}
 }
-var demoCall = { id:null, signals:[], seq:0, peer:null, startedAt:0, pendingIce:[] };
+var demoTabId = "tab-" + Date.now().toString(36) + "-" +
+  Math.random().toString(36).slice(2, 8);
+var demoCall = { id:null, signals:[], seq:0, peer:null, startedAt:0,
+  pendingIce:[], status:null, incoming:null, crossTab:false,
+  answered:false };
+var guardianSeenAt = 0;   /* guardian tab শেষ কবে জানান দিল */
+var demoMsgSeq = 0, demoSeenMsg = {};
+var demoChannel = null;
+try {
+  if (typeof BroadcastChannel !== "undefined")
+    demoChannel = new BroadcastChannel("pa-demo-call-v1");
+} catch (e) {}
+function demoSendMsg(msg) {
+  msg.from = demoTabId;
+  msg.mid = demoTabId + ":" + (++demoMsgSeq);
+  if (demoChannel) { try { demoChannel.postMessage(msg); return; } catch (e) {} }
+  try { localStorage.setItem("pa_demo_call_msg", JSON.stringify(msg)); }
+  catch (e) {}
+}
 function queueSignal(kind, payload) {
   demoCall.signals.push({ id:++demoCall.seq, kind:kind, payload:payload || {} });
+}
+function demoCallerName() {
+  return demoRole === "teacher" ? "হাফেজ আব্দুর রহমান"
+    : S.settings.principal_name;
+}
+function demoResetCall() {
+  if (demoCall.peer) { try { demoCall.peer.close(); } catch (e) {} }
+  demoCall = { id:null, signals:[], seq:0, peer:null, startedAt:0,
+    pendingIce:[], status:null, incoming:null, crossTab:false,
+    answered:false };
+}
+function demoOnMsg(msg) {
+  if (!msg || msg.from === demoTabId || !msg.mid) return;
+  if (demoSeenMsg[msg.mid]) return;
+  demoSeenMsg[msg.mid] = 1;
+  if (msg.type === "guardian-hello") {
+    guardianSeenAt = Date.now();
+    /* কল বাজতে থাকা অবস্থায় guardian tab খুললে আবার জানানো */
+    if (demoRole !== "guardian" && demoCall.id && !demoCall.answered &&
+        demoCall.incoming)
+      demoSendMsg({ type:"call-start", call_id:demoCall.id,
+        caller_name:demoCall.incoming.caller_name,
+        institution_name:S.settings.name,
+        student_name:demoCall.incoming.student_name,
+        guardian_name:demoCall.incoming.guardian_name });
+    return;
+  }
+  if (msg.type === "call-start") {
+    if (demoRole !== "guardian") return;
+    if (demoCall.id === msg.call_id) return;
+    demoResetCall();
+    demoCall.id = msg.call_id;
+    demoCall.crossTab = true;
+    demoCall.startedAt = Date.now();
+    demoCall.status = "ringing";
+    demoCall.incoming = { call_id:msg.call_id, status:"ringing",
+      caller_name:msg.caller_name || demoCallerName(),
+      institution_name:msg.institution_name || S.settings.name,
+      student_name:msg.student_name || guardianChild().name,
+      guardian_name:msg.guardian_name || guardianChild().guardian_name };
+    return;
+  }
+  if (!demoCall.id || msg.call_id !== demoCall.id) return;
+  if (msg.type === "signal") {
+    demoCall.crossTab = true;
+    if (msg.kind === "accept") {
+      demoCall.answered = true; demoCall.status = "answered";
+    }
+    if (msg.kind === "reject" || msg.kind === "end") {
+      demoCall.status = msg.kind === "reject" ? "declined" : "ended";
+      demoCall.incoming = null;
+    }
+    queueSignal(msg.kind, msg.payload);
+    return;
+  }
+  if (msg.type === "call-end") {
+    demoCall.status = "ended";
+    demoCall.incoming = null;
+    queueSignal("end", {});
+  }
+}
+if (demoChannel) demoChannel.onmessage = function (e) { demoOnMsg(e.data); };
+window.addEventListener("storage", function (e) {
+  if (e.key !== "pa_demo_call_msg" || !e.newValue) return;
+  try { demoOnMsg(JSON.parse(e.newValue)); } catch (err) {}
+});
+if (demoRole === "guardian") {
+  var guardianHello = function () {
+    demoSendMsg({ type:"guardian-hello" });
+  };
+  guardianHello();
+  setInterval(guardianHello, 2000);
+  document.addEventListener("visibilitychange", guardianHello);
+}
+function demoLoopbackAnswer() {
+  /* guardian tab নেই — নিজের tab-এর loopback peer ধরবে */
+  setTimeout(function () {
+    if (!demoCall.id || demoCall.crossTab || demoCall.answered) return;
+    demoCall.answered = true; demoCall.status = "answered";
+    queueSignal("accept", {});
+  }, 2500);
 }
 Object.assign(RPC, {
   call_start: function (a) {
     var p = a.p || {};
     var s = S.students.find(function(x){return x.id===p.student_id;}) ||
       S.students[0];
-    demoCall = { id:"demo-call-" + (++S.seq), signals:[], seq:0,
-      peer:null, startedAt:Date.now(), pendingIce:[] };
-    save();
-    /* অভিভাবক ধরেছেন এমন ভান: accept, তারপর offer এলে answer */
-    setTimeout(function(){ queueSignal("accept", {}); }, 2500);
+    demoResetCall();
+    demoCall.id = "demo-call-" + Date.now().toString(36) + "-" +
+      Math.random().toString(36).slice(2, 6);
+    demoCall.startedAt = Date.now();
+    demoCall.status = "ringing";
+    demoCall.incoming = { caller_name:demoCallerName(),
+      student_name:s.name, guardian_name:s.guardian_name };
+    demoSendMsg({ type:"call-start", call_id:demoCall.id,
+      caller_name:demoCallerName(), institution_name:S.settings.name,
+      student_name:s.name, guardian_name:s.guardian_name });
+    if (Date.now() - guardianSeenAt > 5000) demoLoopbackAnswer();
+    else demoCall.crossTab = true;
     return { ok:true, call_id:demoCall.id, student_name:s.name,
       guardian_name:s.guardian_name, institution_name:S.settings.name };
   },
   call_signal_send: function (a) {
     var p = a.p || {};
-    if (p.kind === "offer" && p.payload && p.payload.sdp &&
+    var kind = p.kind, payload = p.payload || {};
+    if (demoCall.id && (p.call_id === demoCall.id || !p.call_id)) {
+      /* অন্য tab-এ পাঠানো; নিজের পাঠানো নিজে ফেরত পায় না */
+      demoSendMsg({ type:"signal", call_id:demoCall.id,
+        kind:kind, payload:payload });
+      if (kind === "accept") {
+        demoCall.answered = true; demoCall.status = "answered";
+        demoCall.incoming = null;
+      }
+      if (kind === "reject" || kind === "end") {
+        demoCall.status = kind === "reject" ? "declined" : "ended";
+        demoCall.incoming = null;
+      }
+    }
+    /* guardian tab না থাকলে loopback peer offer-এর answer দেবে */
+    if (demoRole !== "guardian" && !demoCall.crossTab &&
+        kind === "offer" && payload.sdp &&
         typeof RTCPeerConnection !== "undefined") {
       try {
         var pc = new RTCPeerConnection({ iceServers:[
@@ -1390,7 +1518,7 @@ Object.assign(RPC, {
         pc.onicecandidate = function (e) {
           if (e.candidate) queueSignal("ice", e.candidate.toJSON());
         };
-        pc.setRemoteDescription({ type:"offer", sdp:p.payload.sdp })
+        pc.setRemoteDescription({ type:"offer", sdp:payload.sdp })
           .then(function(){
             demoCall.pendingIce.forEach(function(c){
               pc.addIceCandidate(c).catch(function(){}); });
@@ -1402,65 +1530,40 @@ Object.assign(RPC, {
           .catch(function(){});
       } catch (e) {}
     }
-    if (p.kind === "ice" && p.payload) {
+    if (demoRole !== "guardian" && !demoCall.crossTab &&
+        kind === "ice" && payload) {
       if (demoCall.peer) {
-        try { demoCall.peer.addIceCandidate(p.payload).catch(function(){}); }
+        try { demoCall.peer.addIceCandidate(payload).catch(function(){}); }
         catch (e) {}
-      } else demoCall.pendingIce.push(p.payload);
-    }
-    if (p.kind === "answer" && demoCall.peer && p.payload && p.payload.sdp) {
-      demoCall.peer.setRemoteDescription(
-        { type:"answer", sdp:p.payload.sdp }).catch(function(){});
-    }
-    if (p.kind === "accept" && demoRole === "guardian") {
-      /* অভিভাবক ধরলে প্রতিষ্ঠানের দিক থেকে offer আসে */
-      setTimeout(function(){
-        if (typeof RTCPeerConnection === "undefined") return;
-        try {
-          var pc = new RTCPeerConnection({ iceServers:[
-            { urls:"stun:stun.l.google.com:19302" }] });
-          demoCall.peer = pc;
-          demoAudioTrack(pc);
-          pc.onicecandidate = function (e) {
-            if (e.candidate) queueSignal("ice", e.candidate.toJSON());
-          };
-          pc.createOffer({ offerToReceiveAudio:true })
-            .then(function(off){ return pc.setLocalDescription(off)
-              .then(function(){ queueSignal("offer",
-                { type:off.type, sdp:off.sdp }); }); })
-            .catch(function(){});
-        } catch (e) {}
-      }, 600);
+      } else demoCall.pendingIce.push(payload);
     }
     return { ok:true };
   },
   call_signals: function (a) {
     var after = Number(a.p && a.p.after_id) || 0;
     var list = demoCall.signals.filter(function(s){return s.id > after;});
-    return { ok:true, signals:list,
-      last_id:demoCall.seq,
-      status: demoCall.signals.some(function(s){return s.kind==="accept";})
-        ? "answered" : "ringing" };
+    return { ok:true, signals:list, last_id:demoCall.seq,
+      status: demoCall.status ||
+        (demoCall.signals.some(function(s){return s.kind==="accept";})
+          ? "answered" : "ringing") };
   },
   call_pending: function () {
     if (demoRole !== "guardian") return { ok:true, call:null };
-    if (!S.incomingCallAt) { S.incomingCallAt = Date.now(); save(); }
-    if (S.incomingCallDone) return { ok:true, call:null };
-    if (Date.now() - S.incomingCallAt < 6000) return { ok:true, call:null };
-    if (!demoCall.id) {
-      demoCall = { id:"demo-incoming-" + (++S.seq), signals:[], seq:0,
-        peer:null, startedAt:Date.now() };
-      save();
+    if (!demoCall.incoming || demoCall.answered)
+      return { ok:true, call:null };
+    if (Date.now() - demoCall.startedAt > 50000) {
+      demoCall.incoming = null;
+      return { ok:true, call:null };
     }
-    return { ok:true, call:{ call_id:demoCall.id, status:"ringing",
-      caller_name:"মাওলানা নমুনা হক", institution_name:S.settings.name,
-      student_name:guardianChild().name,
-      guardian_name:guardianChild().guardian_name } };
+    return { ok:true, call:demoCall.incoming };
   },
   call_end: function () {
-    if (demoRole === "guardian") { S.incomingCallDone = true; save(); }
-    if (demoCall.peer) { try { demoCall.peer.close(); } catch (e) {} }
-    demoCall.id = null;
+    if (demoCall.id)
+      demoSendMsg({ type:"call-end", call_id:demoCall.id });
+    var keepId = demoCall.id;
+    demoResetCall();
+    demoCall.id = keepId; /* দেরিতে আসা signal যেন মিলতে পারে */
+    demoCall.status = "ended";
     return { ok:true };
   }
 });
@@ -1492,17 +1595,17 @@ window.fetch = function (url, opts) {
       iceServers:[{ urls:"stun:stun.l.google.com:19302" }] });
   if (u.indexOf("/api/ai-scan") >= 0)
     return json({ ok:true, students:[
-      { name:"নমুনা ছাত্র", class_name:"নূরানী বিভাগ", roll:"১০",
-        mobile:"01710000999", guardian_name:"নমুনা অভিভাবক",
+      { name:"ইসমাইল হোসেন", class_name:"নূরানী বিভাগ", roll:"১০",
+        mobile:"01710000999", guardian_name:"মো. আনোয়ার হোসেন",
         class_id:"c2", confidence:0.95, uncertain:false,
-        uncertain_fields:[], note:"ডেমো" }],
+        uncertain_fields:[], note:"" }],
       usage:{ used_today:3, daily_limit:50 } });
   if (u.indexOf("/api/institute-teach") >= 0)
-    return json({ ok:true, reply:"ডেমোতে সহকারী শেখানো হয়েছে (নমুনা)।" });
+    return json({ ok:true, reply:"সহকারী শেখানো হয়েছে।" });
   if (u.indexOf("/api/institute-chat") >= 0 ||
       u.indexOf("/api/chat") >= 0)
     return json({ ok:true,
-      reply:"আসসালামু আলাইকুম। এটি ডেমো সহকারী — আসল প্রতিষ্ঠানে এখানে প্রতিষ্ঠানের তথ্য থেকে উত্তর আসবে।" });
+      reply:"আসসালামু আলাইকুম। আমি ডেমো প্রতিষ্ঠানের সহকারী। ভর্তি, বেতন বা রুটিন নিয়ে জানতে চাইলে বলুন।" });
   if (u.indexOf("demo.invalid") >= 0) return json({ ok:true });
   if (u.indexOf("/api/") >= 0) return json({ ok:true });
   return realFetch ? realFetch(url, opts)
@@ -1512,7 +1615,7 @@ window.fetch = function (url, opts) {
 /* ---------- শুরু ---------- */
 document.getElementById("pa-demo-reset").addEventListener("click", function () {
   try {
-    sessionStorage.removeItem("pa_demo_state_v2");
+    sessionStorage.removeItem("pa_demo_state_v3");
     sessionStorage.removeItem("pa_demo_mm_admin");
     sessionStorage.removeItem("pa_demo_mm_guardian");
     Object.keys(sessionStorage).forEach(function (k) {
