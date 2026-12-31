@@ -24,7 +24,7 @@ const { rateLimited, clientIp, fetchWithTimeout, jsonBody, badJson } =
   require("./_institute");
 
 const PACKAGES = ["small", "medium", "large"];
-const BILLINGS = ["monthly", "yearly"];
+const BILLINGS = ["monthly", "half_yearly", "yearly"];
 const PRODUCTS = ["website", "app", "both"];
 
 // প্রতিষ্ঠানের আইডি স্বাভাবিক করা (যেমন pa-1001 -> PA-1001); ভুল আকার হলে ""
@@ -80,7 +80,7 @@ function fail(res, code, messageBn) {
 // করা, অর্ডার স্প্যাম ও TrxID অনুমান ঠেকাতে। status polling স্বাভাবিক
 // (২০ সেকেন্ডে একবার, সর্বোচ্চ ১৫ বার) বলে সেটার সীমা বেশি।
 const ACTION_LIMITS = {
-  lookup: 30, create: 10, submit_trx: 20, status: 120
+  lookup: 30, create: 10, submit_trx: 20, status: 120, check_coupon: 60
 };
 function paymentRateLimited(req, action, body) {
   const limit = ACTION_LIMITS[action];
@@ -142,6 +142,10 @@ module.exports = async (req, res) => {
       });
     }
 
+    if (action === "check_coupon") {
+      const row = await callRpc("payment_coupon_check", { p_code: String(body.coupon||"").trim().toUpperCase(), p_package: String(body.package||"small"), p_billing: String(body.billing||"monthly") });
+      return res.status(200).json(row || { ok:false, message_bn:"Coupon ঠিক নয়।" });
+    }
     if (action === "create") {
       const institution = String(body.institution || "").trim().slice(0, 150);
       const contact = String(body.contact || "").trim().slice(0, 100);
@@ -181,7 +185,8 @@ module.exports = async (req, res) => {
         p_package: pkg,
         p_billing: billing,
         p_product: product,
-        p_institution_code: institutionCode
+        p_institution_code: institutionCode,
+        p_coupon: String(body.coupon || "").trim().toUpperCase() || null
       });
       if (!order || order.order_id == null || order.amount == null) {
         return fail(res, 502, "দুঃখিত, অর্ডার তৈরি করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন, অথবা যোগাযোগ ফর্মে তথ্য দিন — আমরা ফোন করব।");
