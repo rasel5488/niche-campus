@@ -178,31 +178,31 @@
     },
     {
       "source": "/demo",
-      "destination": "/demo.html"
+      "destination": "/demo"
     },
     {
       "source": "/demo/admin",
-      "destination": "/demo.html"
+      "destination": "/demo"
     },
     {
       "source": "/demo/teacher",
-      "destination": "/demo.html"
+      "destination": "/demo"
     },
     {
       "source": "/demo/guardian",
-      "destination": "/demo.html"
+      "destination": "/demo"
     },
     {
       "source": "/demo/admin/",
-      "destination": "/demo.html"
+      "destination": "/demo"
     },
     {
       "source": "/demo/teacher/",
-      "destination": "/demo.html"
+      "destination": "/demo"
     },
     {
       "source": "/demo/guardian/",
-      "destination": "/demo.html"
+      "destination": "/demo"
     },
     {
       "source": "/:slug([a-z0-9-]+)",
