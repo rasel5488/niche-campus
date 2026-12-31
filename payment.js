@@ -10,9 +10,9 @@
 // পণ্যের পছন্দ: শুধু ওয়েবসাইট / শুধু অ্যাপ / দুটোই (ডিফল্ট), দাম একই।
 (function () {
   var PACKAGES = {
-    small:  { name: "Basic", limit: "২০০ শিক্ষার্থী পর্যন্ত", monthly: 625, half_yearly: 3563, yearly: 6750, coupon: {monthly:499,half_yearly:2844,yearly:5389} },
-    medium: { name: "Standard", limit: "৫০০ শিক্ষার্থী পর্যন্ত", monthly: 930, half_yearly: 5301, yearly: 10044, coupon: {monthly:699,half_yearly:3984,yearly:7549} },
-    large:  { name: "Pro", limit: "৫০০-এর বেশি শিক্ষার্থী", monthly: 1425, half_yearly: 8123, yearly: 15390, coupon: {monthly:999,half_yearly:5694,yearly:10789} }
+    small:  { name: "Basic", limit: "২০০ শিক্ষার্থী পর্যন্ত", monthly: 550, half_yearly: 3135, yearly: 5940 },
+    medium: { name: "Standard", limit: "৫০০ শিক্ষার্থী পর্যন্ত", monthly: 780, half_yearly: 4446, yearly: 8424 },
+    large:  { name: "Pro", limit: "৫০০-এর বেশি শিক্ষার্থী", monthly: 1390, half_yearly: 7923, yearly: 15012 }
   };
   var PRODUCTS = {
     website: "শুধু ওয়েবসাইট",
@@ -55,7 +55,7 @@
   var params = new URLSearchParams(location.search);
   var selected = {
     package: PACKAGES[params.get("package")] ? params.get("package") : "medium",
-    billing: ["monthly","half_yearly","yearly"].includes(params.get("billing")) ? params.get("billing") : "yearly", coupon: (params.get("coupon")||"").toUpperCase(), couponOk: !!params.get("coupon"),
+    billing: ["monthly","half_yearly","yearly"].includes(params.get("billing")) ? params.get("billing") : "yearly", coupon: (params.get("coupon")||"").toUpperCase(), couponOk: false, couponAmount: null,
     product: PRODUCTS[params.get("product")] ? params.get("product") : "both"
   };
   var order = null;       // { order_id, order_code, amount }
@@ -67,7 +67,7 @@
   var billingBtns = document.querySelectorAll("[data-pay-billing]");
   var productBtns = document.querySelectorAll("[data-pay-product]");
 
-  function expectedAmount() { return selected.couponOk ? PACKAGES[selected.package].coupon[selected.billing] : PACKAGES[selected.package][selected.billing]; }
+  function expectedAmount() { return (selected.couponOk && selected.couponAmount!=null) ? selected.couponAmount : PACKAGES[selected.package][selected.billing]; }
 
   function renderSelection() {
     pkgBtns.forEach(function (b) {
@@ -720,5 +720,5 @@
   } catch (err) {}
   var couponInput=$("pay-coupon"); if(couponInput) couponInput.value=selected.coupon||"";
   var couponBtn=$("pay-coupon-apply"); if(couponBtn) couponBtn.addEventListener("click",function(){var code=couponInput.value.trim().toUpperCase(); if(!code)return;
-    postPayment({action:"check_coupon",coupon:code,package:selected.package,billing:selected.billing}).then(function(d){selected.coupon=code;selected.couponOk=!!d.ok;$("pay-coupon-msg").textContent=d.message_bn||"";renderSelection();}).catch(function(e){selected.couponOk=false;$("pay-coupon-msg").textContent=e.message;renderSelection();});});
+    postPayment({action:"check_coupon",coupon:code,package:selected.package,billing:selected.billing}).then(function(d){selected.coupon=code;selected.couponOk=!!d.ok;selected.couponAmount=d.ok?d.amount:null;$("pay-coupon-msg").textContent=d.message_bn||"";renderSelection();}).catch(function(e){selected.couponOk=false;$("pay-coupon-msg").textContent=e.message;renderSelection();});});
 })();
