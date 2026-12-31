@@ -151,12 +151,16 @@
       }, 1000);
     }
 
-    function openCodeStep(id, email) {
+    function openCodeStep(id, email, resumed) {
       registrationId = id;
       if (codeEmail) codeEmail.textContent = email || "";
       form.hidden = true;
       if (codeStep) codeStep.hidden = false;
-      if (codeMsg) codeMsg.textContent = "";
+      /* step71: আগের অসমাপ্ত আবেদনই চলছে — তথ্য/PIN আগেরটাই
+         আছে, শুধু নতুন কোড গেছে; সেটা পরিষ্কার করে বলা */
+      if (codeMsg) codeMsg.textContent = resumed
+        ? "আপনার আগের অসমাপ্ত আবেদনটাই চলছে — আগের তথ্য ও PIN-ই আছে, শুধু নতুন কোড পাঠানো হয়েছে। কোডটি বসান।"
+        : "";
       if (codeInput) { codeInput.value = ""; codeInput.focus(); }
       startResendCooldown();
       if (codeStep && codeStep.scrollIntoView)
@@ -189,15 +193,20 @@
       requestEmailCode(data).then(function (out) {
         var d = out.data || {};
         if (d.ok && d.registration_id) {
-          openCodeStep(d.registration_id, d.email || data.email);
+          openCodeStep(d.registration_id, d.email || data.email,
+            d.resumed === true);
           return;
         }
         /* code আগেই গেছে কিন্তু email পাঠানো ব্যর্থ/cooldown:
            code ধাপেই নিয়ে যাওয়া, সেখান থেকে আবার পাঠানো যাবে */
         if (d.registration_id &&
             (d.code === "mail_failed" || d.code === "cooldown")) {
-          openCodeStep(d.registration_id, d.email || data.email);
-          if (codeMsg) codeMsg.textContent = d.error || "";
+          openCodeStep(d.registration_id, d.email || data.email,
+            d.resumed === true);
+          if (codeMsg) codeMsg.textContent =
+            (d.resumed === true
+              ? "আপনার আগের অসমাপ্ত আবেদনটাই চলছে — আগের তথ্য ও PIN-ই আছে। "
+              : "") + (d.error || "");
           return;
         }
         if (msg) msg.textContent =
@@ -276,7 +285,7 @@
       if (codeStep) codeStep.hidden = true;
       form.hidden = false;
       if (msg) msg.textContent =
-        "তথ্য ঠিক করে আবার রেজিস্ট্রেশন করুন, নতুন কোড যাবে।";
+        "আবার রেজিস্ট্রেশন করলে আগের অসমাপ্ত আবেদনটাই চলবে — আগের তথ্য ও PIN বদলাবে না, শুধু নতুন কোড যাবে। তথ্য/PIN বদলাতে হলে কর্তৃপক্ষের সঙ্গে যোগাযোগ করুন।";
     });
   }
 
