@@ -1,7 +1,9 @@
 {
   "cleanUrls": true,
   "functions": {
-    "api/ai-scan.js": { "maxDuration": 60 }
+    "api/ai-scan.js": {
+      "maxDuration": 60
+    }
   },
   "headers": [
     {
@@ -35,7 +37,7 @@
       ]
     },
     {
-      "source": "/:page(index|school|madrasa|id-card|payment|preview|super-admin|registration|login|privacy|terms)",
+      "source": "/:page(index|school|madrasa|id-card|payment|preview|super-admin|registration|login|privacy|terms|demo)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -173,6 +175,14 @@
     {
       "source": "/superadmin/",
       "destination": "https://institute-eight-phi.vercel.app/"
+    },
+    {
+      "source": "/demo",
+      "destination": "/demo.html"
+    },
+    {
+      "source": "/demo/:role(admin|teacher|guardian)",
+      "destination": "/demo.html?role=:role"
     },
     {
       "source": "/:slug([a-z0-9-]+)",

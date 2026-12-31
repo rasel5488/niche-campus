@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ডেমো — পাঠাঙ্গন</title><meta name="robots" content="noindex, follow"><meta name="theme-color" content="#0D6E5C"><link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Hind Siliguri",sans-serif;background:#F8FAFC;color:#0F172A;line-height:1.6}
+a{color:#0D6E5C;text-decoration:none;font-weight:600}.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+.banner{background:#FFFBEB;border-bottom:1px solid #FDE68A;color:#92400E;text-align:center;padding:9px 14px;font-weight:600;font-size:.95rem}
+.top{background:#fff;border-bottom:1px solid #E2E8F0}.top-in{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:44px;height:40px;object-fit:contain}.brand b{font-size:1.15rem}.brand small{display:block;color:#475569;line-height:1.2}
+.btn{display:inline-block;padding:11px 22px;border-radius:11px;font-weight:700;border:1px solid transparent;cursor:pointer;font-family:inherit;font-size:1rem;background:#0D6E5C;color:#fff}
+.btn:hover{background:#095245}.btn-ghost{background:#fff;border-color:#E2E8F0;color:#0F172A}.btn-ghost:hover{border-color:#0D6E5C;color:#0D6E5C}
+.btn-amber{background:#D97706}.btn-amber:hover{background:#B45309}.btn-sm{padding:7px 14px;font-size:.92rem}.btn-block{width:100%}
+.hero{padding:44px 0 10px;text-align:center}.hero h1{font-size:2rem;margin-bottom:8px}.hero p{color:#475569;max-width:620px;margin:0 auto}
+.cred{display:inline-block;background:#F0FDFA;border:1px solid #99F6E4;border-radius:12px;padding:10px 20px;margin:20px 0 6px;font-size:1.05rem}
+.cred b{letter-spacing:.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;padding:26px 0 50px}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:26px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
+.card h2{font-size:1.3rem;margin-bottom:6px}.card p{color:#475569;margin-bottom:18px}
+.login{max-width:420px;margin:40px auto 60px;background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:30px;box-shadow:0 10px 30px rgba(15,23,42,.07)}
+.login h1{font-size:1.5rem;margin-bottom:4px}.login .sub{color:#475569;margin-bottom:18px}
+label{display:block;font-weight:600;margin-bottom:14px}input,textarea{width:100%;margin-top:5px;padding:11px 13px;border:1px solid #CBD5E1;border-radius:10px;font-family:inherit;font-size:1rem;background:#fff;color:#0F172A}
+input:focus,textarea:focus{outline:2px solid #0D6E5C;outline-offset:1px;border-color:#0D6E5C}
+.msg{min-height:1.5em;color:#B91C1C;font-weight:600}.ok{color:#0D6E5C}
+.panel{padding:24px 0 60px}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.panel-head h1{font-size:1.55rem}.panel-head p{color:#475569}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tabs button{padding:9px 18px;border-radius:999px;border:1px solid #E2E8F0;background:#fff;font-family:inherit;font-weight:700;cursor:pointer;color:#475569}
+.tabs button[aria-selected="true"]{background:#0D6E5C;color:#fff;border-color:#0D6E5C}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:20px}.stat small{color:#475569;font-weight:600}.stat b{display:block;font-size:1.7rem;color:#0D6E5C}
+.box{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:22px;margin-bottom:18px}.box h2{font-size:1.2rem;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1px solid #E2E8F0;text-align:left;vertical-align:middle}th{color:#475569;font-size:.92rem}
+.badge{display:inline-block;padding:2px 11px;border-radius:999px;font-size:.85rem;font-weight:700}.b-ok{background:#F0FDFA;color:#0D6E5C}.b-due{background:#FFFBEB;color:#92400E}.b-abs{background:#FEF2F2;color:#B91C1C}
+.tgl{padding:6px 14px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-family:inherit;font-weight:700;cursor:pointer}
+.tgl.on{background:#0D6E5C;color:#fff;border-color:#0D6E5C}.tgl.off{background:#B91C1C;color:#fff;border-color:#B91C1C}
+.notice{border-left:4px solid #0D6E5C;background:#F0FDFA;border-radius:8px;padding:12px 16px;margin-bottom:12px}.notice small{color:#475569}
+.call-modal{position:fixed;inset:0;background:rgba(15,23,42,.72);display:none;align-items:center;justify-content:center;z-index:90;padding:18px}
+.call-modal.open{display:flex}.call-card{background:#0F172A;color:#fff;border-radius:24px;padding:36px 30px;text-align:center;max-width:360px;width:100%}
+.call-card img{width:74px;height:66px;object-fit:contain;background:#fff;border-radius:16px;padding:8px}
+.call-card h2{margin:14px 0 2px}.call-card p{color:#CBD5E1}.call-timer{font-size:1.4rem;font-weight:700;margin:10px 0 20px}
+.call-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.call-btns button{padding:12px 22px;border-radius:999px;border:0;font-family:inherit;font-weight:700;cursor:pointer;font-size:1rem}
+.c-answer{background:#16A34A;color:#fff}.c-end{background:#DC2626;color:#fff}.c-mute{background:#334155;color:#fff}
+.foot{text-align:center;color:#475569;padding:0 0 36px;font-size:.94rem}
+@media(max-width:560px){.hero h1{font-size:1.6rem}th,td{padding:8px 5px;font-size:.94rem}}
+</style></head><body>
+<div class="banner">এটি নমুনা প্রতিষ্ঠানের ডেমো — এখানকার তথ্য আসল নয়, বদলালে আসল হিসাবে যাবে না।</div>
+<header class="top"><div class="wrap top-in">
+<a class="brand" href="/demo"><img src="/images/logo.png" alt="পাঠাঙ্গন লোগো"><span><b>পাঠাঙ্গন ডেমো</b><small>নমুনা প্রতিষ্ঠান</small></span></a>
+<nav><a href="/">মূল ওয়েবসাইট</a></nav>
+</div></header>
+<main class="wrap" id="app"></main>
+<div class="call-modal" id="call-modal" role="dialog" aria-modal="true" aria-label="ডেমো কল">
+<div class="call-card"><img src="/images/logo.png" alt="">
+<h2 id="call-name">অভিভাবক</h2><p id="call-sub">নমুনা প্রতিষ্ঠান</p>
+<div class="call-timer" id="call-state">কল যাচ্ছে…</div>
+<div class="call-btns">
+<button class="c-answer" id="call-answer">ধরুন (ডেমো)</button>
+<button class="c-mute" id="call-mute" hidden>মিউট</button>
+<button class="c-end" id="call-end">কল শেষ</button>
+</div><p style="margin-top:16px;font-size:.9rem">এটি ডেমো কল — আসল কারো ফোনে কল যাচ্ছে না।</p></div></div>
+<script>
+"use strict";
+var DEMO_NUMBER="01606446847", DEMO_PIN="123456";
+var ROLES={admin:{bn:"অ্যাডমিন",who:"মুহতামিম (ডেমো)"},teacher:{bn:"শিক্ষক",who:"শিক্ষক (ডেমো)"},guardian:{bn:"অভিভাবক",who:"অভিভাবক (ডেমো)"}};
+function seed(){return {ts:Date.now(),
+ students:[
+  {id:1,name:"আব্দুল্লাহ",roll:1,cls:"হিফজ বিভাগ",guardian:"মো. করিম উদ্দিন",present:true,fee:800,due:[{m:"ডিসেম্বর",amt:0},{m:"জানুয়ারি (চলতি মাস)",amt:800}]},
+  {id:2,name:"মুহাম্মদ ইয়াসিন",roll:2,cls:"হিফজ বিভাগ",guardian:"মো. সেলিম রেজা",present:true,fee:800,due:[{m:"ডিসেম্বর",amt:800},{m:"জানুয়ারি (চলতি মাস)",amt:800}]},
+  {id:3,name:"ফাতিমা",roll:3,cls:"নূরানী বিভাগ",guardian:"মোছা. রহিমা বেগম",present:false,fee:600,due:[{m:"জানুয়ারি (চলতি মাস)",amt:600}]},
+  {id:4,name:"উমর ফারুক",roll:4,cls:"কিতাব বিভাগ",guardian:"মো. জসিম উদ্দিন",present:true,fee:1000,due:[{m:"জানুয়ারি (চলতি মাস)",amt:0}]},
+  {id:5,name:"আয়েশা সিদ্দিকা",roll:5,cls:"নূরানী বিভাগ",guardian:"মো. হাবিবুর রহমান",present:true,fee:600,due:[{m:"জানুয়ারি (চলতি মাস)",amt:300}]},
+  {id:6,name:"হাসান",roll:6,cls:"কিতাব বিভাগ",guardian:"মো. নুরুল ইসলাম",present:true,fee:1000,due:[{m:"ডিসেম্বর",amt:1000},{m:"জানুয়ারি (চলতি মাস)",amt:1000}]}
+ ],
+ notices:[{t:"আগামী শুক্রবার অভিভাবক সভা",d:"সকাল ১০টায় প্রতিষ্ঠান প্রাঙ্গণে সভা হবে।",when:"আজ"},
+          {t:"বার্ষিক পরীক্ষার রুটিন প্রকাশ",d:"রুটিন অফিস থেকে সংগ্রহ করা যাবে।",when:"গতকাল"}],
+ diary:[{s:"কুরআন",t:"সূরা আল-মুলক ১–১০ আয়াত মুখস্থ।"},{s:"গণিত",t:"পৃষ্ঠা ৪২-এর অঙ্কগুলো বাড়ির কাজ।"}],
+ results:[{s:"কুরআন",m:92},{s:"আরবি",m:88},{s:"বাংলা",m:85},{s:"গণিত",m:79},{s:"ইংরেজি",m:81}]
+};}
+function load(){try{var s=JSON.parse(sessionStorage.getItem("pa_demo_state")||"null");
+ if(!s||Date.now()-s.ts>30*60*1000){s=seed();save(s);}return s;}catch(e){return seed();}}
+function save(s){try{sessionStorage.setItem("pa_demo_state",JSON.stringify(s));}catch(e){}}
+var state=load();
+function esc(x){return String(x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function taka(n){return "৳"+Number(n).toLocaleString("bn-BD");}
+function dueTotal(st){return st.due.reduce(function(a,d){return a+d.amt;},0);}
+var app=document.getElementById("app");
+function roleFromPath(){var m=location.pathname.match(/^\/demo\/(admin|teacher|guardian)\/?$/);
+ if(m)return m[1];var q=new URLSearchParams(location.search).get("role");
+ return ROLES[q]?q:null;}
+function landing(){
+ app.innerHTML='<section class="hero"><h1>পাঠাঙ্গন ডেমো দেখুন</h1>'+
+ '<p>নমুনা প্রতিষ্ঠান দিয়ে অ্যাডমিন, শিক্ষক আর অভিভাবক—তিন প্যানেলই ঘুরে দেখুন। হাজিরা, বেতন, নোটিশ আর কল—কিছু কাজ সত্যিই চলবে।</p>'+
+ '<div class="cred">ডেমো লগইন নম্বর: <b>'+DEMO_NUMBER+'</b> &nbsp;·&nbsp; PIN: <b>'+DEMO_PIN+'</b></div></section>'+
+ '<section class="cards">'+
+ Object.keys(ROLES).map(function(r){var d={admin:"ছাত্র, হাজিরা, বেতনের হিসাব আর নোটিশ—পুরো প্রতিষ্ঠান এক জায়গা থেকে।",
+  teacher:"নিজের জামাতের হাজিরা, ডায়েরি আর অভিভাবককে কল।",
+  guardian:"সন্তানের হাজিরা, কোন মাসের কত বেতন বাকি, ফলাফল আর নোটিশ।"}[r];
+  return '<div class="card"><h2>'+ROLES[r].bn+' ডেমো</h2><p>'+d+'</p><a class="btn" href="/demo/'+r+'">'+ROLES[r].bn+' হিসেবে ঢুকুন</a></div>';}).join("")+
+ '</section><p class="foot">ডেমোতে যা বদলাবেন তা শুধু এই ব্রাউজারেই থাকবে, কিছুক্ষণ পর নিজে থেকে আগের মতো হয়ে যাবে।</p>';
+}
+function login(role){
+ app.innerHTML='<section class="login"><h1>'+ROLES[role].bn+' ডেমো লগইন</h1>'+
+ '<p class="sub">নমুনা প্রতিষ্ঠান — ডেমো নম্বর ও PIN দিন</p>'+
+ '<div class="cred" style="margin:0 0 18px">নম্বর: <b>'+DEMO_NUMBER+'</b> · PIN: <b>'+DEMO_PIN+'</b></div>'+
+ '<form id="lf"><label>মোবাইল নম্বর<input name="num" inputmode="numeric" autocomplete="off" placeholder="'+DEMO_NUMBER+'"></label>'+
+ '<label>PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"></label>'+
+ '<p class="msg" id="lm" role="status"></p><button class="btn btn-block" type="submit">লগইন করুন</button></form>'+
+ '<p style="margin-top:16px"><a href="/demo">← সব ডেমো</a></p></section>';
+ document.getElementById("lf").addEventListener("submit",function(e){e.preventDefault();
+  var num=e.target.elements.num.value.replace(/[\s-]/g,""),pin=e.target.elements.pin.value.trim();
+  if(num===DEMO_NUMBER&&pin===DEMO_PIN){try{sessionStorage.setItem("pa_demo_auth_"+role,"1");}catch(err){}panel(role);}
+  else document.getElementById("lm").textContent="নম্বর বা PIN মেলেনি। উপরে দেওয়া ডেমো নম্বর ও PIN দিন।";});
+}
+/* ---- working pieces ---- */
+function attendanceBox(canEdit){
+ var rows=state.students.map(function(s){
+  return '<tr><td>'+s.roll+'</td><td><b>'+esc(s.name)+'</b><br><small>'+esc(s.cls)+'</small></td>'+
+  '<td>'+(s.present?'<span class="badge b-ok">উপস্থিত</span>':'<span class="badge b-abs">অনুপস্থিত</span>')+'</td>'+
+  (canEdit?'<td><button class="tgl '+(s.present?"on":"off")+'" data-att="'+s.id+'">'+(s.present?"উপস্থিত":"অনুপস্থিত")+'</button></td>':"")+'</tr>';}).join("");
+ var p=state.students.filter(function(s){return s.present;}).length;
+ return '<div class="box"><h2>আজকের হাজিরা</h2><p style="color:#475569;margin-bottom:10px">উপস্থিত '+p+' জন · অনুপস্থিত '+(state.students.length-p)+' জন'+(canEdit?" — বাটনে চাপ দিলে বদলে যাবে":"")+'</p>'+
+ '<table><tr><th>রোল</th><th>ছাত্র</th><th>অবস্থা</th>'+(canEdit?"<th>বদলান</th>":"")+'</tr>'+rows+'</table></div>';
+}
+function feeBox(canPay,onlyId){
+ var list=onlyId?state.students.filter(function(s){return s.id===onlyId;}):state.students;
+ var rows=list.map(function(s){var d=dueTotal(s);
+  var months=s.due.map(function(x){return esc(x.m)+": "+(x.amt?taka(x.amt)+" বাকি":"পরিশোধিত");}).join("<br>");
+  return '<tr><td><b>'+esc(s.name)+'</b><br><small>মাসিক বেতন '+taka(s.fee)+'</small></td><td>'+months+'</td>'+
+  '<td>'+(d?'<span class="badge b-due">মোট বাকি '+taka(d)+'</span>':'<span class="badge b-ok">বকেয়া নেই</span>')+'</td>'+
+  (canPay?'<td>'+(d?'<button class="btn btn-sm" data-pay="'+s.id+'">বেতন নিন (ডেমো)</button>':"")+'</td>':"")+'</tr>';}).join("");
+ return '<div class="box"><h2>বেতনের হিসাব</h2><table><tr><th>ছাত্র</th><th>কোন মাসের কত</th><th>অবস্থা</th>'+(canPay?"<th></th>":"")+'</tr>'+rows+'</table>'+
+ (canPay?'<p style="color:#475569;margin-top:10px">“বেতন নিন” চাপলে চলতি মাসের বকেয়া পরিশোধ দেখাবে—ডেমোতে আসল টাকা নেওয়া হয় না।</p>':"")+'</div>';
+}
+function noticeBox(canAdd){
+ var items=state.notices.map(function(n){return '<div class="notice"><b>'+esc(n.t)+'</b> <small>('+esc(n.when)+')</small><br>'+esc(n.d)+'</div>';}).join("");
+ var form=canAdd?'<form id="nf"><label>নতুন নোটিশের শিরোনাম<input name="t" required placeholder="যেমন: আগামীকাল ছুটি"></label>'+
+  '<label>বিস্তারিত<textarea name="d" rows="2" placeholder="নোটিশের কথা লিখুন"></textarea></label>'+
+  '<button class="btn" type="submit">নোটিশ দিন (ডেমো)</button></form>':"";
+ return '<div class="box"><h2>নোটিশ</h2>'+items+form+'</div>';
+}
+function callBox(){
+ var rows=state.students.map(function(s){
+  return '<tr><td><b>'+esc(s.name)+'</b><br><small>অভিভাবক: '+esc(s.guardian)+'</small></td>'+
+  '<td><button class="btn btn-sm btn-amber" data-call="'+esc(s.guardian)+'">কল করুন (ডেমো)</button></td></tr>';}).join("");
+ return '<div class="box"><h2>অভিভাবককে কল</h2><p style="color:#475569;margin-bottom:10px">কল চাপলে কল-স্ক্রিন আসবে, ring বাজবে। এটি ডেমো—আসল ফোনে কল যাবে না।</p>'+
+ '<table>'+rows+'</table></div>';
+}
+function resultBox(){
+ var rows=state.results.map(function(r){return '<tr><td>'+esc(r.s)+'</td><td>'+r.m+'</td><td>'+(r.m>=90?"A+":r.m>=80?"A":r.m>=70?"A-":"B")+'</td></tr>';}).join("");
+ var total=state.results.reduce(function(a,r){return a+r.m;},0);
+ return '<div class="box"><h2>বার্ষিক পরীক্ষার ফলাফল — আব্দুল্লাহ</h2><table><tr><th>বিষয়</th><th>নম্বর</th><th>গ্রেড</th></tr>'+rows+
+ '<tr><td><b>মোট</b></td><td><b>'+total+'</b></td><td></td></tr></table></div>';
+}
+function diaryBox(){
+ return '<div class="box"><h2>আজকের ডায়েরি</h2>'+state.diary.map(function(d){
+  return '<div class="notice"><b>'+esc(d.s)+'</b><br>'+esc(d.t)+'</div>';}).join("")+'</div>';
+}
+function homeStats(role){
+ var p=state.students.filter(function(s){return s.present;}).length;
+ var due=state.students.reduce(function(a,s){return a+dueTotal(s);},0);
+ if(role==="guardian"){var me=state.students[0];
+  return '<div class="grid"><div class="stat"><small>সন্তান</small><b style="font-size:1.3rem">'+esc(me.name)+'</b>'+esc(me.cls)+'</div>'+
+  '<div class="stat"><small>আজকের হাজিরা</small><b>'+(me.present?"উপস্থিত":"অনুপস্থিত")+'</b></div>'+
+  '<div class="stat"><small>মোট বকেয়া</small><b>'+taka(dueTotal(me))+'</b></div></div>';}
+ return '<div class="grid"><div class="stat"><small>মোট ছাত্র</small><b>'+state.students.length+'</b></div>'+
+ '<div class="stat"><small>আজ উপস্থিত</small><b>'+p+'</b></div>'+
+ '<div class="stat"><small>মোট বকেয়া</small><b>'+taka(due)+'</b></div></div>';
+}
+var TABS={admin:["হোম","হাজিরা","বেতন","নোটিশ","কল"],
+ teacher:["হোম","হাজিরা","ডায়েরি","কল"],
+ guardian:["হোম","বেতন","ফলাফল","নোটিশ"]};
+function panel(role,tab){
+ tab=tab||TABS[role][0];
+ var body="";
+ if(tab==="হোম")body=homeStats(role)+(role==="guardian"?attendanceBox(false):"")+noticeBox(false);
+ else if(tab==="হাজিরা")body=attendanceBox(true);
+ else if(tab==="বেতন")body=feeBox(role==="admin",role==="guardian"?1:null);
+ else if(tab==="নোটিশ")body=noticeBox(role==="admin");
+ else if(tab==="কল")body=callBox();
+ else if(tab==="ডায়েরি")body=diaryBox();
+ else if(tab==="ফলাফল")body=resultBox();
+ app.innerHTML='<section class="panel"><div class="panel-head"><div><h1>'+ROLES[role].bn+' প্যানেল (ডেমো)</h1>'+
+ '<p>নমুনা প্রতিষ্ঠান · '+ROLES[role].who+'</p></div>'+
+ '<div><button class="btn btn-ghost btn-sm" id="reset">ডেমো রিসেট</button> '+
+ '<button class="btn btn-ghost btn-sm" id="logout">লগআউট</button></div></div>'+
+ '<div class="tabs" role="tablist">'+TABS[role].map(function(t){
+   return '<button role="tab" aria-selected="'+(t===tab)+'" data-tab="'+t+'">'+t+'</button>';}).join("")+'</div>'+
+ body+'<p class="foot">এটি ডেমো — বদলগুলো আসল হিসাবে যাবে না। <a href="/demo">অন্য ডেমো দেখুন</a></p></section>';
+ app.querySelectorAll("[data-tab]").forEach(function(b){b.addEventListener("click",function(){panel(role,b.dataset.tab);});});
+ app.querySelectorAll("[data-att]").forEach(function(b){b.addEventListener("click",function(){
+  var s=state.students.find(function(x){return x.id==b.dataset.att;});s.present=!s.present;save(state);panel(role,tab);});});
+ app.querySelectorAll("[data-pay]").forEach(function(b){b.addEventListener("click",function(){
+  var s=state.students.find(function(x){return x.id==b.dataset.pay;});
+  for(var i=s.due.length-1;i>=0;i--){if(s.due[i].amt>0){s.due[i].amt=0;break;}}
+  save(state);panel(role,tab);});});
+ app.querySelectorAll("[data-call]").forEach(function(b){b.addEventListener("click",function(){startCall(b.dataset.call);});});
+ var nf=document.getElementById("nf");
+ if(nf)nf.addEventListener("submit",function(e){e.preventDefault();
+  state.notices.unshift({t:e.target.elements.t.value.trim(),d:e.target.elements.d.value.trim()||"—",when:"এইমাত্র"});
+  save(state);panel(role,tab);});
+ document.getElementById("reset").addEventListener("click",function(){
+  state=seed();save(state);panel(role,tab);});
+ document.getElementById("logout").addEventListener("click",function(){
+  try{sessionStorage.removeItem("pa_demo_auth_"+role);}catch(e){}login(role);});
+}
+/* ---- demo call ---- */
+var ringTimer=null,callTimer=null,seconds=0,audioCtx=null,muted=false;
+function beep(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+ var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+ o.frequency.value=440;g.gain.value=muted?0:0.06;o.connect(g);g.connect(audioCtx.destination);
+ o.start();setTimeout(function(){o.stop();},700);}catch(e){}}
+function startCall(name){
+ document.getElementById("call-name").textContent=name;
+ document.getElementById("call-sub").textContent="নমুনা প্রতিষ্ঠান থেকে কল (ডেমো)";
+ var st=document.getElementById("call-state");st.textContent="কল যাচ্ছে… ring বাজছে";
+ document.getElementById("call-answer").hidden=false;
+ document.getElementById("call-mute").hidden=true;muted=false;
+ document.getElementById("call-modal").classList.add("open");
+ beep();ringTimer=setInterval(beep,1600);
+}
+function endCall(){
+ clearInterval(ringTimer);clearInterval(callTimer);ringTimer=callTimer=null;
+ document.getElementById("call-modal").classList.remove("open");
+}
+document.getElementById("call-answer").addEventListener("click",function(){
+ clearInterval(ringTimer);ringTimer=null;seconds=0;
+ this.hidden=true;document.getElementById("call-mute").hidden=false;
+ var st=document.getElementById("call-state");st.textContent="কথা চলছে · ০০:০০";
+ callTimer=setInterval(function(){seconds++;
+  var m=String(Math.floor(seconds/60)).padStart(2,"0"),s=String(seconds%60).padStart(2,"0");
+  st.textContent="কথা চলছে · "+m+":"+s;},1000);
+});
+document.getElementById("call-mute").addEventListener("click",function(){
+ muted=!muted;this.textContent=muted?"মিউট বন্ধ করুন":"মিউট";});
+document.getElementById("call-end").addEventListener("click",endCall);
+var role=roleFromPath();
+if(!role)landing();
+else{var authed=false;try{authed=sessionStorage.getItem("pa_demo_auth_"+role)==="1";}catch(e){}
+ if(authed)panel(role);else login(role);}
+</script></body></html>
