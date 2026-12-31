@@ -171,6 +171,7 @@ footer p{font-size:14.5px}
 </style>
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="shortcut icon" href="/favicon.ico"></head>
 <body>
+<div role="note" style="position:sticky;top:0;z-index:9999;background:#7c2d12;color:#fff;text-align:center;padding:10px 14px;font:600 15px/1.5 'Hind Siliguri',sans-serif">নমুনা প্রতিষ্ঠান — এটি শুধু নমুনা পেজ, আসল প্রতিষ্ঠান নয়। এখানে দেওয়া তথ্য বা ফর্ম কোথাও জমা হয় না, এখান থেকে দানও পাঠানো যাবে না।</div>
 
 <aside class="sidebar" id="sidebar">
   <div class="logo">
@@ -315,8 +316,7 @@ footer p{font-size:14.5px}
         </div>
         <div class="bkash-box">
           <div class="lbl" id="bkashLabel">যাকাত — বিকাশ (পার্সোনাল)</div>
-          <div class="num">০১৭১২-৩৪৫৬৭৮</div>
-          <button onclick="copyNum(this)">নম্বর কপি করুন</button>
+          <div class="num">নমুনা পেজ — দান পাঠানো যাবে না</div>
         </div>
       </div>
     </div>
@@ -340,7 +340,7 @@ footer p{font-size:14.5px}
           <label>বার্তা</label>
           <textarea required placeholder="আপনার বার্তা লিখুন"></textarea>
           <button class="btn btn-navy" type="submit">বার্তা পাঠান</button>
-          <div class="form-msg" id="contactMsg">ধন্যবাদ! আপনার বার্তা পৌঁছেছে, আমরা শীঘ্রই যোগাযোগ করব।</div>
+          <div class="form-msg" id="contactMsg">নমুনা পেজ — আসলে কিছু জমা হয়নি। ধন্যবাদ! আপনার বার্তা পৌঁছেছে, আমরা শীঘ্রই যোগাযোগ করব।</div>
         </form>
       </div>
     </div>
@@ -399,7 +399,7 @@ document.querySelectorAll('.side-menu a').forEach(function(a){a.addEventListener
 function submitAdmission(e){e.preventDefault();
   var n=document.getElementById('admName').value.trim();
   var m=document.getElementById('admMsg');
-  m.textContent='ধন্যবাদ! '+n+'-এর ভর্তি আবেদন জমা হয়েছে। অফিস থেকে শীঘ্রই ফোন করা হবে।';
+  m.textContent='নমুনা পেজ — আসলে কিছু জমা হয়নি। ধন্যবাদ! '+n+'-এর ভর্তি আবেদন জমা হয়েছে। অফিস থেকে শীঘ্রই ফোন করা হবে।';
   m.style.display='block';e.target.reset();return false}
 function submitLogin(e){e.preventDefault();
   var m=document.getElementById('loginMsg');
@@ -413,7 +413,7 @@ function pickDonate(kind){
   document.getElementById('optSadaqah').classList.toggle('sel',kind!=='যাকাত');
 }
 function copyNum(btn){
-  if(navigator.clipboard)navigator.clipboard.writeText('01712345678');
+  if(navigator.clipboard)navigator.clipboard.writeText('');
   btn.textContent='কপি হয়েছে';
   setTimeout(function(){btn.textContent='নম্বর কপি করুন'},1800);
 }
@@ -431,5 +431,5 @@ function copyNum(btn){
   document.getElementById('year').textContent=bn(now.getFullYear());
 })();
 </script>
-<script src="/lang-dict.js?v=6"></script><script src="/lang.js?v=2"></script></body>
+<script src="/lang-dict.js?v=20261231-step72"></script><script src="/lang.js?v=2"></script></body>
 </html>

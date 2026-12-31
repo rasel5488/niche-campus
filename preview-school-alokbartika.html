@@ -143,6 +143,7 @@ footer{margin-top:72px;background:var(--indigo-d);color:#c9cbe4}
 </style>
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="shortcut icon" href="/favicon.ico"></head>
 <body>
+<div role="note" style="position:sticky;top:0;z-index:9999;background:#7c2d12;color:#fff;text-align:center;padding:10px 14px;font:600 15px/1.5 'Hind Siliguri',sans-serif">নমুনা প্রতিষ্ঠান — এটি শুধু নমুনা পেজ, আসল প্রতিষ্ঠান নয়। এখানে দেওয়া তথ্য বা ফর্ম কোথাও জমা হয় না, এখান থেকে দানও পাঠানো যাবে না।</div>
 
 <header>
   <div class="wrap hbar">
@@ -336,7 +337,7 @@ document.getElementById('admForm').addEventListener('submit',function(e){
   var mob=document.getElementById('gmob').value.trim();
   if(!name||!g){show('admMsg','অনুগ্রহ করে শিক্ষার্থী ও অভিভাবকের নাম লিখুন।',false);return;}
   if(!validMobile(mob)){show('admMsg','সঠিক ১১ অঙ্কের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।',false);return;}
-  show('admMsg','ধন্যবাদ! '+name+'-এর ভর্তির আবেদন জমা হয়েছে। বিদ্যালয় অফিস থেকে শীঘ্রই ফোনে যোগাযোগ করা হবে।',true);
+  show('admMsg','নমুনা পেজ — আসলে কিছু জমা হয়নি। ধন্যবাদ! '+name+'-এর ভর্তির আবেদন জমা হয়েছে। বিদ্যালয় অফিস থেকে শীঘ্রই ফোনে যোগাযোগ করা হবে।',true);
   this.reset();
 });
 document.getElementById('accForm').addEventListener('submit',function(e){
@@ -354,9 +355,9 @@ document.getElementById('conForm').addEventListener('submit',function(e){
   var txt=document.getElementById('ctext').value.trim();
   if(!name||!txt){show('conMsg','অনুগ্রহ করে নাম ও বার্তা লিখুন।',false);return;}
   if(!validMobile(mob)){show('conMsg','সঠিক ১১ অঙ্কের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।',false);return;}
-  show('conMsg','ধন্যবাদ! আপনার বার্তা পৌঁছেছে, আমরা শীঘ্রই যোগাযোগ করব।',true);
+  show('conMsg','নমুনা পেজ — আসলে কিছু জমা হয়নি। ধন্যবাদ! আপনার বার্তা পৌঁছেছে, আমরা শীঘ্রই যোগাযোগ করব।',true);
   this.reset();
 });
 </script>
-<script src="/lang-dict.js?v=6"></script><script src="/lang.js?v=2"></script></body>
+<script src="/lang-dict.js?v=20261231-step72"></script><script src="/lang.js?v=2"></script></body>
 </html>

@@ -167,6 +167,7 @@ footer a:hover{color:#fff}
 </style>
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="shortcut icon" href="/favicon.ico"></head>
 <body>
+<div role="note" style="position:sticky;top:0;z-index:9999;background:#7c2d12;color:#fff;text-align:center;padding:10px 14px;font:600 15px/1.5 'Hind Siliguri',sans-serif">নমুনা প্রতিষ্ঠান — এটি শুধু নমুনা পেজ, আসল প্রতিষ্ঠান নয়। এখানে দেওয়া তথ্য বা ফর্ম কোথাও জমা হয় না, এখান থেকে দানও পাঠানো যাবে না।</div>
 
 <header class="topbar">
   <div class="wrap">
@@ -525,7 +526,7 @@ document.getElementById("admissionForm").addEventListener("submit", function (e)
   var mob = document.getElementById("guMobile").value.trim();
   if (!name || !cls || !gu) { showMsg("admissionMsg", false, "অনুগ্রহ করে শিক্ষার্থীর নাম, শ্রেণি ও অভিভাবকের নাম দিন।"); return; }
   if (!validMobile(mob)) { showMsg("admissionMsg", false, "সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01 দিয়ে শুরু)।"); return; }
-  showMsg("admissionMsg", true, "ধন্যবাদ! " + name + "-এর ভর্তির আবেদন জমা হয়েছে। বিদ্যালয় থেকে " + mob + " নম্বরে ফোন করে জানানো হবে।");
+  showMsg("admissionMsg", true, "নমুনা পেজ — আসলে কিছু জমা হয়নি। ধন্যবাদ! " + name + "-এর ভর্তির আবেদন জমা হয়েছে। বিদ্যালয় থেকে " + mob + " নম্বরে ফোন করে জানানো হবে।");
   e.target.reset();
 });
 document.getElementById("loginForm").addEventListener("submit", function (e) {
@@ -543,9 +544,9 @@ document.getElementById("contactForm").addEventListener("submit", function (e) {
   var msg = document.getElementById("ctMsg").value.trim();
   if (!name || !msg) { showMsg("contactMsg", false, "অনুগ্রহ করে নাম ও বার্তা লিখুন।"); return; }
   if (!validMobile(mob)) { showMsg("contactMsg", false, "সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01 দিয়ে শুরু)।"); return; }
-  showMsg("contactMsg", true, "ধন্যবাদ, " + name + "! আপনার বার্তা পৌঁছেছে, আমরা শীঘ্রই যোগাযোগ করব।");
+  showMsg("contactMsg", true, "নমুনা পেজ — আসলে কিছু জমা হয়নি। ধন্যবাদ, " + name + "! আপনার বার্তা পৌঁছেছে, আমরা শীঘ্রই যোগাযোগ করব।");
   e.target.reset();
 });
 </script>
-<script src="/lang-dict.js?v=6"></script><script src="/lang.js?v=2"></script></body>
+<script src="/lang-dict.js?v=20261231-step72"></script><script src="/lang.js?v=2"></script></body>
 </html>

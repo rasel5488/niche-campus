@@ -230,6 +230,7 @@ footer a:hover{color:#fff}
 </style>
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="shortcut icon" href="/favicon.ico"></head>
 <body>
+<div role="note" style="position:sticky;top:0;z-index:9999;background:#7c2d12;color:#fff;text-align:center;padding:10px 14px;font:600 15px/1.5 'Hind Siliguri',sans-serif">নমুনা প্রতিষ্ঠান — এটি শুধু নমুনা পেজ, আসল প্রতিষ্ঠান নয়। এখানে দেওয়া তথ্য বা ফর্ম কোথাও জমা হয় না, এখান থেকে দানও পাঠানো যাবে না।</div>
 
 
 <header><div class="head">
@@ -363,8 +364,7 @@ footer a:hover{color:#fff}
     <button type="button" class="donate-card sel" data-donate="যাকাত"><h3>যাকাত</h3><p>যাকাতের অর্থ শরীয়তসম্মত খাতে, এতিম ও গরিব শিক্ষার্থীদের জন্য ব্যয় করা হয়।</p><span class="sel-tag">নির্বাচিত — নিচের নম্বরে পাঠান</span></button>
     <button type="button" class="donate-card" data-donate="সদকা / লিল্লাহ"><h3>সদকা / লিল্লাহ</h3><p>সদকার অর্থ মাদ্রাসার উন্নয়ন, শিক্ষা উপকরণ ও সাধারণ খাতে ব্যয় করা হয়।</p><span class="sel-tag">নির্বাচিত — নিচের নম্বরে পাঠান</span></button>
   </div>
-  <div class="bkash"><div><small><span id="donate-kind">যাকাত</span> পাঠান বিকাশে (পার্সোনাল)</small><span class="num" id="bkash-num">০১৭১২-৩৪৫৬৭৮</span></div>
-  <button type="button" class="copy-btn" id="copy-bkash">নম্বর কপি করুন</button></div>
+  <div class="bkash"><div><small><span id="donate-kind">যাকাত</span> পাঠান বিকাশে (পার্সোনাল)</small><span class="num" id="bkash-num">নমুনা পেজ — দান পাঠানো যাবে না</span></div></div>
 </section>
 
 <section class="block" id="contact">
@@ -490,7 +490,7 @@ document.getElementById('burger').addEventListener('click',function(){
     var phone=document.getElementById('a-phone').value.trim();
     if(!student||!dept||!guardian){showMsg('admission-msg','অনুগ্রহ করে সব তথ্য পূরণ করুন।');return;}
     if(!validPhone(phone)){showMsg('admission-msg','সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01 দিয়ে শুরু)।');return;}
-    showMsg('admission-msg','ধন্যবাদ! '+student+'-এর ভর্তি আবেদন ('+dept+') গ্রহণ করা হয়েছে। মাদ্রাসা অফিস থেকে '+bn(phone)+' নম্বরে যোগাযোগ করা হবে।');
+    showMsg('admission-msg','নমুনা পেজ — আসলে কিছু জমা হয়নি। ধন্যবাদ! '+student+'-এর ভর্তি আবেদন ('+dept+') গ্রহণ করা হয়েছে। মাদ্রাসা অফিস থেকে '+bn(phone)+' নম্বরে যোগাযোগ করা হবে।');
     ev.target.reset();
   });
   // অভিভাবক লগইন
@@ -500,7 +500,7 @@ document.getElementById('burger').addEventListener('click',function(){
     var pin=document.getElementById('ac-pin').value.trim();
     if(!validPhone(phone)){showMsg('account-msg','সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01 দিয়ে শুরু)।');return;}
     if(pin.length<4){showMsg('account-msg','কমপক্ষে ৪ সংখ্যার পিন দিন।');return;}
-    showMsg('account-msg','ধন্যবাদ! আপনার অ্যাকাউন্টে প্রবেশের অনুরোধ গ্রহণ করা হয়েছে।');
+    showMsg('account-msg','নমুনা পেজ — আসলে কিছু জমা হয়নি। ধন্যবাদ! আপনার অ্যাকাউন্টে প্রবেশের অনুরোধ গ্রহণ করা হয়েছে।');
     ev.target.reset();
   });
   // যোগাযোগ ফর্ম
@@ -511,7 +511,7 @@ document.getElementById('burger').addEventListener('click',function(){
     var msg=document.getElementById('c-msg').value.trim();
     if(!name||!msg){showMsg('contact-msg','অনুগ্রহ করে নাম ও বার্তা লিখুন।');return;}
     if(!validPhone(phone)){showMsg('contact-msg','সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন (01 দিয়ে শুরু)।');return;}
-    showMsg('contact-msg','ধন্যবাদ, '+name+'! আপনার বার্তা পৌঁছেছে, আমরা শীঘ্রই যোগাযোগ করব।');
+    showMsg('contact-msg','নমুনা পেজ — আসলে কিছু জমা হয়নি। ধন্যবাদ, '+name+'! আপনার বার্তা পৌঁছেছে, আমরা শীঘ্রই যোগাযোগ করব।');
     ev.target.reset();
   });
   // দানের ধরন বাছাই
@@ -523,14 +523,14 @@ document.getElementById('burger').addEventListener('click',function(){
     });
   });
   // বিকাশ নম্বর কপি
-  document.getElementById('copy-bkash').addEventListener('click',function(){
+  var _cb=document.getElementById('copy-bkash');if(_cb)_cb.addEventListener('click',function(){
     var btn=this;
     function done(){btn.textContent='কপি হয়েছে';setTimeout(function(){btn.textContent='নম্বর কপি করুন';},2000);}
     if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText('01712345678').then(done).catch(done);
+      navigator.clipboard.writeText('').then(done).catch(done);
     }else{done();}
   });
 })();
 </script>
-<script src="/lang-dict.js?v=6"></script><script src="/lang.js?v=2"></script></body>
+<script src="/lang-dict.js?v=20261231-step72"></script><script src="/lang.js?v=2"></script></body>
 </html>

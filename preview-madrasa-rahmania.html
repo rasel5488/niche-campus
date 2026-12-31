@@ -168,6 +168,7 @@ footer a:hover{opacity:1;text-decoration:underline}
 </style>
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="shortcut icon" href="/favicon.ico"></head>
 <body>
+<div role="note" style="position:sticky;top:0;z-index:9999;background:#7c2d12;color:#fff;text-align:center;padding:10px 14px;font:600 15px/1.5 'Hind Siliguri',sans-serif">নমুনা প্রতিষ্ঠান — এটি শুধু নমুনা পেজ, আসল প্রতিষ্ঠান নয়। এখানে দেওয়া তথ্য বা ফর্ম কোথাও জমা হয় না, এখান থেকে দানও পাঠানো যাবে না।</div>
 
 <header>
   <div class="hd">
@@ -278,8 +279,7 @@ footer a:hover{opacity:1;text-decoration:underline}
       <button class="dopt" data-fund="সদকা / লিল্লাহ"><h3>সদকা / লিল্লাহ</h3><p>মাদ্রাসার উন্নয়ন, খাবার ও সাধারণ খাতে ব্যয় হয়।</p></button>
       <div class="bkash">
         <span id="fundName">যাকাতের জন্য বিকাশ (পার্সোনাল)</span>
-        <span class="num">০১৭১২-৩৪৫৬৭৮</span>
-        <button class="btn" id="copyBtn">নম্বর কপি করুন</button>
+        <span class="num">নমুনা পেজ — দান পাঠানো যাবে না</span>
         <p>টাকা পাঠিয়ে অফিসে ফোন করে রসিদ সংগ্রহ করুন।</p>
       </div>
     </div>
@@ -363,18 +363,18 @@ const validPhone=p=>/^01[0-9]{9}$/.test(p.replace(/[\s-]/g,''));
 function show(id,txt){const m=$(id);m.textContent=txt;m.classList.add('show');}
 $('#admissionForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
   if(!validPhone(f.get('phone'))){show('#admissionMsg','সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।');return;}
-  show('#admissionMsg','ধন্যবাদ! '+f.get('sname')+'-এর ভর্তি আবেদন পৌঁছেছে। অফিস থেকে শীঘ্রই ফোন করা হবে।');e.target.reset();};
+  show('#admissionMsg','নমুনা পেজ — আসলে কিছু জমা হয়নি। ধন্যবাদ! '+f.get('sname')+'-এর ভর্তি আবেদন পৌঁছেছে। অফিস থেকে শীঘ্রই ফোন করা হবে।');e.target.reset();};
 $('#accountForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
   if(!validPhone(f.get('phone'))){show('#accountMsg','সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।');return;}
   show('#accountMsg','এটি নমুনা প্রতিষ্ঠান, এখানে আসল লগইন হয় না।');};
 $('#contactForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
   if(!validPhone(f.get('phone'))){show('#contactMsg','সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।');return;}
-  show('#contactMsg','ধন্যবাদ! আপনার বার্তা পৌঁছেছে।');e.target.reset();};
+  show('#contactMsg','নমুনা পেজ — আসলে কিছু জমা হয়নি। ধন্যবাদ! আপনার বার্তা পৌঁছেছে।');e.target.reset();};
 $$('.dopt').forEach(b=>b.onclick=()=>{$$('.dopt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
   $('#fundName').textContent=b.dataset.fund+'-এর জন্য বিকাশ (পার্সোনাল)';});
-$('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText('01712345678');$('#copyBtn').textContent='কপি হয়েছে';}
-  catch(e){$('#copyBtn').textContent='০১৭১২-৩৪৫৬৭৮';}
-  setTimeout(()=>$('#copyBtn').textContent='নম্বর কপি করুন',2200);};
+var _cb2=$('#copyBtn');if(_cb2)_cb2.onclick=async()=>{try{await navigator.clipboard.writeText('');$('#copyBtn').textContent='কপি হয়েছে';}
+  catch(e){$('#copyBtn').textContent='নমুনা পেজ';}
+  setTimeout(()=>{var b=$('#copyBtn');if(b)b.textContent='নমুনা পেজ';},2200);};
 </script>
-<script src="/lang-dict.js?v=6"></script><script src="/lang.js?v=2"></script></body>
+<script src="/lang-dict.js?v=20261231-step72"></script><script src="/lang.js?v=2"></script></body>
 </html>

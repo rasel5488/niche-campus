@@ -236,7 +236,7 @@
   window.PathAngonApp = { initPage: initPageContent };
   initPageContent();
 
-  // এআই সাপোর্ট চ্যাট
+  // পাঠাঙ্গন সহকারী চ্যাট
   var btn = document.getElementById("support-btn");
   var panel = document.getElementById("chat-panel");
   if (!btn || !panel) return;
@@ -406,7 +406,7 @@
           history = history.slice(-8);
           saveChat();
         } else if (res.data && res.data.error === "not_configured") {
-          addMsg("দুঃখিত, এআই সাপোর্ট এখনো চালু করা হয়নি। অনুগ্রহ করে যোগাযোগ ফর্মে তথ্য দিন, আমরা ফোন করে জানাব।", "bot");
+          addMsg("দুঃখিত, পাঠাঙ্গন সহকারী এখনো চালু করা হয়নি। অনুগ্রহ করে যোগাযোগ ফর্মে তথ্য দিন, আমরা ফোন করে জানাব।", "bot");
         } else {
           addMsg("দুঃখিত, এখন উত্তর দেওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন, অথবা যোগাযোগ ফর্মে তথ্য দিন।", "bot");
         }
