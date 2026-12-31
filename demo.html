@@ -1,240 +1,1536 @@
-<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ডেমো — পাঠাঙ্গন</title><meta name="robots" content="noindex, follow"><meta name="theme-color" content="#0D6E5C"><link rel="icon" type="image/png" href="/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ডেমো — পাঠাঙ্গন</title>
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#0D6E5C">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/css/app.css?v=20261230-perf1">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Hind Siliguri",sans-serif;background:#F8FAFC;color:#0F172A;line-height:1.6}
-a{color:#0D6E5C;text-decoration:none;font-weight:600}.wrap{max-width:980px;margin:0 auto;padding:0 18px}
-.banner{background:#FFFBEB;border-bottom:1px solid #FDE68A;color:#92400E;text-align:center;padding:9px 14px;font-weight:600;font-size:.95rem}
-.top{background:#fff;border-bottom:1px solid #E2E8F0}.top-in{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px}.brand img{width:44px;height:40px;object-fit:contain}.brand b{font-size:1.15rem}.brand small{display:block;color:#475569;line-height:1.2}
-.btn{display:inline-block;padding:11px 22px;border-radius:11px;font-weight:700;border:1px solid transparent;cursor:pointer;font-family:inherit;font-size:1rem;background:#0D6E5C;color:#fff}
-.btn:hover{background:#095245}.btn-ghost{background:#fff;border-color:#E2E8F0;color:#0F172A}.btn-ghost:hover{border-color:#0D6E5C;color:#0D6E5C}
-.btn-amber{background:#D97706}.btn-amber:hover{background:#B45309}.btn-sm{padding:7px 14px;font-size:.92rem}.btn-block{width:100%}
-.hero{padding:44px 0 10px;text-align:center}.hero h1{font-size:2rem;margin-bottom:8px}.hero p{color:#475569;max-width:620px;margin:0 auto}
-.cred{display:inline-block;background:#F0FDFA;border:1px solid #99F6E4;border-radius:12px;padding:10px 20px;margin:20px 0 6px;font-size:1.05rem}
-.cred b{letter-spacing:.5px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;padding:26px 0 50px}
-.card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:26px;box-shadow:0 8px 24px rgba(15,23,42,.05)}
-.card h2{font-size:1.3rem;margin-bottom:6px}.card p{color:#475569;margin-bottom:18px}
-.login{max-width:420px;margin:40px auto 60px;background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:30px;box-shadow:0 10px 30px rgba(15,23,42,.07)}
-.login h1{font-size:1.5rem;margin-bottom:4px}.login .sub{color:#475569;margin-bottom:18px}
-label{display:block;font-weight:600;margin-bottom:14px}input,textarea{width:100%;margin-top:5px;padding:11px 13px;border:1px solid #CBD5E1;border-radius:10px;font-family:inherit;font-size:1rem;background:#fff;color:#0F172A}
-input:focus,textarea:focus{outline:2px solid #0D6E5C;outline-offset:1px;border-color:#0D6E5C}
-.msg{min-height:1.5em;color:#B91C1C;font-weight:600}.ok{color:#0D6E5C}
-.panel{padding:24px 0 60px}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.panel-head h1{font-size:1.55rem}.panel-head p{color:#475569}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tabs button{padding:9px 18px;border-radius:999px;border:1px solid #E2E8F0;background:#fff;font-family:inherit;font-weight:700;cursor:pointer;color:#475569}
-.tabs button[aria-selected="true"]{background:#0D6E5C;color:#fff;border-color:#0D6E5C}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:18px}
-.stat{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:20px}.stat small{color:#475569;font-weight:600}.stat b{display:block;font-size:1.7rem;color:#0D6E5C}
-.box{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:22px;margin-bottom:18px}.box h2{font-size:1.2rem;margin-bottom:12px}
-table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1px solid #E2E8F0;text-align:left;vertical-align:middle}th{color:#475569;font-size:.92rem}
-.badge{display:inline-block;padding:2px 11px;border-radius:999px;font-size:.85rem;font-weight:700}.b-ok{background:#F0FDFA;color:#0D6E5C}.b-due{background:#FFFBEB;color:#92400E}.b-abs{background:#FEF2F2;color:#B91C1C}
-.tgl{padding:6px 14px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;font-family:inherit;font-weight:700;cursor:pointer}
-.tgl.on{background:#0D6E5C;color:#fff;border-color:#0D6E5C}.tgl.off{background:#B91C1C;color:#fff;border-color:#B91C1C}
-.notice{border-left:4px solid #0D6E5C;background:#F0FDFA;border-radius:8px;padding:12px 16px;margin-bottom:12px}.notice small{color:#475569}
-.call-modal{position:fixed;inset:0;background:rgba(15,23,42,.72);display:none;align-items:center;justify-content:center;z-index:90;padding:18px}
-.call-modal.open{display:flex}.call-card{background:#0F172A;color:#fff;border-radius:24px;padding:36px 30px;text-align:center;max-width:360px;width:100%}
-.call-card img{width:74px;height:66px;object-fit:contain;background:#fff;border-radius:16px;padding:8px}
-.call-card h2{margin:14px 0 2px}.call-card p{color:#CBD5E1}.call-timer{font-size:1.4rem;font-weight:700;margin:10px 0 20px}
-.call-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.call-btns button{padding:12px 22px;border-radius:999px;border:0;font-family:inherit;font-weight:700;cursor:pointer;font-size:1rem}
-.c-answer{background:#16A34A;color:#fff}.c-end{background:#DC2626;color:#fff}.c-mute{background:#334155;color:#fff}
-.foot{text-align:center;color:#475569;padding:0 0 36px;font-size:.94rem}
-@media(max-width:560px){.hero h1{font-size:1.6rem}th,td{padding:8px 5px;font-size:.94rem}}
-</style></head><body>
-<div class="banner">এটি নমুনা প্রতিষ্ঠানের ডেমো — এখানকার তথ্য আসল নয়, বদলালে আসল হিসাবে যাবে না।</div>
-<header class="top"><div class="wrap top-in">
-<a class="brand" href="/demo"><img src="/images/logo.png" alt="পাঠাঙ্গন লোগো"><span><b>পাঠাঙ্গন ডেমো</b><small>নমুনা প্রতিষ্ঠান</small></span></a>
-<nav><a href="/">মূল ওয়েবসাইট</a></nav>
-</div></header>
-<main class="wrap" id="app"></main>
-<div class="call-modal" id="call-modal" role="dialog" aria-modal="true" aria-label="ডেমো কল">
-<div class="call-card"><img src="/images/logo.png" alt="">
-<h2 id="call-name">অভিভাবক</h2><p id="call-sub">নমুনা প্রতিষ্ঠান</p>
-<div class="call-timer" id="call-state">কল যাচ্ছে…</div>
-<div class="call-btns">
-<button class="c-answer" id="call-answer">ধরুন (ডেমো)</button>
-<button class="c-mute" id="call-mute" hidden>মিউট</button>
-<button class="c-end" id="call-end">কল শেষ</button>
-</div><p style="margin-top:16px;font-size:.9rem">এটি ডেমো কল — আসল কারো ফোনে কল যাচ্ছে না।</p></div></div>
+  /* ডেমো ব্যানার — আসল প্যানেলের উপরে শুধু এই ফালিটা বাড়তি */
+  #pa-demo-bar{position:fixed;top:0;left:0;right:0;z-index:9999;
+    background:#FFFBEB;border-bottom:1px solid #FDE68A;color:#92400E;
+    font-family:"Hind Siliguri",sans-serif;font-size:.92rem;font-weight:600;
+    display:flex;align-items:center;justify-content:center;gap:14px;
+    flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:7px 12px;text-align:center;scrollbar-width:none}
+  #pa-demo-bar a{color:#92400E;text-decoration:underline}
+  #pa-demo-bar button{font-family:inherit;font-weight:700;cursor:pointer;
+    border:1px solid #F59E0B;background:#fff;color:#92400E;
+    border-radius:999px;padding:2px 14px}
+  body{padding-top:38px}
+  
+</style>
+</head>
+<body>
+<div id="pa-demo-bar">
+  <span>নমুনা প্রতিষ্ঠানের ডেমো — তথ্য আসল নয়, বদলালে আসল হিসাবে যাবে না।</span>
+  <span>লগইন: <b dir="ltr">01606446847</b> · PIN: <b>123456</b></span>
+  <span><a href="/demo/admin">অ্যাডমিন</a> · <a href="/demo/teacher">শিক্ষক</a> ·
+    <a href="/demo/guardian">অভিভাবক</a></span>
+  <button type="button" id="pa-demo-reset">ডেমো রিসেট</button>
+</div>
+<div id="app"><div class="spinner">লোড হচ্ছে…</div></div>
 <script>
 "use strict";
-var DEMO_NUMBER="01606446847", DEMO_PIN="123456";
-var ROLES={admin:{bn:"অ্যাডমিন",who:"মুহতামিম (ডেমো)"},teacher:{bn:"শিক্ষক",who:"শিক্ষক (ডেমো)"},guardian:{bn:"অভিভাবক",who:"অভিভাবক (ডেমো)"}};
-function seed(){return {ts:Date.now(),
- students:[
-  {id:1,name:"আব্দুল্লাহ",roll:1,cls:"হিফজ বিভাগ",guardian:"মো. করিম উদ্দিন",present:true,fee:800,due:[{m:"ডিসেম্বর",amt:0},{m:"জানুয়ারি (চলতি মাস)",amt:800}]},
-  {id:2,name:"মুহাম্মদ ইয়াসিন",roll:2,cls:"হিফজ বিভাগ",guardian:"মো. সেলিম রেজা",present:true,fee:800,due:[{m:"ডিসেম্বর",amt:800},{m:"জানুয়ারি (চলতি মাস)",amt:800}]},
-  {id:3,name:"ফাতিমা",roll:3,cls:"নূরানী বিভাগ",guardian:"মোছা. রহিমা বেগম",present:false,fee:600,due:[{m:"জানুয়ারি (চলতি মাস)",amt:600}]},
-  {id:4,name:"উমর ফারুক",roll:4,cls:"কিতাব বিভাগ",guardian:"মো. জসিম উদ্দিন",present:true,fee:1000,due:[{m:"জানুয়ারি (চলতি মাস)",amt:0}]},
-  {id:5,name:"আয়েশা সিদ্দিকা",roll:5,cls:"নূরানী বিভাগ",guardian:"মো. হাবিবুর রহমান",present:true,fee:600,due:[{m:"জানুয়ারি (চলতি মাস)",amt:300}]},
-  {id:6,name:"হাসান",roll:6,cls:"কিতাব বিভাগ",guardian:"মো. নুরুল ইসলাম",present:true,fee:1000,due:[{m:"ডিসেম্বর",amt:1000},{m:"জানুয়ারি (চলতি মাস)",amt:1000}]}
- ],
- notices:[{t:"আগামী শুক্রবার অভিভাবক সভা",d:"সকাল ১০টায় প্রতিষ্ঠান প্রাঙ্গণে সভা হবে।",when:"আজ"},
-          {t:"বার্ষিক পরীক্ষার রুটিন প্রকাশ",d:"রুটিন অফিস থেকে সংগ্রহ করা যাবে।",when:"গতকাল"}],
- diary:[{s:"কুরআন",t:"সূরা আল-মুলক ১–১০ আয়াত মুখস্থ।"},{s:"গণিত",t:"পৃষ্ঠা ৪২-এর অঙ্কগুলো বাড়ির কাজ।"}],
- results:[{s:"কুরআন",m:92},{s:"আরবি",m:88},{s:"বাংলা",m:85},{s:"গণিত",m:79},{s:"ইংরেজি",m:81}]
-};}
-function load(){try{var s=JSON.parse(sessionStorage.getItem("pa_demo_state")||"null");
- if(!s||Date.now()-s.ts>30*60*1000){s=seed();save(s);}return s;}catch(e){return seed();}}
-function save(s){try{sessionStorage.setItem("pa_demo_state",JSON.stringify(s));}catch(e){}}
-var state=load();
-function esc(x){return String(x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function taka(n){return "৳"+Number(n).toLocaleString("bn-BD");}
-function dueTotal(st){return st.due.reduce(function(a,d){return a+d.amt;},0);}
-var app=document.getElementById("app");
-function roleFromPath(){var m=location.pathname.match(/^\/demo\/(admin|teacher|guardian)\/?$/);
- if(m)return m[1];var q=new URLSearchParams(location.search).get("role");
- return ROLES[q]?q:null;}
-function landing(){
- app.innerHTML='<section class="hero"><h1>পাঠাঙ্গন ডেমো দেখুন</h1>'+
- '<p>নমুনা প্রতিষ্ঠান দিয়ে অ্যাডমিন, শিক্ষক আর অভিভাবক—তিন প্যানেলই ঘুরে দেখুন। হাজিরা, বেতন, নোটিশ আর কল—কিছু কাজ সত্যিই চলবে।</p>'+
- '<div class="cred">ডেমো লগইন নম্বর: <b>'+DEMO_NUMBER+'</b> &nbsp;·&nbsp; PIN: <b>'+DEMO_PIN+'</b></div></section>'+
- '<section class="cards">'+
- Object.keys(ROLES).map(function(r){var d={admin:"ছাত্র, হাজিরা, বেতনের হিসাব আর নোটিশ—পুরো প্রতিষ্ঠান এক জায়গা থেকে।",
-  teacher:"নিজের জামাতের হাজিরা, ডায়েরি আর অভিভাবককে কল।",
-  guardian:"সন্তানের হাজিরা, কোন মাসের কত বেতন বাকি, ফলাফল আর নোটিশ।"}[r];
-  return '<div class="card"><h2>'+ROLES[r].bn+' ডেমো</h2><p>'+d+'</p><a class="btn" href="/demo/'+r+'">'+ROLES[r].bn+' হিসেবে ঢুকুন</a></div>';}).join("")+
- '</section><p class="foot">ডেমোতে যা বদলাবেন তা শুধু এই ব্রাউজারেই থাকবে, কিছুক্ষণ পর নিজে থেকে আগের মতো হয়ে যাবে।</p>';
+/* ============================================================
+   পাঠাঙ্গন ডেমো — আসল প্যানেলের হুবহু code (/css/app.css,
+   /js/app.js) চলবে, শুধু তথ্য আসবে এই ফাইলের নমুনা state
+   থেকে। আসল backend/database-এ কোনো ডাক যাবে না:
+   window.API এখানেই বসানো, fetch-এর /api/* ডাকও আটকানো।
+   ============================================================ */
+var DEMO_NUMBER = "01606446847", DEMO_PIN = "123456";
+var demoRole = (location.pathname.match(/^\/demo\/(admin|teacher|guardian)\/?$/) || [])[1] || null;
+
+/* আসল প্যানেলের session (localStorage mm_admin/mm_guardian)
+   ডেমো ছোঁবে না — ওই key গুলো sessionStorage-এ ঘুরিয়ে দেওয়া। */
+(function () {
+  var origGet = Storage.prototype.getItem, origSet = Storage.prototype.setItem,
+      origRemove = Storage.prototype.removeItem;
+  function demoKey(k) {
+    return (k === "mm_admin" || k === "mm_guardian") ? "pa_demo_" + k : null;
+  }
+  Storage.prototype.getItem = function (k) {
+    var d = demoKey(k);
+    if (d && this === window.localStorage)
+      return origGet.call(window.sessionStorage, d);
+    return origGet.call(this, k);
+  };
+  Storage.prototype.setItem = function (k, v) {
+    var d = demoKey(k);
+    if (d && this === window.localStorage)
+      return origSet.call(window.sessionStorage, d, v);
+    return origSet.call(this, k, v);
+  };
+  Storage.prototype.removeItem = function (k) {
+    var d = demoKey(k);
+    if (d && this === window.localStorage)
+      return origRemove.call(window.sessionStorage, d);
+    return origRemove.call(this, k);
+  };
+})();
+
+window.APP_CONFIG = {
+  SUPABASE_URL: "https://demo.invalid",
+  SUPABASE_ANON_KEY: "demo",
+  MADRASA_SLUG: "demo",
+  paymentBkashNumber: DEMO_NUMBER
+};
+
+/* ---------- নমুনা তথ্য ---------- */
+var BN_MONTHS = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন",
+  "জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+function bnNum(n){return String(n).replace(/[0-9]/g,function(d){return "০১২৩৪৫৬৭৮৯"[d];});}
+function monthLabel(offset){
+  var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + (offset||0));
+  return BN_MONTHS[d.getMonth()] + " " + bnNum(d.getFullYear());
 }
-function login(role){
- app.innerHTML='<section class="login"><h1>'+ROLES[role].bn+' ডেমো লগইন</h1>'+
- '<p class="sub">নমুনা প্রতিষ্ঠান — ডেমো নম্বর ও PIN দিন</p>'+
- '<div class="cred" style="margin:0 0 18px">নম্বর: <b>'+DEMO_NUMBER+'</b> · PIN: <b>'+DEMO_PIN+'</b></div>'+
- '<form id="lf"><label>মোবাইল নম্বর<input name="num" inputmode="numeric" autocomplete="off" placeholder="'+DEMO_NUMBER+'"></label>'+
- '<label>PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"></label>'+
- '<p class="msg" id="lm" role="status"></p><button class="btn btn-block" type="submit">লগইন করুন</button></form>'+
- '<p style="margin-top:16px"><a href="/demo">← সব ডেমো</a></p></section>';
- document.getElementById("lf").addEventListener("submit",function(e){e.preventDefault();
-  var num=e.target.elements.num.value.replace(/[\s-]/g,""),pin=e.target.elements.pin.value.trim();
-  if(num===DEMO_NUMBER&&pin===DEMO_PIN){try{sessionStorage.setItem("pa_demo_auth_"+role,"1");}catch(err){}panel(role);}
-  else document.getElementById("lm").textContent="নম্বর বা PIN মেলেনি। উপরে দেওয়া ডেমো নম্বর ও PIN দিন।";});
+function iso(offsetDays){
+  var d = new Date(); d.setDate(d.getDate() + (offsetDays||0));
+  return d.toISOString().slice(0,10);
 }
-/* ---- working pieces ---- */
-function attendanceBox(canEdit){
- var rows=state.students.map(function(s){
-  return '<tr><td>'+s.roll+'</td><td><b>'+esc(s.name)+'</b><br><small>'+esc(s.cls)+'</small></td>'+
-  '<td>'+(s.present?'<span class="badge b-ok">উপস্থিত</span>':'<span class="badge b-abs">অনুপস্থিত</span>')+'</td>'+
-  (canEdit?'<td><button class="tgl '+(s.present?"on":"off")+'" data-att="'+s.id+'">'+(s.present?"উপস্থিত":"অনুপস্থিত")+'</button></td>':"")+'</tr>';}).join("");
- var p=state.students.filter(function(s){return s.present;}).length;
- return '<div class="box"><h2>আজকের হাজিরা</h2><p style="color:#475569;margin-bottom:10px">উপস্থিত '+p+' জন · অনুপস্থিত '+(state.students.length-p)+' জন'+(canEdit?" — বাটনে চাপ দিলে বদলে যাবে":"")+'</p>'+
- '<table><tr><th>রোল</th><th>ছাত্র</th><th>অবস্থা</th>'+(canEdit?"<th>বদলান</th>":"")+'</tr>'+rows+'</table></div>';
+function seed() {
+  var students = [
+    ["s1","আব্দুল্লাহ","মো. করিম উদ্দিন","c1","1",800],
+    ["s2","মুহাম্মদ ইয়াসিন","মো. সেলিম রেজা","c1","2",800],
+    ["s3","ফাতিমা","মোছা. রহিমা বেগম","c2","1",600],
+    ["s4","উমর ফারুক","মো. জসিম উদ্দিন","c3","1",1000],
+    ["s5","আয়েশা সিদ্দিকা","মো. হাবিবুর রহমান","c2","2",600],
+    ["s6","হাসান","মো. নুরুল ইসলাম","c3","2",1000],
+    ["s7","ইউসুফ","মো. আব্দুল হক","c1","3",800],
+    ["s8","মারিয়াম","মোছা. শাহানা বেগম","c2","3",600]
+  ].map(function (r, i) {
+    return { id:r[0], name:r[1], guardian_name:r[2], class_id:r[3],
+      roll_no:r[4], monthly_fee:r[5], student_code:"100"+(i+1),
+      guardian_mobile:"0171000000"+(i+1), father_name:r[2],
+      mother_name:"", date_of_birth:"2014-05-10", blood_group:"B+",
+      address:"নমুনা গ্রাম, নমুনা উপজেলা", admission_fee:1000,
+      has_pin:true, is_active:true, photo_data:null,
+      card_expiry:"2027-12-31",
+      present: i !== 2,
+      due_prev: [0,800,0,0,0,1000,0,600][i],
+      due_running: [800,800,600,0,300,1000,0,600][i] };
+  });
+  return {
+    ts: Date.now(), seq: 100,
+    settings: {
+      name:"নমুনা প্রতিষ্ঠান", slogan:"দ্বীনি ও আধুনিক শিক্ষার সমন্বয়",
+      phone:DEMO_NUMBER, email:"demo@pathangon.com", website:"",
+      bkash_number:DEMO_NUMBER, logo_data:null,
+      address:"নমুনা সড়ক, নমুনা উপজেলা, নমুনা জেলা",
+      about:"এটি পাঠাঙ্গনের নমুনা প্রতিষ্ঠান। এখানে সব তথ্য ডেমোর জন্য সাজানো।",
+      departments:"নূরানী বিভাগ\nহিফজ বিভাগ\nকিতাব বিভাগ",
+      admission_info:"ভর্তি চলছে। অফিসে যোগাযোগ করুন।",
+      opening_balance:5000, opening_zakat_balance:1000,
+      id_card_template:"green-wave", site_template:"madrasa-1",
+      hero_title:"", hero_text:"", hero_photo_data:null,
+      principal_name:"মাওলানা নমুনা হক", principal_designation:"মুহতামিম",
+      principal_message:"আসসালামু আলাইকুম। আমাদের প্রতিষ্ঠানে স্বাগতম।",
+      principal_photo_data:null, office_hours:"শনি–বৃহস্পতি সকাল ৯টা–বিকাল ৪টা",
+      facebook_url:"", youtube_url:"", map_url:"",
+      site_sections:{notices:true,principal:true,teachers:true,about:true,
+        departments:true,gallery:true,donation:true,contact:true}
+    },
+    classes:[
+      {id:"c1",name:"হিফজ বিভাগ",section:"ক"},
+      {id:"c2",name:"নূরানী বিভাগ",section:"ক"},
+      {id:"c3",name:"কিতাব বিভাগ",section:"ক"}],
+    students: students,
+    teachers:[
+      {id:"t1",name:"মাওলানা নমুনা হক",designation:"মুহতামিম",mobile:"01710000101",
+       joining_date:"2020-01-01",monthly_salary:25000,is_active:true,
+       photo_data:null,sort_order:1,has_login:true,last_paid_month:null,
+       class_ids:["c1","c2","c3"],class_names:["হিফজ বিভাগ","নূরানী বিভাগ","কিতাব বিভাগ"]},
+      {id:"t2",name:"হাফেজ আব্দুর রহমান",designation:"হিফজ শিক্ষক",mobile:"01710000102",
+       joining_date:"2021-06-01",monthly_salary:18000,is_active:true,
+       photo_data:null,sort_order:2,has_login:true,last_paid_month:null,
+       class_ids:["c1"],class_names:["হিফজ বিভাগ"]},
+      {id:"t3",name:"মোছা. ফারহানা আক্তার",designation:"নূরানী শিক্ষিকা",mobile:"01710000103",
+       joining_date:"2022-01-15",monthly_salary:15000,is_active:true,
+       photo_data:null,sort_order:3,has_login:false,last_paid_month:null,
+       class_ids:["c2"],class_names:["নূরানী বিভাগ"]}],
+    notices:[
+      {id:"n1",title:"আগামী শুক্রবার অভিভাবক সভা",
+       body:"সকাল ১০টায় প্রতিষ্ঠান প্রাঙ্গণে অভিভাবক সভা হবে। সবাইকে উপস্থিত থাকার অনুরোধ করা হলো।",
+       notice_date:iso(0),audience:"public",audience_teacher_id:null,
+       audience_class_id:null,audience_student_id:null,is_public:true},
+      {id:"n2",title:"বার্ষিক পরীক্ষার রুটিন প্রকাশ",
+       body:"বার্ষিক পরীক্ষার রুটিন অফিস থেকে সংগ্রহ করা যাবে।",
+       notice_date:iso(-1),audience:"public",audience_teacher_id:null,
+       audience_class_id:null,audience_student_id:null,is_public:true}],
+    applications:[
+      {id:"a1",student_name:"ইবরাহীম",father_name:"মো. রফিকুল ইসলাম",
+       class_label:"নূরানী বিভাগ (ক)",class_name:"নূরানী বিভাগ",
+       guardian_name:"মো. রফিকুল ইসলাম",guardian_mobile:"01710000201",
+       created_at:iso(-1)+"T10:00:00",photo_data:null,blood_group:"O+"},
+      {id:"a2",student_name:"খাদিজা",father_name:"মো. শফিকুল ইসলাম",
+       class_label:"হিফজ বিভাগ (ক)",class_name:"হিফজ বিভাগ",
+       guardian_name:"মো. শফিকুল ইসলাম",guardian_mobile:"01710000202",
+       created_at:iso(-2)+"T11:30:00",photo_data:null,blood_group:"A+"}],
+    payments:[
+      {id:"p1",student_id:"s4",paid_on:iso(-3),title:"মাসিক বেতন",amount:1000,
+       method:"bkash",receipt_no:"R-1001",is_event:false},
+      {id:"p2",student_id:"s1",paid_on:iso(-5),title:"মাসিক বেতন",amount:800,
+       method:"cash",receipt_no:"R-1002",is_event:false},
+      {id:"p3",student_id:"s7",paid_on:iso(-2),title:"মাসিক বেতন",amount:800,
+       method:"nagad",receipt_no:"R-1003",is_event:false}],
+    diary:[
+      {id:"d1",subject:"কুরআন",student_id:null,student_name:null,class_id:"c1",
+       class_name:"হিফজ বিভাগ",class_section:"ক",diary_date:iso(0),
+       teacher_name:"হাফেজ আব্দুর রহমান",homework:"সূরা আল-মুলক ১–১০ আয়াত মুখস্থ।",
+       note:"",comment_count:1,mine:true},
+      {id:"d2",subject:"গণিত",student_id:null,student_name:null,class_id:"c2",
+       class_name:"নূরানী বিভাগ",class_section:"ক",diary_date:iso(0),
+       teacher_name:"মোছা. ফারহানা আক্তার",homework:"পৃষ্ঠা ৪২-এর অঙ্কগুলো বাড়ির কাজ।",
+       note:"",comment_count:0,mine:false}],
+    diaryComments:{ d1:[{id:"dc1",body:"জাযাকাল্লাহু খাইরান, বাড়িতে পড়ানো হয়েছে।",
+      created_at:iso(0)+"T15:00:00",student_name:"আব্দুল্লাহ",
+      class_name:"হিফজ বিভাগ",guardian_name:"মো. করিম উদ্দিন"}] },
+    complaints:[
+      {id:"cp1",photo_data:null,student_name:"আব্দুল্লাহ",student_code:"1001",
+       roll_no:"1",class_name:"হিফজ বিভাগ",guardian_name:"মো. করিম উদ্দিন",
+       guardian_mobile:"01710000001",created_at:iso(-1)+"T09:00:00",
+       status:"new",subject:"হাজিরা নিয়ে কথা",
+       body:"আসসালামু আলাইকুম। গতকাল আমার ছেলে উপস্থিত ছিল, কিন্তু অনুপস্থিত দেখাচ্ছে।",
+       reply:null,replied_by_name:null}],
+    leave:[
+      {id:"l1",student_id:"s3",student_name:"ফাতিমা",class_name:"নূরানী বিভাগ",
+       roll_no:"1",student_code:"1003",status:"pending",
+       from_date:iso(1),to_date:iso(2),reason:"অসুস্থতার কারণে",
+       guardian_name:"মোছা. রহিমা বেগম",guardian_mobile:"01710000003",
+       created_at:iso(0)+"T08:00:00",decision_note:null}],
+    bkash:[
+      {id:"b1",student_id:"s2",student_name:"মুহাম্মদ ইয়াসিন",student_code:"1002",
+       class_name:"হিফজ বিভাগ",fee_title:"মাসিক বেতন",amount:800,
+       trx_id:"DEMO123456",created_at:iso(0)+"T12:00:00",status:"pending",
+       receipt_no:null,decision_note:null,screenshot_data:null}],
+    exams:[
+      {id:"e1",name:"বার্ষিক পরীক্ষা",class_id:"c1",class_name:"হিফজ বিভাগ",
+       exam_date:iso(14),subject_count:3,full_total:300,is_published:true},
+      {id:"e2",name:"প্রথম সাময়িক পরীক্ষা",class_id:"c2",class_name:"নূরানী বিভাগ",
+       exam_date:iso(30),subject_count:2,full_total:200,is_published:false}],
+    examSubjects:{
+      e1:[{id:"es1",subject:"কুরআন",full_marks:100,exam_date:iso(14),
+           start_time:"09:00:00",end_time:"11:00:00",can_enter:true},
+          {id:"es2",subject:"আরবি",full_marks:100,exam_date:iso(15),
+           start_time:"09:00:00",end_time:"11:00:00",can_enter:true},
+          {id:"es3",subject:"বাংলা",full_marks:100,exam_date:iso(16),
+           start_time:"09:00:00",end_time:"11:00:00",can_enter:true}],
+      e2:[{id:"es4",subject:"কুরআন",full_marks:100,exam_date:iso(30),
+           start_time:"09:00:00",end_time:"11:00:00",can_enter:true},
+          {id:"es5",subject:"গণিত",full_marks:100,exam_date:iso(31),
+           start_time:"09:00:00",end_time:"11:00:00",can_enter:true}]},
+    marks:{ s1:{es1:92,es2:88,es3:85}, s2:{es1:85,es2:80,es3:78},
+            s7:{es1:95,es2:90,es3:89}, s3:{es4:90,es5:84},
+            s5:{es4:86,es5:79}, s8:{es4:93,es5:88} },
+    routine:[
+      {id:"r1",class_id:"c1",day_of_week:0,period_no:1,subject:"কুরআন",
+       time_text:"৮:০০–৮:৪৫",teacher_id:"t2",teacher_name:"হাফেজ আব্দুর রহমান"},
+      {id:"r2",class_id:"c1",day_of_week:0,period_no:2,subject:"আরবি",
+       time_text:"৮:৪৫–৯:৩০",teacher_id:"t1",teacher_name:"মাওলানা নমুনা হক"},
+      {id:"r3",class_id:"c1",day_of_week:1,period_no:1,subject:"কুরআন",
+       time_text:"৮:০০–৮:৪৫",teacher_id:"t2",teacher_name:"হাফেজ আব্দুর রহমান"},
+      {id:"r4",class_id:"c2",day_of_week:0,period_no:1,subject:"কুরআন",
+       time_text:"৮:০০–৮:৪৫",teacher_id:"t3",teacher_name:"মোছা. ফারহানা আক্তার"},
+      {id:"r5",class_id:"c2",day_of_week:0,period_no:2,subject:"গণিত",
+       time_text:"৮:৪৫–৯:৩০",teacher_id:"t3",teacher_name:"মোছা. ফারহানা আক্তার"}],
+    donors:[
+      {id:"dn1",name:"মো. হাজী আব্দুল করিম",mobile:"01710000301",address:"নমুনা গ্রাম",
+       total:15000,donation_count:3,zakat_total:5000,last_on:iso(-10)},
+      {id:"dn2",name:"মোছা. আমিনা বেগম",mobile:"01710000302",address:"নমুনা পাড়া",
+       total:6000,donation_count:2,zakat_total:2000,last_on:iso(-20)}],
+    donations:[
+      {id:"do1",donated_on:iso(-10),donor_name:"মো. হাজী আব্দুল করিম",note:"",
+       fund:"zakat",amount:5000,method:"cash",receipt_no:"D-1001"},
+      {id:"do2",donated_on:iso(-20),donor_name:"মোছা. আমিনা বেগম",note:"মসজিদের জন্য",
+       fund:"lillah",amount:3000,method:"bkash",receipt_no:"D-1002"}],
+    categories:[
+      {id:"cat1",name:"বেতন",kind:"income"},{id:"cat2",name:"দান",kind:"income"},
+      {id:"cat3",name:"বিদ্যুৎ বিল",kind:"expense"},{id:"cat4",name:"শিক্ষক বেতন",kind:"expense"},
+      {id:"cat5",name:"নোটিশ",kind:"file"}],
+    ledger:[
+      {id:"le1",entry_date:iso(-4),title:"বিদ্যুৎ বিল",category_id:"cat3",
+       category_name:"বিদ্যুৎ বিল",note:"",kind:"expense",fund:"general",amount:3200},
+      {id:"le2",entry_date:iso(-6),title:"অন্যান্য আয়",category_id:"cat2",
+       category_name:"দান",note:"",kind:"income",fund:"general",amount:2000}],
+    salaries:[
+      {id:"sa1",teacher_id:"t2",teacher_name:"হাফেজ আব্দুর রহমান",note:"",
+       month:iso(-30).slice(0,7),amount:18000,paid_on:iso(-28)}],
+    books:[
+      {id:"bk1",title:"রিয়াদুস সালেহীন",author:"ইমাম নববী (রহ.)",
+       total_copies:5,copies_out:1,copies_available:4},
+      {id:"bk2",title:"সীরাতে ইবনে হিশাম",author:"ইবনে হিশাম",
+       total_copies:3,copies_out:0,copies_available:3}],
+    loans:[
+      {id:"lo1",book_title:"রিয়াদুস সালেহীন",student_name:"আব্দুল্লাহ",
+       student_code:"1001",class_name:"হিফজ বিভাগ",issued_on:iso(-7),
+       due_on:iso(7),returned_on:null,is_overdue:false}],
+    files:[
+      {id:"f1",title:"বার্ষিক পরীক্ষার রুটিন",category_id:"cat5",
+       category_name:"নোটিশ",size_bytes:102400,is_public:true,
+       file_url:"https://pathangon.com/demo",file_name:"routine.pdf"}],
+    gallery:[],
+    eventFees:[
+      {id:"ev1",title:"বার্ষিক মাহফিল",amount:500,note:"",class_id:null,
+       class_name:null,due_date:iso(20),is_open:true}],
+    eventClaims:[],
+    assistantNotes:[
+      {id:"an1",body:"ভর্তির সময় সকাল ৯টা থেকে বিকাল ৪টা পর্যন্ত অফিস খোলা থাকে।",
+       source:"manual",created_at:iso(-3)+"T10:00:00"}],
+    dutyPeople:[
+      {id:"t1",display_name:"মাওলানা নমুনা হক",role:"muhtamim"},
+      {id:"t2",display_name:"হাফেজ আব্দুর রহমান",role:"teacher"},
+      {id:"t3",display_name:"মোছা. ফারহানা আক্তার",role:"teacher"}],
+    dutyAssigned:[
+      {admin_user_id:"t2",display_name:"হাফেজ আব্দুর রহমান",role:"teacher",module_key:"attendance"}],
+    groupMessages:{
+      c1:[{id:"g1",body:"আসসালামু আলাইকুম। আগামীকাল সকাল ৮টায় ক্লাস শুরু হবে ইনশাআল্লাহ।",
+           sender_name:"হাফেজ আব্দুর রহমান",sender_kind:"teacher",
+           created_at:iso(0)+"T07:30:00",reply_to_id:null,is_mine:false,is_deleted:false},
+          {id:"g2",body:"ওয়ালাইকুমুস সালাম। জাযাকাল্লাহু খাইরান।",
+           sender_name:"মো. করিম উদ্দিন",sender_kind:"guardian",
+           created_at:iso(0)+"T07:45:00",reply_to_id:null,is_mine:false,is_deleted:false}],
+      c2:[{id:"g3",body:"আসসালামু আলাইকুম। আজকের বাড়ির কাজ ডায়েরিতে দেওয়া হয়েছে।",
+           sender_name:"মোছা. ফারহানা আক্তার",sender_kind:"teacher",
+           created_at:iso(0)+"T08:00:00",reply_to_id:null,is_mine:false,is_deleted:false}],
+      c3:[]},
+    groupSettings:{ is_enabled:true, guardians_can_post:true },
+    hajira:{ is_enabled:true },
+    smsSettings:{ device_name:"ডেমো ফোন", device_id:"demo", gateway_name:"",
+      gateway_url:"", send_on_entry:false, send_on_exit:false,
+      entry_message:"", exit_message:"" },
+    monthlyFeeDay: 1,
+    order: null, orderPolls: 0,
+    incomingCallAt: 0, incomingCallDone: false
+  };
 }
-function feeBox(canPay,onlyId){
- var list=onlyId?state.students.filter(function(s){return s.id===onlyId;}):state.students;
- var rows=list.map(function(s){var d=dueTotal(s);
-  var months=s.due.map(function(x){return esc(x.m)+": "+(x.amt?taka(x.amt)+" বাকি":"পরিশোধিত");}).join("<br>");
-  return '<tr><td><b>'+esc(s.name)+'</b><br><small>মাসিক বেতন '+taka(s.fee)+'</small></td><td>'+months+'</td>'+
-  '<td>'+(d?'<span class="badge b-due">মোট বাকি '+taka(d)+'</span>':'<span class="badge b-ok">বকেয়া নেই</span>')+'</td>'+
-  (canPay?'<td>'+(d?'<button class="btn btn-sm" data-pay="'+s.id+'">বেতন নিন (ডেমো)</button>':"")+'</td>':"")+'</tr>';}).join("");
- return '<div class="box"><h2>বেতনের হিসাব</h2><table><tr><th>ছাত্র</th><th>কোন মাসের কত</th><th>অবস্থা</th>'+(canPay?"<th></th>":"")+'</tr>'+rows+'</table>'+
- (canPay?'<p style="color:#475569;margin-top:10px">“বেতন নিন” চাপলে চলতি মাসের বকেয়া পরিশোধ দেখাবে—ডেমোতে আসল টাকা নেওয়া হয় না।</p>':"")+'</div>';
+function loadState() {
+  try {
+    var s = JSON.parse(sessionStorage.getItem("pa_demo_state_v2") || "null");
+    if (!s || Date.now() - s.ts > 30 * 60 * 1000) { s = seed(); saveState(s); }
+    return s;
+  } catch (e) { return seed(); }
 }
-function noticeBox(canAdd){
- var items=state.notices.map(function(n){return '<div class="notice"><b>'+esc(n.t)+'</b> <small>('+esc(n.when)+')</small><br>'+esc(n.d)+'</div>';}).join("");
- var form=canAdd?'<form id="nf"><label>নতুন নোটিশের শিরোনাম<input name="t" required placeholder="যেমন: আগামীকাল ছুটি"></label>'+
-  '<label>বিস্তারিত<textarea name="d" rows="2" placeholder="নোটিশের কথা লিখুন"></textarea></label>'+
-  '<button class="btn" type="submit">নোটিশ দিন (ডেমো)</button></form>':"";
- return '<div class="box"><h2>নোটিশ</h2>'+items+form+'</div>';
+function saveState(s) {
+  try { sessionStorage.setItem("pa_demo_state_v2", JSON.stringify(s)); } catch (e) {}
 }
-function callBox(){
- var rows=state.students.map(function(s){
-  return '<tr><td><b>'+esc(s.name)+'</b><br><small>অভিভাবক: '+esc(s.guardian)+'</small></td>'+
-  '<td><button class="btn btn-sm btn-amber" data-call="'+esc(s.guardian)+'">কল করুন (ডেমো)</button></td></tr>';}).join("");
- return '<div class="box"><h2>অভিভাবককে কল</h2><p style="color:#475569;margin-bottom:10px">কল চাপলে কল-স্ক্রিন আসবে, ring বাজবে। এটি ডেমো—আসল ফোনে কল যাবে না।</p>'+
- '<table>'+rows+'</table></div>';
+var S = loadState();
+function save() { saveState(S); }
+function nid(prefix) { return prefix + (++S.seq); }
+function className(id) {
+  var c = S.classes.find(function (x) { return x.id === id; });
+  return c ? c.name + (c.section ? " (" + c.section + ")" : "") : "";
 }
-function resultBox(){
- var rows=state.results.map(function(r){return '<tr><td>'+esc(r.s)+'</td><td>'+r.m+'</td><td>'+(r.m>=90?"A+":r.m>=80?"A":r.m>=70?"A-":"B")+'</td></tr>';}).join("");
- var total=state.results.reduce(function(a,r){return a+r.m;},0);
- return '<div class="box"><h2>বার্ষিক পরীক্ষার ফলাফল — আব্দুল্লাহ</h2><table><tr><th>বিষয়</th><th>নম্বর</th><th>গ্রেড</th></tr>'+rows+
- '<tr><td><b>মোট</b></td><td><b>'+total+'</b></td><td></td></tr></table></div>';
+function studentRow(s) {
+  return { id:s.id, name:s.name, student_code:s.student_code,
+    roll_no:s.roll_no, class_id:s.class_id, class_name:className(s.class_id),
+    guardian_name:s.guardian_name, guardian_mobile:s.guardian_mobile,
+    has_pin:s.has_pin, has_photo:false, photo_data:null,
+    is_active:s.is_active };
 }
-function diaryBox(){
- return '<div class="box"><h2>আজকের ডায়েরি</h2>'+state.diary.map(function(d){
-  return '<div class="notice"><b>'+esc(d.s)+'</b><br>'+esc(d.t)+'</div>';}).join("")+'</div>';
+function dueOf(s) { return s.due_prev + s.due_running; }
+function monthlyFeesOf(s) {
+  return [
+    { month_label:monthLabel(-1), is_running:false, amount:s.monthly_fee,
+      paid_amount:s.monthly_fee - s.due_prev, due_amount:s.due_prev,
+      status: s.due_prev === 0 ? "paid" : (s.due_prev < s.monthly_fee ? "partial" : "due") },
+    { month_label:monthLabel(0), is_running:true, amount:s.monthly_fee,
+      paid_amount:s.monthly_fee - s.due_running, due_amount:s.due_running,
+      status: s.due_running === 0 ? "paid" : (s.due_running < s.monthly_fee ? "partial" : "due") }
+  ];
 }
-function homeStats(role){
- var p=state.students.filter(function(s){return s.present;}).length;
- var due=state.students.reduce(function(a,s){return a+dueTotal(s);},0);
- if(role==="guardian"){var me=state.students[0];
-  return '<div class="grid"><div class="stat"><small>সন্তান</small><b style="font-size:1.3rem">'+esc(me.name)+'</b>'+esc(me.cls)+'</div>'+
-  '<div class="stat"><small>আজকের হাজিরা</small><b>'+(me.present?"উপস্থিত":"অনুপস্থিত")+'</b></div>'+
-  '<div class="stat"><small>মোট বকেয়া</small><b>'+taka(dueTotal(me))+'</b></div></div>';}
- return '<div class="grid"><div class="stat"><small>মোট ছাত্র</small><b>'+state.students.length+'</b></div>'+
- '<div class="stat"><small>আজ উপস্থিত</small><b>'+p+'</b></div>'+
- '<div class="stat"><small>মোট বকেয়া</small><b>'+taka(due)+'</b></div></div>';
+function feeTotals() {
+  var due = S.students.reduce(function (a,s){return a+dueOf(s);},0);
+  var paid = S.payments.reduce(function (a,p){return a+p.amount;},0);
+  var expected = S.students.reduce(function (a,s){return a+s.monthly_fee;},0);
+  var monthPaid = S.students.reduce(function (a,s){
+    return a + (s.monthly_fee - s.due_running); },0);
+  return { due:due, paid:paid, expected:expected, monthPaid:monthPaid };
 }
-var TABS={admin:["হোম","হাজিরা","বেতন","নোটিশ","কল"],
- teacher:["হোম","হাজিরা","ডায়েরি","কল"],
- guardian:["হোম","বেতন","ফলাফল","নোটিশ"]};
-function panel(role,tab){
- tab=tab||TABS[role][0];
- var body="";
- if(tab==="হোম")body=homeStats(role)+(role==="guardian"?attendanceBox(false):"")+noticeBox(false);
- else if(tab==="হাজিরা")body=attendanceBox(true);
- else if(tab==="বেতন")body=feeBox(role==="admin",role==="guardian"?1:null);
- else if(tab==="নোটিশ")body=noticeBox(role==="admin");
- else if(tab==="কল")body=callBox();
- else if(tab==="ডায়েরি")body=diaryBox();
- else if(tab==="ফলাফল")body=resultBox();
- app.innerHTML='<section class="panel"><div class="panel-head"><div><h1>'+ROLES[role].bn+' প্যানেল (ডেমো)</h1>'+
- '<p>নমুনা প্রতিষ্ঠান · '+ROLES[role].who+'</p></div>'+
- '<div><button class="btn btn-ghost btn-sm" id="reset">ডেমো রিসেট</button> '+
- '<button class="btn btn-ghost btn-sm" id="logout">লগআউট</button></div></div>'+
- '<div class="tabs" role="tablist">'+TABS[role].map(function(t){
-   return '<button role="tab" aria-selected="'+(t===tab)+'" data-tab="'+t+'">'+t+'</button>';}).join("")+'</div>'+
- body+'<p class="foot">এটি ডেমো — বদলগুলো আসল হিসাবে যাবে না। <a href="/demo">অন্য ডেমো দেখুন</a></p></section>';
- app.querySelectorAll("[data-tab]").forEach(function(b){b.addEventListener("click",function(){panel(role,b.dataset.tab);});});
- app.querySelectorAll("[data-att]").forEach(function(b){b.addEventListener("click",function(){
-  var s=state.students.find(function(x){return x.id==b.dataset.att;});s.present=!s.present;save(state);panel(role,tab);});});
- app.querySelectorAll("[data-pay]").forEach(function(b){b.addEventListener("click",function(){
-  var s=state.students.find(function(x){return x.id==b.dataset.pay;});
-  for(var i=s.due.length-1;i>=0;i--){if(s.due[i].amt>0){s.due[i].amt=0;break;}}
-  save(state);panel(role,tab);});});
- app.querySelectorAll("[data-call]").forEach(function(b){b.addEventListener("click",function(){startCall(b.dataset.call);});});
- var nf=document.getElementById("nf");
- if(nf)nf.addEventListener("submit",function(e){e.preventDefault();
-  state.notices.unshift({t:e.target.elements.t.value.trim(),d:e.target.elements.d.value.trim()||"—",when:"এইমাত্র"});
-  save(state);panel(role,tab);});
- document.getElementById("reset").addEventListener("click",function(){
-  state=seed();save(state);panel(role,tab);});
- document.getElementById("logout").addEventListener("click",function(){
-  try{sessionStorage.removeItem("pa_demo_auth_"+role);}catch(e){}login(role);});
+/* ---------- ডেমো RPC (আসল backend নয়) ---------- */
+function siteObject(full) {
+  var o = {
+    found:true, active:true, website_closed:false,
+    name:S.settings.name, institution_type:"madrasa",
+    student_count:S.students.length,
+    modules:{ attendance:true, fees:true, donors:true, accounts:true,
+      files:true, notices:true, gallery:true, exams:true, routine:true,
+      leave:true, library:true, bkash:true, sms:true, reports:true,
+      id_card:true, diary:true, complaints:true, jamaat_group:true,
+      ai_scan:true, teachers:true, students:true, classes:true,
+      applications:true, event_fees:true, guardian_call:true },
+    settings: JSON.parse(JSON.stringify(S.settings))
+  };
+  if (full) {
+    o.classes = S.classes;
+    o.teachers = S.teachers.map(function (t) {
+      return { id:t.id, name:t.name, designation:t.designation,
+        photo_data:null, has_photo:false };
+    });
+    o.notices = S.notices.filter(function (n){return n.audience==="public";});
+    o.gallery = S.gallery;
+    o.files = S.files;
+  }
+  return o;
 }
-/* ---- demo call ---- */
-var ringTimer=null,callTimer=null,seconds=0,audioCtx=null,muted=false;
-function beep(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
- var o=audioCtx.createOscillator(),g=audioCtx.createGain();
- o.frequency.value=440;g.gain.value=muted?0:0.06;o.connect(g);g.connect(audioCtx.destination);
- o.start();setTimeout(function(){o.stop();},700);}catch(e){}}
-function startCall(name){
- document.getElementById("call-name").textContent=name;
- document.getElementById("call-sub").textContent="নমুনা প্রতিষ্ঠান থেকে কল (ডেমো)";
- var st=document.getElementById("call-state");st.textContent="কল যাচ্ছে… ring বাজছে";
- document.getElementById("call-answer").hidden=false;
- document.getElementById("call-mute").hidden=true;muted=false;
- document.getElementById("call-modal").classList.add("open");
- beep();ringTimer=setInterval(beep,1600);
+function examResults(examId) {
+  var exam = S.exams.find(function (e){return e.id===examId;}) || S.exams[0];
+  var subjects = S.examSubjects[exam.id] || [];
+  var students = S.students.filter(function (s){
+    return s.class_id === exam.class_id; }).map(function (s) {
+    var marks = S.marks[s.id] || {};
+    var total = subjects.reduce(function (a,sub){
+      return a + (Number(marks[sub.id]) || 0); },0);
+    var full = subjects.reduce(function (a,sub){return a+sub.full_marks;},0);
+    return { id:s.id, name:s.name, student_code:s.student_code,
+      roll_no:s.roll_no, marks:marks, total:total,
+      percent: full ? Math.round(total/full*100) : null,
+      grade: total/full>=.9?"A+":total/full>=.8?"A":total/full>=.7?"A-":"B",
+      merit:null };
+  }).sort(function (a,b){return b.total-a.total;});
+  students.forEach(function (s,i){ s.merit = i+1; });
+  return { exam:{ id:exam.id, name:exam.name, class_name:exam.class_name,
+      is_published:exam.is_published },
+    subjects:subjects, students:students,
+    full_total:subjects.reduce(function (a,sub){return a+sub.full_marks;},0) };
 }
-function endCall(){
- clearInterval(ringTimer);clearInterval(callTimer);ringTimer=callTimer=null;
- document.getElementById("call-modal").classList.remove("open");
+function marksheetOf(examId, studentId) {
+  var r = examResults(examId);
+  var st = S.students.find(function (s){return s.id===studentId;}) || S.students[0];
+  var row = r.students.find(function (s){return s.id===st.id;}) ||
+    { marks:{}, total:0, percent:null, grade:"", merit:null };
+  return { settings:{ name:S.settings.name, slogan:S.settings.slogan,
+      address:S.settings.address, phone:S.settings.phone, logo_data:null },
+    exam:{ name:r.exam.name, exam_date:(S.exams.find(function(e){
+      return e.id===r.exam.id;})||{}).exam_date, class_name:r.exam.class_name },
+    student:{ name:st.name, class_name:className(st.class_id),
+      roll_no:st.roll_no, student_code:st.student_code,
+      father_name:st.father_name },
+    subjects:r.subjects.map(function (sub){
+      return { subject:sub.subject, full_marks:sub.full_marks,
+        obtained: row.marks[sub.id] != null ? row.marks[sub.id] : null }; }),
+    total:row.total, full_total:r.full_total, percent:row.percent,
+    grade:row.grade, merit:row.merit, class_students:r.students.length };
 }
-document.getElementById("call-answer").addEventListener("click",function(){
- clearInterval(ringTimer);ringTimer=null;seconds=0;
- this.hidden=true;document.getElementById("call-mute").hidden=false;
- var st=document.getElementById("call-state");st.textContent="কথা চলছে · ০০:০০";
- callTimer=setInterval(function(){seconds++;
-  var m=String(Math.floor(seconds/60)).padStart(2,"0"),s=String(seconds%60).padStart(2,"0");
-  st.textContent="কথা চলছে · "+m+":"+s;},1000);
+function guardianChild() { return S.students[0]; }
+
+var RPC = {
+  site_core: function () { return siteObject(false); },
+  public_site: function () { return siteObject(true); },
+  site_logo: function () { return { logo_data:null, logo_hash:"" }; },
+  public_site_photos: function () { return []; },
+  app_login: function (a) {
+    var id = String(a.p_identifier || "").replace(/[\s-]/g, "");
+    if (id !== DEMO_NUMBER || String(a.p_pin || "") !== DEMO_PIN)
+      return { ok:false, error:"ডেমো নম্বর বা PIN মেলেনি। উপরে দেওয়া নম্বর ও PIN দিন।" };
+    if (!demoRole)
+      return { ok:false, error:"ডেমো পেজ থেকে অ্যাডমিন, শিক্ষক বা অভিভাবক বেছে ঢুকুন।" };
+    var role = demoRole === "admin" ? "muhtamim" : demoRole;
+    return { ok:true, token:"demo-token-" + role, role:role, slug:"demo",
+      display_name: role === "muhtamim" ? "মাওলানা নমুনা হক"
+        : role === "teacher" ? "হাফেজ আব্দুর রহমান" : "মো. করিম উদ্দিন",
+      duties: role === "teacher"
+        ? ["attendance","diary","ai_scan","guardian_call"] : [],
+      must_change_pin:false, activation_status:"active",
+      payment_pending:false, student_count:S.students.length,
+      suggested_package:"small" };
+  },
+  logout: function () { return { ok:true }; },
+  super_2fa_status: function () { return { enabled:false, masked_email:"", email:"" }; },
+  admin_subscription_status: function () {
+    return { institution_name:S.settings.name, public_code:"PA-DEMO",
+      slug:"demo", institution_type:"madrasa", status:"active",
+      days_left:300, subscription_expires_at:iso(300),
+      has_package:true, package:"small", billing:"yearly", product:"both",
+      amount:5300, is_trial:false, website_enabled:true,
+      website_url:"https://pathangon.com/demo", site_template:"madrasa-1",
+      activation_status:"active", payment_pending:false,
+      student_count:S.students.length, suggested_package:"small" };
+  },
+  admin_dashboard: function () {
+    var t = feeTotals();
+    var present = S.students.filter(function(s){return s.present;}).length;
+    return { total_students:S.students.length, total_teachers:S.teachers.length,
+      today_present:present, today_absent:S.students.length-present,
+      today_not_marked:0, pending_applications:S.applications.length,
+      fees:{ total_due:t.due+t.paid, today_collected:0,
+        month_collected:t.monthPaid, month_expected:t.expected,
+        month_remaining:t.expected-t.monthPaid, balance:t.due, advance:0 } };
+  },
+  teacher_home: function () {
+    return { display_name:"হাফেজ আব্দুর রহমান", today:iso(0),
+      classes:S.classes.map(function (c) {
+        var list = S.students.filter(function(s){return s.class_id===c.id;});
+        var p = list.filter(function(s){return s.present;}).length;
+        return { name:c.name, section:c.section, students:list.length,
+          present_today:p, absent_today:list.length-p, marked_today:list.length };
+      }),
+      my_subjects:[{class_name:"হিফজ বিভাগ",subject:"কুরআন"}],
+      exams_unpublished:1,
+      leave_pending:S.leave.filter(function(l){return l.status==="pending";}).length };
+  },
+  admin_list_classes: function () { return S.classes; },
+  admin_save_class: function (a) {
+    var p = a.p || {};
+    if (p.id) { var c = S.classes.find(function(x){return x.id===p.id;});
+      if (c) { c.name = p.name || c.name; c.section = p.section || null; } }
+    else S.classes.push({ id:nid("c"), name:p.name || "নতুন জামাত",
+      section:p.section || null });
+    save(); return { ok:true };
+  },
+  admin_delete_class: function (a) {
+    S.classes = S.classes.filter(function(c){return c.id!==a.p_class_id;});
+    save(); return { ok:true };
+  },
+  admin_students_page: function (a) {
+    var p = a.p || {};
+    var list = S.students.filter(function (s) {
+      if (p.class_id && s.class_id !== p.class_id) return false;
+      if (p.search && (s.name + s.student_code + s.guardian_mobile)
+          .indexOf(p.search) < 0) return false;
+      return true;
+    });
+    var offset = Number(p.offset) || 0, limit = Number(p.limit) || 50;
+    return { ok:true, total:list.length, limit:limit, offset:offset,
+      has_more: offset + limit < list.length,
+      students:list.slice(offset, offset+limit).map(studentRow) };
+  },
+  admin_list_students: function (a) {
+    var list = S.students;
+    if (a.p_class_id) list = list.filter(function(s){
+      return s.class_id === a.p_class_id; });
+    return list.map(studentRow);
+  },
+  admin_student_detail: function (a) {
+    var id = (a.p && a.p.student_id) || a.p_student_id;
+    var s = S.students.find(function(x){return x.id===id;}) || S.students[0];
+    return { student:Object.assign({}, s, { class_name:className(s.class_id) }) };
+  },
+  admin_save_student: function (a) {
+    var p = a.p || {};
+    if (p.id) { var s = S.students.find(function(x){return x.id===p.id;});
+      if (s) Object.assign(s, p); }
+    else S.students.push(Object.assign({
+      id:nid("s"), student_code:String(1000 + S.seq), roll_no:"1",
+      guardian_mobile:"01710000000", father_name:"", mother_name:"",
+      date_of_birth:null, blood_group:"", address:"", admission_fee:1000,
+      monthly_fee:800, has_pin:true, is_active:true, photo_data:null,
+      card_expiry:"2027-12-31", present:true, due_prev:0, due_running:800
+    }, p));
+    save(); return { ok:true };
+  },
+  admin_delete_student: function (a) {
+    S.students = S.students.filter(function(s){return s.id!==a.p_student_id;});
+    save(); return { ok:true };
+  },
+  admin_student_qr: function () { return { qr_token:"DEMO-QR", ok:true }; },
+  admin_qr_reset: function () { return { ok:true }; },
+  admin_qr_attendance: function () { return { ok:true, status:"present" }; },
+  admin_list_applications: function () { return S.applications; },
+  admin_decide_application: function (a) {
+    var app = S.applications.find(function(x){return x.id===a.p_application_id;});
+    S.applications = S.applications.filter(function(x){
+      return x.id !== a.p_application_id; });
+    if (app && a.p_approve) S.students.push({
+      id:nid("s"), name:app.student_name, guardian_name:app.guardian_name,
+      class_id:"c2", roll_no:String(S.students.length+1), monthly_fee:600,
+      student_code:String(1000+S.seq), guardian_mobile:app.guardian_mobile,
+      father_name:app.father_name||"", mother_name:"", date_of_birth:null,
+      blood_group:app.blood_group||"", address:"", admission_fee:1000,
+      has_pin:true, is_active:true, photo_data:null,
+      card_expiry:"2027-12-31", present:true, due_prev:0, due_running:600 });
+    save(); return { ok:true, student_code:String(1000+S.seq) };
+  },
+  admin_attendance_day: function (a) {
+    var list = S.students;
+    if (a.p_class_id) list = list.filter(function(s){
+      return s.class_id === a.p_class_id; });
+    return { students:list.map(function (s) {
+      return { id:s.id, name:s.name, student_code:s.student_code,
+        roll_no:s.roll_no, class_name:className(s.class_id),
+        photo_data:null, status:s.present ? "present" : "absent" };
+    }) };
+  },
+  admin_save_attendance: function (a) {
+    var rows = (a.p && (a.p.rows || a.p.students || a.p.attendance)) || [];
+    var n = 0;
+    rows.forEach(function (r) {
+      var s = S.students.find(function(x){
+        return x.id === (r.student_id || r.id); });
+      if (s) { s.present = r.status === "present"; n++; }
+    });
+    save(); return { saved:n || rows.length };
+  },
+  admin_attendance_calendar: function () { return calendarOf(guardianChild()); },
+  admin_attendance_month: function () { return { students:[] }; },
+  admin_fee_summary: function () {
+    var t = feeTotals();
+    return { total_students:S.students.length, total_due:t.due+t.paid,
+      total_paid:t.paid, balance:t.due, advance:0, today_collected:0,
+      month_collected:t.monthPaid, month_expected:t.expected,
+      month_remaining:t.expected-t.monthPaid,
+      running_month:{ month_label:monthLabel(0) },
+      monthly_fee_due_day:S.monthlyFeeDay };
+  },
+  admin_fee_dues: function () {
+    return S.students.filter(function(s){return dueOf(s)>0;}).map(function(s){
+      return { id:s.id, name:s.name, student_code:s.student_code,
+        guardian_mobile:s.guardian_mobile, class_name:className(s.class_id),
+        photo_data:null, total_due:dueOf(s)+s.monthly_fee,
+        total_paid:s.monthly_fee, balance:dueOf(s),
+        running_month:{ due_amount:s.due_running } };
+    });
+  },
+  admin_student_fees: function (a) {
+    var s = S.students.find(function(x){return x.id===a.p_student_id;}) ||
+      S.students[0];
+    var pays = S.payments.filter(function(p){return p.student_id===s.id;});
+    return { total_due:dueOf(s)+pays.reduce(function(x,p){return x+p.amount;},0),
+      total_paid:pays.reduce(function(x,p){return x+p.amount;},0),
+      balance:dueOf(s), advance:0,
+      fee_items:[{title:"মাসিক বেতন",amount:s.monthly_fee},
+                 {title:"ভর্তি ফি",amount:s.admission_fee}],
+      payments:pays, monthly_fees:monthlyFeesOf(s),
+      running_month:{ month_label:monthLabel(0), amount:s.monthly_fee,
+        charged:true, due_amount:s.due_running, due_day:S.monthlyFeeDay } };
+  },
+  admin_record_fee_payment: function (a) {
+    var p = a.p || {};
+    var s = S.students.find(function(x){return x.id===p.student_id;}) ||
+      S.students[0];
+    var amount = Number(p.amount) || s.due_running || s.monthly_fee;
+    var left = amount;
+    var takeRun = Math.min(left, s.due_running);
+    s.due_running -= takeRun; left -= takeRun;
+    s.due_prev = Math.max(0, s.due_prev - left);
+    var receipt = { id:nid("p"), student_id:s.id, paid_on:iso(0),
+      title:p.title || "মাসিক বেতন", amount:amount,
+      method:p.method || "cash", receipt_no:"R-"+(1000+S.seq),
+      is_event:false };
+    S.payments.unshift(receipt); save();
+    return Object.assign({}, receipt, { student_name:s.name,
+      student_code:s.student_code, class_name:className(s.class_id),
+      photo_data:null, total_due:dueOf(s)+amount, total_paid:amount,
+      balance:dueOf(s), advance:0 });
+  },
+  admin_delete_fee_payment: function (a) {
+    S.payments = S.payments.filter(function(p){return p.id!==a.p_payment_id;});
+    save(); return { ok:true };
+  },
+  admin_set_monthly_fee_day: function (a) {
+    S.monthlyFeeDay = Number(a.p_day) || 1; save();
+    return { ok:true, monthly_fee_due_day:S.monthlyFeeDay,
+      message:"বেতন ওঠার তারিখ বসানো হয়েছে।" };
+  },
+  admin_list_class_fees: function () {
+    return S.classes.map(function(c){
+      return { class_id:c.id, class_name:className(c.id),
+        admission_fee:1000, monthly_fee:800 }; });
+  },
+  admin_save_class_fee: function () { return { ok:true }; },
+  admin_delete_class_fee: function () { return { ok:true }; },
+  admin_list_notices: function () { return S.notices; },
+  admin_notice_targets: function () {
+    return { teachers:S.teachers, classes:S.classes,
+      students:S.students.map(studentRow) };
+  },
+  admin_save_notice: function (a) {
+    var p = a.p || {};
+    if (p.id) { var n = S.notices.find(function(x){return x.id===p.id;});
+      if (n) Object.assign(n, p); }
+    else S.notices.unshift(Object.assign({
+      id:nid("n"), notice_date:iso(0), audience:"public",
+      audience_teacher_id:null, audience_class_id:null,
+      audience_student_id:null, is_public:true }, p));
+    save(); return { ok:true };
+  },
+  admin_delete_notice: function (a) {
+    S.notices = S.notices.filter(function(n){return n.id!==a.p_notice_id;});
+    save(); return { ok:true };
+  }
+};
+Object.assign(RPC, {
+  admin_get_settings: function () { return S.settings; },
+  admin_save_settings: function (a) {
+    Object.assign(S.settings, a.p || {}); save(); return { ok:true };
+  },
+  admin_set_website: function () { return { ok:true, website_enabled:true }; },
+  admin_assistant_notes: function () { return S.assistantNotes; },
+  admin_assistant_add_note: function (a) {
+    S.assistantNotes.unshift({ id:nid("an"),
+      body:(a.p && a.p.body) || a.p_body || "", source:"manual",
+      created_at:iso(0)+"T10:00:00" });
+    save(); return { ok:true };
+  },
+  admin_assistant_delete_note: function (a) {
+    S.assistantNotes = S.assistantNotes.filter(function(n){
+      return n.id !== a.p_note_id; });
+    save(); return { ok:true };
+  },
+  admin_duty_list: function () {
+    return { duties:[
+      ["students","ছাত্র"],["attendance","হাজিরা"],["fees","ফি ও বকেয়া"],
+      ["donors","দাতা ও যাকাত"],["accounts","আয়-ব্যয়"],["bkash","বিকাশ"],
+      ["exams","পরীক্ষা"],["routine","রুটিন"],["leave","ছুটি"],
+      ["library","লাইব্রেরি"],["gallery","গ্যালারি"],["files","ফাইল"],
+      ["notices","নোটিশ"],["diary","ডায়েরি"],["complaints","অভিযোগ"],
+      ["jamaat_group","জামাত গ্রুপ"],["ai_scan","AI স্ক্যান"],
+      ["guardian_call","অভিভাবক কল"]
+    ].map(function(d){return {key:d[0],name:d[1]};}),
+      people:S.dutyPeople, assigned:S.dutyAssigned };
+  },
+  admin_duty_grant: function (a) {
+    var p = S.dutyPeople.find(function(x){return x.id===a.p_admin_user_id;});
+    S.dutyAssigned.push({ admin_user_id:a.p_admin_user_id,
+      display_name:p ? p.display_name : "", role:p ? p.role : "teacher",
+      module_key:a.p_module_key });
+    save(); return { ok:true };
+  },
+  admin_duty_revoke: function (a) {
+    S.dutyAssigned = S.dutyAssigned.filter(function(x){
+      return !(x.admin_user_id===a.p_admin_user_id &&
+        x.module_key===a.p_module_key); });
+    save(); return { ok:true };
+  },
+  admin_event_fee_list: function () {
+    return { classes:S.classes, events:S.eventFees.map(function(e){
+      var claims = S.eventClaims.filter(function(c){return c.event_id===e.id;});
+      return Object.assign({}, e, { total:S.students.length,
+        paid:claims.filter(function(c){return c.status==="paid";}).length,
+        pending:0, due:S.students.length -
+          claims.filter(function(c){return c.status==="paid";}).length,
+        collected:claims.reduce(function(x,c){
+          return x + (c.status==="paid" ? c.amount : 0); },0) });
+    }) };
+  },
+  admin_event_fee_save: function (a) {
+    var p = a.p || {};
+    if (p.id) { var e = S.eventFees.find(function(x){return x.id===p.id;});
+      if (e) Object.assign(e, p); }
+    else S.eventFees.unshift(Object.assign({ id:nid("ev"), is_open:true,
+      class_name:null, due_date:iso(20), note:"" }, p));
+    save(); return { ok:true, claims:S.students.length };
+  },
+  admin_event_fee_delete: function (a) {
+    S.eventFees = S.eventFees.filter(function(e){return e.id!==a.p_event_id;});
+    save(); return { ok:true };
+  },
+  admin_event_fee_claims: function (a) {
+    return S.students.map(function (s) {
+      var c = S.eventClaims.find(function(x){
+        return x.event_id===a.p_event_id && x.student_id===s.id; });
+      var ev = S.eventFees.find(function(e){return e.id===a.p_event_id;}) ||
+        S.eventFees[0];
+      return { id:c ? c.id : "claim-"+s.id, student_name:s.name,
+        student_code:s.student_code, roll_no:s.roll_no,
+        class_name:className(s.class_id), amount:ev ? ev.amount : 500,
+        status:c ? c.status : "due", receipt_no:c ? c.receipt_no : null,
+        method:c ? c.method : null };
+    });
+  },
+  admin_event_fee_collect: function (a) {
+    var sid = String(a.p_claim_id || "").replace("claim-","");
+    S.eventClaims.push({ id:a.p_claim_id, event_id:S.eventFees[0].id,
+      student_id:sid, amount:S.eventFees[0].amount, status:"paid",
+      receipt_no:"EV-"+(1000+S.seq), method:"cash" });
+    save(); return { ok:true, receipt_no:"EV-"+(1000+S.seq) };
+  },
+  admin_list_donors: function () { return S.donors; },
+  admin_save_donor: function (a) {
+    var p = a.p || {};
+    if (p.id) { var d = S.donors.find(function(x){return x.id===p.id;});
+      if (d) Object.assign(d, p); }
+    else S.donors.unshift(Object.assign({ id:nid("dn"), total:0,
+      donation_count:0, zakat_total:0, last_on:null }, p));
+    save(); return { ok:true };
+  },
+  admin_delete_donor: function (a) {
+    S.donors = S.donors.filter(function(d){return d.id!==a.p_donor_id;});
+    save(); return { ok:true };
+  },
+  admin_list_donations: function () { return S.donations; },
+  admin_record_donation: function (a) {
+    var p = a.p || {};
+    var d = { id:nid("do"), donated_on:p.donated_on || iso(0),
+      donor_name:p.donor_name || "নামহীন দাতা",
+      donor_mobile:p.donor_mobile || "", note:p.note || "",
+      fund:p.fund || "general", amount:Number(p.amount) || 0,
+      method:p.method || "cash", receipt_no:"D-"+(1000+S.seq) };
+    S.donations.unshift(d); save(); return d;
+  },
+  admin_delete_donation: function (a) {
+    S.donations = S.donations.filter(function(d){
+      return d.id !== a.p_donation_id; });
+    save(); return { ok:true };
+  },
+  admin_donation_report: function () {
+    var months = [];
+    for (var i=1;i<=12;i++) months.push({month:i,zakat:0,sadaqah:0,lillah:0,general:0});
+    var totals = {count:S.donations.length,zakat:0,sadaqah:0,lillah:0,general:0};
+    S.donations.forEach(function(d){
+      var m = Number(String(d.donated_on).slice(5,7)) || 1;
+      months[m-1][d.fund] = (months[m-1][d.fund]||0) + d.amount;
+      totals[d.fund] = (totals[d.fund]||0) + d.amount;
+    });
+    return { months:months, totals:totals };
+  },
+  admin_list_categories: function (a) {
+    return S.categories.filter(function(c){return !a.p_kind || c.kind===a.p_kind;});
+  },
+  admin_save_category: function (a) {
+    var p = a.p || {};
+    if (p.id) { var c = S.categories.find(function(x){return x.id===p.id;});
+      if (c) Object.assign(c, p); }
+    else S.categories.push(Object.assign({id:nid("cat")}, p));
+    save(); return { ok:true };
+  },
+  admin_delete_category: function (a) {
+    S.categories = S.categories.filter(function(c){
+      return c.id !== a.p_category_id; });
+    save(); return { ok:true };
+  },
+  admin_accounts_summary: function () {
+    var t = feeTotals();
+    return { cash_balance:45000, zakat_balance:8000, month_general_net:12000,
+      opening_balance:S.settings.opening_balance,
+      opening_zakat_balance:S.settings.opening_zakat_balance,
+      month_general_income:25000, month_fee_income:t.monthPaid,
+      month_donation_other:8000, month_manual_income:2000,
+      month_expense:13000, month_manual_expense:3200,
+      month_salary_expense:18000, month_zakat_donation:5000,
+      month_zakat_expense:0 };
+  },
+  admin_list_ledger: function () { return S.ledger; },
+  admin_save_ledger: function (a) {
+    var p = a.p || {};
+    if (p.id) { var l = S.ledger.find(function(x){return x.id===p.id;});
+      if (l) Object.assign(l, p); }
+    else S.ledger.unshift(Object.assign({ id:nid("le"),
+      entry_date:iso(0), category_name:"", note:"", fund:"general" }, p));
+    save(); return { ok:true };
+  },
+  admin_delete_ledger: function (a) {
+    S.ledger = S.ledger.filter(function(l){return l.id!==a.p_ledger_id;});
+    save(); return { ok:true };
+  },
+  admin_accounts_report: function () {
+    var t = feeTotals();
+    return { fee_income:t.monthPaid, manual_income:2000, expense:13000,
+      manual_expense:3200, salary_expense:18000, zakat_expense:0,
+      donations:{zakat:5000,sadaqah:0,lillah:3000,general:0},
+      income_categories:[{category_name:"বেতন",count:8,total:t.monthPaid}],
+      expense_categories:[{category_name:"বিদ্যুৎ বিল",count:1,total:3200}],
+      zakat_expense_categories:[] };
+  },
+  admin_list_exams: function () { return S.exams; },
+  admin_save_exam: function (a) {
+    var p = a.p || {};
+    if (p.id) { var e = S.exams.find(function(x){return x.id===p.id;});
+      if (e) Object.assign(e, p); save(); return { id:p.id }; }
+    var id = nid("e");
+    S.exams.unshift({ id:id, name:p.name || "নতুন পরীক্ষা",
+      class_id:p.class_id || "c1", class_name:className(p.class_id || "c1"),
+      exam_date:p.exam_date || iso(14), subject_count:0, full_total:0,
+      is_published:false });
+    S.examSubjects[id] = []; save(); return { id:id };
+  },
+  admin_delete_exam: function (a) {
+    S.exams = S.exams.filter(function(e){return e.id!==a.p_exam_id;});
+    save(); return { ok:true };
+  },
+  admin_publish_exam: function (a) {
+    var e = S.exams.find(function(x){return x.id===a.p_exam_id;});
+    if (e) e.is_published = a.p_publish !== false;
+    save(); return { ok:true };
+  },
+  admin_save_exam_subject: function (a) {
+    var p = a.p || {};
+    var list = S.examSubjects[p.exam_id] || (S.examSubjects[p.exam_id] = []);
+    if (p.id) { var s = list.find(function(x){return x.id===p.id;});
+      if (s) Object.assign(s, p); }
+    else list.push(Object.assign({ id:nid("es"), can_enter:true,
+      full_marks:100 }, p));
+    save(); return { ok:true };
+  },
+  admin_delete_exam_subject: function (a) {
+    Object.keys(S.examSubjects).forEach(function(k){
+      S.examSubjects[k] = S.examSubjects[k].filter(function(s){
+        return s.id !== a.p_subject_id; }); });
+    save(); return { ok:true };
+  },
+  admin_exam_results: function (a) { return examResults(a.p_exam_id); },
+  admin_save_marks: function (a) {
+    var rows = (a.p && (a.p.rows || a.p.marks)) || [];
+    var n = 0;
+    rows.forEach(function (r) {
+      var sid = r.student_id || r.id;
+      if (!S.marks[sid]) S.marks[sid] = {};
+      if (r.marks) Object.assign(S.marks[sid], r.marks);
+      else if (r.exam_subject_id)
+        S.marks[sid][r.exam_subject_id] = Number(r.obtained) || 0;
+      n++;
+    });
+    save(); return { saved:n };
+  },
+  admin_marksheet: function (a) {
+    return marksheetOf(a.p_exam_id, a.p_student_id);
+  },
+  admin_list_routine: function (a) {
+    var entries = S.routine;
+    if (a.p_class_id) entries = entries.filter(function(r){
+      return r.class_id === a.p_class_id; });
+    return { entries:entries,
+      teachers:S.teachers.map(function(t){
+        return {id:t.id,name:t.name,has_login:t.has_login};}) };
+  },
+  admin_save_routine_entry: function (a) {
+    var p = a.p || {};
+    if (p.id) { var r = S.routine.find(function(x){return x.id===p.id;});
+      if (r) Object.assign(r, p); }
+    else S.routine.push(Object.assign({ id:nid("r"), class_id:"c1",
+      day_of_week:0, period_no:1, subject:"কুরআন", time_text:"",
+      teacher_id:null, teacher_name:"" }, p));
+    save(); return { ok:true };
+  },
+  admin_delete_routine_entry: function (a) {
+    S.routine = S.routine.filter(function(r){return r.id!==a.p_entry_id;});
+    save(); return { ok:true };
+  },
+  admin_list_leave: function () { return S.leave; },
+  admin_decide_leave: function (a) {
+    var l = S.leave.find(function(x){return x.id===a.p_leave_id;});
+    if (l) { l.status = a.p_approve ? "approved" : "rejected";
+      l.decision_note = a.p_note || null; }
+    save(); return { ok:true, leave_days:2 };
+  },
+  admin_diary_list: function () {
+    return { classes:S.classes,
+      students:S.students.map(function(s){
+        return {id:s.id,name:s.name,roll_no:s.roll_no,class_id:s.class_id};}),
+      entries:S.diary };
+  },
+  admin_diary_save: function (a) {
+    var p = a.p || {};
+    if (p.id) { var d = S.diary.find(function(x){return x.id===p.id;});
+      if (d) Object.assign(d, p); }
+    else S.diary.unshift(Object.assign({ id:nid("d"), diary_date:iso(0),
+      teacher_name:"হাফেজ আব্দুর রহমান", comment_count:0, mine:true,
+      class_name:className(p.class_id || "c1"), class_section:"ক",
+      student_id:null, student_name:null }, p));
+    save(); return { ok:true };
+  },
+  admin_diary_delete: function (a) {
+    S.diary = S.diary.filter(function(d){return d.id!==a.p_diary_id;});
+    save(); return { ok:true };
+  },
+  admin_diary_comments: function (a) {
+    return { comments:S.diaryComments[a.p_diary_entry_id] || [] };
+  },
+  admin_complaint_list: function () {
+    return { complaints:S.complaints,
+      new_count:S.complaints.filter(function(c){
+        return c.status==="new";}).length };
+  },
+  admin_complaint_reply: function (a) {
+    var c = S.complaints.find(function(x){return x.id===a.p_complaint_id;});
+    if (c) { c.reply = a.p_reply || ""; c.status = "resolved";
+      c.replied_by_name = "মাওলানা নমুনা হক"; }
+    save(); return { ok:true };
+  },
+  admin_complaint_delete: function (a) {
+    S.complaints = S.complaints.filter(function(c){
+      return c.id !== a.p_complaint_id; });
+    save(); return { ok:true };
+  },
+  app_jamaat_groups: function () {
+    return S.classes.map(function (c) {
+      var msgs = S.groupMessages[c.id] || [];
+      return { class_id:c.id, name:c.name, section:c.section,
+        member_count:S.students.filter(function(s){
+          return s.class_id===c.id;}).length + 2,
+        unread_count:0, is_enabled:S.groupSettings.is_enabled,
+        guardians_can_post:S.groupSettings.guardians_can_post,
+        can_post:true,
+        last_message:msgs.length ? msgs[msgs.length-1] : null };
+    });
+  },
+  app_jamaat_messages: function (a) {
+    var cid = (a.p && a.p.class_id) || a.p_class_id;
+    return S.groupMessages[cid] || [];
+  },
+  app_jamaat_members: function () {
+    return [{name:"মাওলানা নমুনা হক",kind:"muhtamim"},
+      {name:"হাফেজ আব্দুর রহমান",kind:"teacher"}].concat(
+      S.students.map(function(s){
+        return {name:s.guardian_name,kind:"guardian"};}));
+  },
+  app_jamaat_send: function (a) {
+    var p = a.p || {};
+    var cid = p.class_id || "c1";
+    var msg = { id:nid("g"), body:p.body || "",
+      sender_name: demoRole === "guardian" ? "মো. করিম উদ্দিন"
+        : demoRole === "teacher" ? "হাফেজ আব্দুর রহমান" : "মাওলানা নমুনা হক",
+      sender_kind: demoRole === "guardian" ? "guardian"
+        : demoRole === "teacher" ? "teacher" : "muhtamim",
+      created_at:new Date().toISOString(),
+      reply_to_id:p.reply_to_id || null, is_mine:true, is_deleted:false };
+    (S.groupMessages[cid] || (S.groupMessages[cid] = [])).push(msg);
+    save(); return msg;
+  },
+  app_jamaat_delete: function (a) {
+    var p = a.p || {};
+    var found = null;
+    Object.keys(S.groupMessages).forEach(function(k){
+      S.groupMessages[k].forEach(function(m){
+        if (m.id === (p.message_id || p.id)) {
+          m.is_deleted = true; m.body = "বার্তাটি মুছে ফেলা হয়েছে"; found = m;
+        } }); });
+    save(); return found || { ok:true };
+  },
+  app_jamaat_mark_read: function () { return { ok:true }; },
+  admin_jamaat_group_save: function (a) {
+    var p = a.p || {};
+    if (p.is_enabled !== undefined) S.groupSettings.is_enabled = p.is_enabled;
+    if (p.guardians_can_post !== undefined)
+      S.groupSettings.guardians_can_post = p.guardians_can_post;
+    save(); return S.groupSettings;
+  },
+  admin_list_files: function () { return S.files; },
+  admin_save_file: function (a) {
+    var p = a.p || {};
+    if (p.id) { var f = S.files.find(function(x){return x.id===p.id;});
+      if (f) Object.assign(f, p); }
+    else S.files.unshift(Object.assign({ id:nid("f"), is_public:true,
+      file_url:"https://pathangon.com/demo", size_bytes:1024 }, p));
+    save(); return { ok:true };
+  },
+  admin_delete_file: function (a) {
+    S.files = S.files.filter(function(f){return f.id!==a.p_file_id;});
+    save(); return { ok:true };
+  },
+  admin_list_gallery: function () { return S.gallery; },
+  admin_save_gallery_photo: function (a) {
+    var p = a.p || {};
+    S.gallery.unshift({ id:nid("g"), photo_data:p.photo_data || null,
+      caption:p.caption || "", sort_order:S.gallery.length });
+    save(); return { ok:true };
+  },
+  admin_delete_gallery_photo: function (a) {
+    S.gallery = S.gallery.filter(function(g){return g.id!==a.p_photo_id;});
+    save(); return { ok:true };
+  },
+  admin_list_books: function () { return S.books; },
+  admin_save_book: function (a) {
+    var p = a.p || {};
+    if (p.id) { var b = S.books.find(function(x){return x.id===p.id;});
+      if (b) Object.assign(b, p); }
+    else S.books.unshift(Object.assign({ id:nid("bk"), total_copies:1,
+      copies_out:0, copies_available:1 }, p));
+    save(); return { ok:true };
+  },
+  admin_delete_book: function (a) {
+    S.books = S.books.filter(function(b){return b.id!==a.p_book_id;});
+    save(); return { ok:true };
+  },
+  admin_list_loans: function () { return S.loans; },
+  admin_issue_book: function (a) {
+    var p = a.p || {};
+    var book = S.books.find(function(b){return b.id===p.book_id;}) || S.books[0];
+    var st = S.students.find(function(s){return s.id===p.student_id;}) ||
+      S.students[0];
+    S.loans.unshift({ id:nid("lo"), book_title:book.title,
+      student_name:st.name, student_code:st.student_code,
+      class_name:className(st.class_id), issued_on:iso(0),
+      due_on:iso(14), returned_on:null, is_overdue:false });
+    if (book) { book.copies_out++; book.copies_available =
+      Math.max(0, book.copies_available - 1); }
+    save(); return { ok:true };
+  },
+  admin_return_book: function (a) {
+    var l = S.loans.find(function(x){return x.id===a.p_loan_id;});
+    if (l) l.returned_on = iso(0);
+    save(); return { ok:true };
+  },
+  admin_list_teachers: function () { return S.teachers; },
+  admin_save_teacher: function (a) {
+    var p = a.p || {};
+    if (p.id) { var t = S.teachers.find(function(x){return x.id===p.id;});
+      if (t) Object.assign(t, p); }
+    else S.teachers.push(Object.assign({ id:nid("t"), is_active:true,
+      photo_data:null, sort_order:S.teachers.length+1, has_login:false,
+      last_paid_month:null, class_ids:[], class_names:[],
+      monthly_salary:15000 }, p));
+    save(); return { ok:true };
+  },
+  admin_delete_teacher: function (a) {
+    S.teachers = S.teachers.filter(function(t){return t.id!==a.p_teacher_id;});
+    save(); return { ok:true };
+  },
+  admin_list_salaries: function () { return S.salaries; },
+  admin_record_salary: function (a) {
+    var p = a.p || {};
+    var t = S.teachers.find(function(x){return x.id===p.teacher_id;}) ||
+      S.teachers[0];
+    var row = { id:nid("sa"), teacher_id:t.id, teacher_name:t.name,
+      note:p.note || "", month:p.month || iso(0).slice(0,7),
+      amount:Number(p.amount) || t.monthly_salary, paid_on:iso(0) };
+    S.salaries.unshift(row); save();
+    return { teacher_name:row.teacher_name, month:row.month, amount:row.amount };
+  },
+  admin_delete_salary: function (a) {
+    S.salaries = S.salaries.filter(function(s){return s.id!==a.p_salary_id;});
+    save(); return { ok:true };
+  },
+  admin_list_bkash: function () { return S.bkash; },
+  admin_decide_bkash: function (a) {
+    var b = S.bkash.find(function(x){return x.id===a.p_bkash_id;});
+    if (b) { b.status = a.p_approve ? "approved" : "rejected";
+      b.receipt_no = a.p_approve ? "R-"+(1000+S.seq) : null;
+      b.decision_note = a.p_note || null; }
+    save(); return { ok:true, receipt_no:b ? b.receipt_no : null };
+  },
+  admin_get_sms_settings: function () { return S.smsSettings; },
+  admin_save_sms_settings: function (a) {
+    Object.assign(S.smsSettings, a.p || {}); save(); return { ok:true };
+  },
+  admin_list_sms_log: function () {
+    return [{ created_at:iso(0)+"T08:00:00", student_name:"আব্দুল্লাহ",
+      mobile:"01710000001", message:"ডেমো SMS — আসল SMS পাঠানো হয়নি।",
+      status:"sent" }];
+  },
+  admin_my_mobile: function () { return { mobile:DEMO_NUMBER }; },
+  admin_set_own_mobile: function () { return { ok:true }; },
+  admin_change_own_pin: function () { return { ok:true }; },
+  admin_hajira_call_get: function () { return S.hajira; },
+  admin_hajira_call_set: function (a) {
+    S.hajira.is_enabled = !!(a.p && a.p.is_enabled);
+    save(); return { ok:true };
+  },
+  admin_ai_scan_status: function () {
+    return { ok:true, module_enabled:true, remaining:47,
+      daily_limit:50, used_today:3, classes:S.classes };
+  },
+  admin_ai_scan_import: function (a) {
+    var list = (a.p && a.p.students) || [];
+    var results = list.map(function (r) {
+      S.students.push({ id:nid("s"), name:r.name || "নতুন ছাত্র",
+        guardian_name:r.guardian_name || "", class_id:r.class_id || "c2",
+        roll_no:String(r.roll || S.students.length+1), monthly_fee:600,
+        student_code:String(1000+S.seq),
+        guardian_mobile:r.mobile || "01710000000", father_name:"",
+        mother_name:"", date_of_birth:null, blood_group:"", address:"",
+        admission_fee:1000, has_pin:true, is_active:true, photo_data:null,
+        card_expiry:"2027-12-31", present:true, due_prev:0, due_running:600 });
+      return { ok:true, temporary_pin:"123456" };
+    });
+    save(); return { ok:true, results:results };
+  },
+  admin_report_data: function (a) {
+    if (a.p_kind === "fees") return S.payments.map(function(p){
+      var s = S.students.find(function(x){return x.id===p.student_id;}) || {};
+      return { paid_on:p.paid_on, receipt_no:p.receipt_no,
+        student_name:s.name, student_code:s.student_code,
+        class_name:className(s.class_id), title:p.title,
+        method:p.method, amount:p.amount }; });
+    if (a.p_kind === "attendance") return S.students.map(function(s){
+      return { student_name:s.name, student_code:s.student_code,
+        class_name:className(s.class_id), roll_no:s.roll_no,
+        present:20, absent:2, leave:0 }; });
+    if (a.p_kind === "accounts") return S.ledger.map(function(l){
+      return { date:l.entry_date, type:l.kind, fund:l.fund,
+        category:l.category_name, title:l.title,
+        income:l.kind==="income"?l.amount:0,
+        expense:l.kind==="expense"?l.amount:0 }; });
+    return S.students.map(function(s){
+      return { student_code:s.student_code, name:s.name,
+        father_name:s.father_name, mother_name:s.mother_name,
+        class_name:className(s.class_id), roll_no:s.roll_no,
+        date_of_birth:s.date_of_birth, blood_group:s.blood_group,
+        guardian_name:s.guardian_name, guardian_mobile:s.guardian_mobile,
+        address:s.address, is_active:s.is_active }; });
+  },
+  admin_backup_data: function () {
+    return { format:"madrasa-backup", madrasa:{name:S.settings.name},
+      demo:true, students:S.students.length };
+  },
+  admin_restore_data: function () {
+    return { ok:true, counts:{ students:S.students.length,
+      fee_payments:S.payments.length, teachers:S.teachers.length } };
+  },
+  admin_payment_create_order: function (a) {
+    var p = a.p || {};
+    S.order = { order_no:"PA-DEMO-"+(++S.seq),
+      amount:Number(p.amount) || 5300, status:"pending" };
+    S.orderPolls = 0; save();
+    return { ok:true, order_no:S.order.order_no, amount:S.order.amount,
+      institution_name:S.settings.name, public_code:"PA-DEMO" };
+  },
+  payment_submit_trx: function () {
+    if (S.order) S.order.status = "verifying";
+    save(); return { ok:true, status:"verifying" };
+  },
+  payment_order_status: function () {
+    S.orderPolls++;
+    if (S.order && S.orderPolls >= 2) S.order.status = "matched";
+    save();
+    return { ok:true, status:S.order ? S.order.status : "pending",
+      order_no:S.order ? S.order.order_no : "",
+      subscription_expires_at:iso(365) };
+  }
 });
-document.getElementById("call-mute").addEventListener("click",function(){
- muted=!muted;this.textContent=muted?"মিউট বন্ধ করুন":"মিউট";});
-document.getElementById("call-end").addEventListener("click",endCall);
-var role=roleFromPath();
-if(!role)landing();
-else{var authed=false;try{authed=sessionStorage.getItem("pa_demo_auth_"+role)==="1";}catch(e){}
- if(authed)panel(role);else login(role);}
-</script></body></html>
+function calendarOf(s) {
+  var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  var days = [], present = 0, absent = 0;
+  for (var d = 1; d <= now.getDate(); d++) {
+    var dt = new Date(y, m, d);
+    var st = dt.getDay() === 5 ? null : (d % 9 === 0 ? "absent" : "present");
+    if (st === "present") present++; if (st === "absent") absent++;
+    days.push({ date:dt.toISOString().slice(0,10), status:st });
+  }
+  return { present:present, absent:absent, leave:0,
+    percent: present+absent ? Math.round(present/(present+absent)*100) : null,
+    class_rank:2, class_total:8, today:iso(0), days:days };
+}
+Object.assign(RPC, {
+  guardian_children: function () {
+    var s = guardianChild();
+    return [{ id:s.id, name:s.name, class_name:className(s.class_id),
+      roll_no:s.roll_no, student_code:s.student_code, photo_data:null }];
+  },
+  guardian_summary: function () {
+    var s = guardianChild();
+    return { today:{ status:s.present?"present":"absent",
+        label:s.present?"আজ উপস্থিত":"আজ অনুপস্থিত" },
+      attendance:{ present:20, absent:2, leave:0 },
+      fees:{ balance:dueOf(s), advance:0 },
+      latest_exam:{ name:"বার্ষিক পরীক্ষা", obtained:265, full_total:300 } };
+  },
+  guardian_attendance_calendar: function () {
+    return calendarOf(guardianChild());
+  },
+  guardian_diary: function () {
+    return S.diary.map(function (d) {
+      return { id:d.id, is_personal:false, class_name:d.class_name,
+        subject:d.subject, diary_date:d.diary_date,
+        teacher_name:d.teacher_name, homework:d.homework, note:d.note,
+        my_comment_count:(S.diaryComments[d.id]||[]).length };
+    });
+  },
+  guardian_diary_comments: function (a) {
+    return S.diaryComments[a.p_diary_entry_id] || [];
+  },
+  guardian_diary_comment_save: function (a) {
+    var p = a.p || {};
+    var list = S.diaryComments[p.diary_entry_id] ||
+      (S.diaryComments[p.diary_entry_id] = []);
+    if (p.id) { var c = list.find(function(x){return x.id===p.id;});
+      if (c) c.body = p.body; }
+    else list.push({ id:nid("dc"), body:p.body || "",
+      created_at:new Date().toISOString() });
+    save(); return { ok:true };
+  },
+  guardian_diary_comment_delete: function (a) {
+    Object.keys(S.diaryComments).forEach(function(k){
+      S.diaryComments[k] = S.diaryComments[k].filter(function(c){
+        return c.id !== a.p_id; }); });
+    save(); return { ok:true };
+  },
+  guardian_complaints: function () { return S.complaints; },
+  guardian_complaint_submit: function (a) {
+    var p = a.p || {}, s = guardianChild();
+    S.complaints.unshift({ id:nid("cp"), photo_data:null,
+      student_name:s.name, student_code:s.student_code, roll_no:s.roll_no,
+      class_name:className(s.class_id), guardian_name:s.guardian_name,
+      guardian_mobile:s.guardian_mobile,
+      created_at:new Date().toISOString(), status:"new",
+      subject:p.subject || "", body:p.body || "", reply:null,
+      replied_by_name:null });
+    save(); return { ok:true };
+  },
+  guardian_exam_routine: function () {
+    return S.exams.map(function (e) {
+      return { exam:{ name:e.name, exam_date:e.exam_date },
+        subjects:(S.examSubjects[e.id]||[]).map(function(sub){
+          return { subject:sub.subject, exam_date:sub.exam_date,
+            start_time:sub.start_time, end_time:sub.end_time,
+            full_marks:sub.full_marks }; }) };
+    });
+  },
+  guardian_results: function () {
+    var s = guardianChild();
+    return S.exams.filter(function(e){return e.class_id===s.class_id;})
+      .map(function (e) {
+        var r = examResults(e.id);
+        var row = r.students.find(function(x){return x.id===s.id;}) ||
+          { marks:{}, total:0, percent:null, grade:"", merit:null };
+        return { exam:{ id:e.id, name:e.name, exam_date:e.exam_date },
+          subjects:r.subjects.map(function(sub){
+            return { subject:sub.subject, full_marks:sub.full_marks,
+              obtained:row.marks[sub.id] != null ? row.marks[sub.id] : null }; }),
+          full_total:r.full_total, total:row.total, percent:row.percent,
+          grade:row.grade, merit:row.merit, entered:e.is_published };
+      });
+  },
+  guardian_marksheet: function (a) {
+    return marksheetOf(a.p_exam_id, a.p_student_id);
+  },
+  guardian_fees: function () {
+    var s = guardianChild();
+    return RPC.admin_student_fees({ p_student_id:s.id });
+  },
+  guardian_routine: function () {
+    var s = guardianChild();
+    return { class_name:className(s.class_id),
+      entries:S.routine.filter(function(r){
+        return r.class_id===s.class_id; }) };
+  },
+  guardian_notices: function () {
+    return S.notices.map(function(n){
+      return { title:n.title, notice_date:n.notice_date, body:n.body }; });
+  },
+  guardian_files: function () {
+    return S.files.map(function(f){
+      return { title:f.title, category_name:f.category_name,
+        file_url:f.file_url, file_name:f.file_name }; });
+  },
+  guardian_leave_list: function () {
+    return S.leave.filter(function(l){
+      return l.student_id === guardianChild().id; });
+  },
+  guardian_apply_leave: function (a) {
+    var p = a.p || {}, s = guardianChild();
+    S.leave.unshift({ id:nid("l"), student_id:s.id, student_name:s.name,
+      class_name:className(s.class_id), roll_no:s.roll_no,
+      student_code:s.student_code, status:"pending",
+      from_date:p.from_date, to_date:p.to_date, reason:p.reason || "",
+      guardian_name:s.guardian_name, guardian_mobile:s.guardian_mobile,
+      created_at:new Date().toISOString(), decision_note:null });
+    save(); return { ok:true };
+  },
+  guardian_bkash_list: function () { return S.bkash; },
+  guardian_submit_bkash: function (a) {
+    var p = a.p || {}, s = guardianChild();
+    S.bkash.unshift({ id:nid("b"), student_id:s.id, student_name:s.name,
+      student_code:s.student_code, class_name:className(s.class_id),
+      fee_title:p.fee_title || "মাসিক বেতন",
+      amount:Number(p.amount) || s.due_running, trx_id:p.trx_id || "",
+      created_at:new Date().toISOString(), status:"pending",
+      receipt_no:null, decision_note:null, screenshot_data:null });
+    save(); return { ok:true };
+  },
+  guardian_event_fees: function () {
+    return S.eventFees.map(function (e) {
+      var c = S.eventClaims.find(function(x){
+        return x.event_id===e.id && x.student_id===guardianChild().id; });
+      return { status:c ? c.status : "due", title:e.title, amount:e.amount,
+        due_date:e.due_date, note:e.note,
+        receipt_no:c ? c.receipt_no : null, method:c ? c.method : null,
+        is_open:e.is_open, claim_id:c ? c.id : "claim-"+guardianChild().id };
+    });
+  },
+  guardian_submit_event_bkash: function (a) {
+    var p = a.p || {};
+    S.eventClaims.push({ id:p.claim_id, event_id:S.eventFees[0].id,
+      student_id:guardianChild().id, amount:S.eventFees[0].amount,
+      status:"pending", receipt_no:null, method:"bkash" });
+    save(); return { ok:true };
+  },
+  guardian_change_pin: function () { return { ok:true }; },
+  guardian_update_student_photo: function () { return { ok:true }; },
+  submit_admission: function (a) {
+    var p = a.p || {};
+    S.applications.unshift({ id:nid("a"),
+      student_name:p.student_name || "নতুন আবেদনকারী",
+      father_name:p.father_name || "", class_label:p.class_name || "",
+      class_name:p.class_name || "", guardian_name:p.guardian_name || "",
+      guardian_mobile:p.guardian_mobile || "",
+      created_at:new Date().toISOString(), photo_data:null,
+      blood_group:p.blood_group || "" });
+    save(); return { ok:true };
+  }
+});
+
+/* ---------- ডেমো কল: আসল call screen, loopback peer ---------- */
+function demoAudioTrack(pc) {
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var osc = ctx.createOscillator(), dest = ctx.createMediaStreamDestination();
+    var gain = ctx.createGain(); gain.gain.value = 0;
+    osc.connect(gain); gain.connect(dest); osc.start();
+    dest.stream.getAudioTracks().forEach(function(t){ pc.addTrack(t, dest.stream); });
+  } catch (e) {}
+}
+var demoCall = { id:null, signals:[], seq:0, peer:null, startedAt:0, pendingIce:[] };
+function queueSignal(kind, payload) {
+  demoCall.signals.push({ id:++demoCall.seq, kind:kind, payload:payload || {} });
+}
+Object.assign(RPC, {
+  call_start: function (a) {
+    var p = a.p || {};
+    var s = S.students.find(function(x){return x.id===p.student_id;}) ||
+      S.students[0];
+    demoCall = { id:"demo-call-" + (++S.seq), signals:[], seq:0,
+      peer:null, startedAt:Date.now(), pendingIce:[] };
+    save();
+    /* অভিভাবক ধরেছেন এমন ভান: accept, তারপর offer এলে answer */
+    setTimeout(function(){ queueSignal("accept", {}); }, 2500);
+    return { ok:true, call_id:demoCall.id, student_name:s.name,
+      guardian_name:s.guardian_name, institution_name:S.settings.name };
+  },
+  call_signal_send: function (a) {
+    var p = a.p || {};
+    if (p.kind === "offer" && p.payload && p.payload.sdp &&
+        typeof RTCPeerConnection !== "undefined") {
+      try {
+        var pc = new RTCPeerConnection({ iceServers:[
+          { urls:"stun:stun.l.google.com:19302" }] });
+        demoCall.peer = pc;
+        demoAudioTrack(pc);
+        pc.onicecandidate = function (e) {
+          if (e.candidate) queueSignal("ice", e.candidate.toJSON());
+        };
+        pc.setRemoteDescription({ type:"offer", sdp:p.payload.sdp })
+          .then(function(){
+            demoCall.pendingIce.forEach(function(c){
+              pc.addIceCandidate(c).catch(function(){}); });
+            demoCall.pendingIce = [];
+            return pc.createAnswer(); })
+          .then(function(ans){ return pc.setLocalDescription(ans)
+            .then(function(){ queueSignal("answer",
+              { type:ans.type, sdp:ans.sdp }); }); })
+          .catch(function(){});
+      } catch (e) {}
+    }
+    if (p.kind === "ice" && p.payload) {
+      if (demoCall.peer) {
+        try { demoCall.peer.addIceCandidate(p.payload).catch(function(){}); }
+        catch (e) {}
+      } else demoCall.pendingIce.push(p.payload);
+    }
+    if (p.kind === "answer" && demoCall.peer && p.payload && p.payload.sdp) {
+      demoCall.peer.setRemoteDescription(
+        { type:"answer", sdp:p.payload.sdp }).catch(function(){});
+    }
+    if (p.kind === "accept" && demoRole === "guardian") {
+      /* অভিভাবক ধরলে প্রতিষ্ঠানের দিক থেকে offer আসে */
+      setTimeout(function(){
+        if (typeof RTCPeerConnection === "undefined") return;
+        try {
+          var pc = new RTCPeerConnection({ iceServers:[
+            { urls:"stun:stun.l.google.com:19302" }] });
+          demoCall.peer = pc;
+          demoAudioTrack(pc);
+          pc.onicecandidate = function (e) {
+            if (e.candidate) queueSignal("ice", e.candidate.toJSON());
+          };
+          pc.createOffer({ offerToReceiveAudio:true })
+            .then(function(off){ return pc.setLocalDescription(off)
+              .then(function(){ queueSignal("offer",
+                { type:off.type, sdp:off.sdp }); }); })
+            .catch(function(){});
+        } catch (e) {}
+      }, 600);
+    }
+    return { ok:true };
+  },
+  call_signals: function (a) {
+    var after = Number(a.p && a.p.after_id) || 0;
+    var list = demoCall.signals.filter(function(s){return s.id > after;});
+    return { ok:true, signals:list,
+      last_id:demoCall.seq,
+      status: demoCall.signals.some(function(s){return s.kind==="accept";})
+        ? "answered" : "ringing" };
+  },
+  call_pending: function () {
+    if (demoRole !== "guardian") return { ok:true, call:null };
+    if (!S.incomingCallAt) { S.incomingCallAt = Date.now(); save(); }
+    if (S.incomingCallDone) return { ok:true, call:null };
+    if (Date.now() - S.incomingCallAt < 6000) return { ok:true, call:null };
+    if (!demoCall.id) {
+      demoCall = { id:"demo-incoming-" + (++S.seq), signals:[], seq:0,
+        peer:null, startedAt:Date.now() };
+      save();
+    }
+    return { ok:true, call:{ call_id:demoCall.id, status:"ringing",
+      caller_name:"মাওলানা নমুনা হক", institution_name:S.settings.name,
+      student_name:guardianChild().name,
+      guardian_name:guardianChild().guardian_name } };
+  },
+  call_end: function () {
+    if (demoRole === "guardian") { S.incomingCallDone = true; save(); }
+    if (demoCall.peer) { try { demoCall.peer.close(); } catch (e) {} }
+    demoCall.id = null;
+    return { ok:true };
+  }
+});
+
+/* ---------- API + fetch আটকানো ---------- */
+window.API = {
+  slug: "demo",
+  configured: function () { return true; },
+  rpc: function (name, args) {
+    return new Promise(function (resolve) {
+      setTimeout(function () {
+        var fn = RPC[name];
+        if (fn) { resolve(JSON.parse(JSON.stringify(fn(args || {})))); return; }
+        if (/^(admin_list|guardian_|app_jamaat)/.test(name)) resolve([]);
+        else resolve({ ok:true });
+      }, 60);
+    });
+  }
+};
+var realFetch = window.fetch ? window.fetch.bind(window) : null;
+window.fetch = function (url, opts) {
+  var u = String(url || "");
+  function json(obj) {
+    return Promise.resolve(new Response(JSON.stringify(obj),
+      { status:200, headers:{ "Content-Type":"application/json" } }));
+  }
+  if (u.indexOf("/api/call-ice") >= 0)
+    return json({ ok:true, turn_configured:false,
+      iceServers:[{ urls:"stun:stun.l.google.com:19302" }] });
+  if (u.indexOf("/api/ai-scan") >= 0)
+    return json({ ok:true, students:[
+      { name:"নমুনা ছাত্র", class_name:"নূরানী বিভাগ", roll:"১০",
+        mobile:"01710000999", guardian_name:"নমুনা অভিভাবক",
+        class_id:"c2", confidence:0.95, uncertain:false,
+        uncertain_fields:[], note:"ডেমো" }],
+      usage:{ used_today:3, daily_limit:50 } });
+  if (u.indexOf("/api/institute-teach") >= 0)
+    return json({ ok:true, reply:"ডেমোতে সহকারী শেখানো হয়েছে (নমুনা)।" });
+  if (u.indexOf("/api/institute-chat") >= 0 ||
+      u.indexOf("/api/chat") >= 0)
+    return json({ ok:true,
+      reply:"আসসালামু আলাইকুম। এটি ডেমো সহকারী — আসল প্রতিষ্ঠানে এখানে প্রতিষ্ঠানের তথ্য থেকে উত্তর আসবে।" });
+  if (u.indexOf("demo.invalid") >= 0) return json({ ok:true });
+  if (u.indexOf("/api/") >= 0) return json({ ok:true });
+  return realFetch ? realFetch(url, opts)
+    : Promise.reject(new Error("offline"));
+};
+
+/* ---------- শুরু ---------- */
+document.getElementById("pa-demo-reset").addEventListener("click", function () {
+  try {
+    sessionStorage.removeItem("pa_demo_state_v2");
+    sessionStorage.removeItem("pa_demo_mm_admin");
+    sessionStorage.removeItem("pa_demo_mm_guardian");
+    Object.keys(sessionStorage).forEach(function (k) {
+      if (k.indexOf("pa-site-cache") === 0 ||
+          k.indexOf("pa-logo") === 0) sessionStorage.removeItem(k);
+    });
+  } catch (e) {}
+  location.hash = demoRole === "guardian" ? "#/guardian-login" : "#/admin-login";
+  location.reload();
+});
+if (demoRole && !location.hash) {
+  history.replaceState(null, "",
+    location.pathname + (demoRole === "guardian"
+      ? "#/guardian-login" : "#/admin-login"));
+}
+</script>
+<script defer src="/js/idcard.js?v=20261230-paypage1"></script>
+<script defer src="/js/qrcode.js?v=20261230-paypage1"></script>
+<script defer src="/js/app.js?v=20261231-step73"></script>
+</body>
+</html>
