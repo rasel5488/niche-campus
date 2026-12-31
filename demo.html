@@ -921,7 +921,7 @@ Object.assign(RPC, {
     save(); return { ok:true };
   },
   admin_diary_delete: function (a) {
-    S.diary = S.diary.filter(function(d){return d.id!==a.p_diary_id;});
+    S.diary = S.diary.filter(function(d){return d.id!==(a.p_id||a.p_diary_id);});
     save(); return { ok:true };
   },
   admin_diary_comments: function (a) {
@@ -1214,6 +1214,8 @@ Object.assign(RPC, {
       return { id:d.id, is_personal:false, class_name:d.class_name,
         subject:d.subject, diary_date:d.diary_date,
         teacher_name:d.teacher_name, homework:d.homework, note:d.note,
+        holiday_closed:d.holiday_closed||null,
+        holiday_open:d.holiday_open||null,
         my_comment_count:(S.diaryComments[d.id]||[]).length };
     });
   },
