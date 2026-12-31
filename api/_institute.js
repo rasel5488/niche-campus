@@ -28,7 +28,9 @@ const SERVICE_ROLE_RPCS = new Set([
   // step57: registration code বানানো/যাচাই শুধু সার্ভার থেকে;
   // anon ডাকলে অন্যের email-এ code পাঠানো/আবেদন বানানো যেত।
   "registration_request_code", "registration_resend_code",
-  "registration_verify_code"
+  "registration_verify_code",
+  // step72: mail fail-এ count ফেরতও শুধু সার্ভার থেকে।
+  "registration_mail_failed"
 ]);
 
 // বাইরের সব fetch-এ timeout (step71, audit ১৩): AbortController দিয়ে
@@ -92,11 +94,30 @@ function cleanSlug(slug) {
 // (Content-Type ঠিক না থাকলে Vercel string দেয়), p-wrapper
 // ({p_token, p:{...}}), বিকল্প field নাম (p_token/session_token,
 // text/body)। সব এক আকারে আনা হয়; যাচাই পরে RPC দিয়েই হয়।
-function parseBody(req) {
-  let b = (req && req.body) || {};
+// step72: malformed JSON-এ নীরবে {} ধরা নয় — handler JSON
+// error ফেরত দেবে। body string আকারে এলে parse করে দেখা হয়;
+// object না হলে (array/সংখ্যা) সেটাও bad_json।
+function jsonBody(req) {
+  let b = req && req.body;
+  if (b === undefined || b === null || b === "") return { ok: true, body: {} };
   if (typeof b === "string") {
-    try { b = JSON.parse(b); } catch { b = {}; }
+    if (!b.trim()) return { ok: true, body: {} };
+    try { b = JSON.parse(b); } catch { return { ok: false, body: {} }; }
   }
+  if (!b || typeof b !== "object" || Array.isArray(b))
+    return { ok: false, body: {} };
+  return { ok: true, body: b };
+}
+function badJson(res) {
+  return res.status(400).json({
+    ok: false, error: "bad_json", code: "bad_json",
+    message_bn: "অনুরোধের তথ্য ঠিক আকারে আসেনি। আবার চেষ্টা করুন।"
+  });
+}
+
+function parseBody(req) {
+  const parsed = jsonBody(req);
+  let b = parsed.body;
   if (!b || typeof b !== "object" || Array.isArray(b)) b = {};
   const inner = (b.p && typeof b.p === "object" && !Array.isArray(b.p))
     ? b.p : {};
@@ -115,6 +136,7 @@ function parseBody(req) {
   let message = pick("message", "text", "body", "p_message", "prompt");
   if (typeof message === "string") message = message.trim();
   return {
+    malformed: !parsed.ok,
     slug: pick("slug", "p_slug", "institution_slug"),
     token,
     message,
@@ -378,7 +400,8 @@ function historyContents(history, message) {
 }
 
 module.exports = {
-  rpc, fetchWithTimeout, cleanSlug, parseBody, loadContext, dropContextCache,
+  rpc, fetchWithTimeout, cleanSlug, parseBody, jsonBody, badJson,
+  loadContext, dropContextCache,
   rateLimited, clientIp, cors, contextText, visitorInstruction,
   askGemini, historyContents, verifyAdminToken, madrasaIdBySlug
 };

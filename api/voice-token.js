@@ -6,7 +6,7 @@
 
 const { loadSettings, activeKeys } = require("./_settings");
 const { INFO_PACKET } = require("./_info");
-const { fetchWithTimeout } = require("./_institute");
+const { fetchWithTimeout, jsonBody, badJson } = require("./_institute");
 
 const SESSION_MINUTES = 5; // একবারের কথোপকথনের সর্বোচ্চ সময়
 const RATE_LIMIT = 6; // এক IP থেকে ঘণ্টায় সর্বোচ্চ এতবার ভয়েস শুরু
@@ -125,6 +125,7 @@ async function mintToken(apiKey, model) {
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "method_not_allowed" });
+  if (!jsonBody(req).ok) return badJson(res);
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
   if (rateLimited(ip)) return res.status(429).json({ error: "rate_limited" });
 

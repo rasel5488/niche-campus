@@ -17,7 +17,7 @@
 // পারে। Secret কখনো response/log-এ যায় না।
 
 const crypto = require("crypto");
-const { rpc, parseBody, rateLimited, clientIp, cors } =
+const { rpc, parseBody, jsonBody, badJson, rateLimited, clientIp, cors } =
   require("./_institute");
 
 const STUN_SERVERS = [
@@ -33,11 +33,7 @@ function fail(res, status, error, message_bn, extra) {
 // parseBody token বের করে (p-wrapper/বিকল্প নামসহ); call_id ওতে
 // নেই বলে একই ধাঁচে এখানে আলাদা করে তোলা হয়।
 function callIdOf(req) {
-  let b = (req && req.body) || {};
-  if (typeof b === "string") {
-    try { b = JSON.parse(b); } catch (_) { b = {}; }
-  }
-  if (!b || typeof b !== "object" || Array.isArray(b)) b = {};
+  const b = jsonBody(req).body;
   const inner = (b.p && typeof b.p === "object" && !Array.isArray(b.p))
     ? b.p : {};
   for (const n of ["call_id", "p_call_id", "callId", "id"]) {
@@ -63,7 +59,8 @@ module.exports = async (req, res) => {
     return fail(res, 405, "method_not_allowed",
       "এই ঠিকানায় শুধু POST চলবে।");
   }
-  const { token } = parseBody(req);
+  const { token, malformed } = parseBody(req);
+  if (malformed) return badJson(res);
   const callId = callIdOf(req);
   if (!token || typeof token !== "string" || token.length > 200 ||
       !callId || callId.length > 100 ||

@@ -20,7 +20,8 @@ const LEAD_SUPABASE_URL = process.env.LEAD_SUPABASE_URL || "https://tqrtftnqtpia
 const LEAD_SUPABASE_ANON_KEY =
   process.env.LEAD_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRxcnRmdG5xdHBpYXdmY3FxZ3F6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NzI0MjAsImV4cCI6MjExMzM0ODQyMH0.3f9ZK-FQ-hglFMCzmdf4rBBNPiVCT6QUreAQO342tkU"; // anon key fallback, lead.js-এর একই
 
-const { rateLimited, clientIp, fetchWithTimeout } = require("./_institute");
+const { rateLimited, clientIp, fetchWithTimeout, jsonBody, badJson } =
+  require("./_institute");
 
 const PACKAGES = ["small", "medium", "large"];
 const BILLINGS = ["monthly", "yearly"];
@@ -99,7 +100,9 @@ function paymentRateLimited(req, action, body) {
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "method_not_allowed" });
-  const body = req.body || {};
+  const parsed = jsonBody(req);
+  if (!parsed.ok) return badJson(res);
+  const body = parsed.body;
   const action = String(body.action || "");
   if (paymentRateLimited(req, action, body)) {
     return res.status(429).json({

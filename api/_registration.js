@@ -14,7 +14,8 @@
 // Email যায় step44-এর একই ব্যবস্থায়: RESEND_API_KEY অথবা
 // BREVO_API_KEY + MAIL_FROM (no-reply@pathangon.com)।
 
-const { rpc, rateLimited, clientIp, cors } = require("./_institute");
+const { rpc, rateLimited, clientIp, cors, jsonBody, badJson } =
+  require("./_institute");
 
 const FIELDS = [
   "institution_name", "institution_type", "district", "upazila",
@@ -94,7 +95,9 @@ module.exports = async (req, res) => {
   if (cors(req, res)) return;
   if (req.method !== "POST")
     return fail(res, 405, "method", "ভুল অনুরোধ।");
-  const body = req.body || {};
+  const parsed = jsonBody(req);
+  if (!parsed.ok) return badJson(res);
+  const body = parsed.body;
   const action = String(body.action || "");
   const ip = clientIp(req);
 
@@ -171,10 +174,15 @@ module.exports = async (req, res) => {
   try {
     await sendMail(cfg, issued.email, issued.code);
   } catch (_) {
-    // code DB-তে আছে কিন্তু email যায়নি; এক মিনিট পর আবার
-    // পাঠানোর সুযোগ UI-তেই থাকবে।
+    // step72: email যায়নি বলে code_send_count ফেরত — mail-এর
+    // ব্যর্থতায় আবেদনকারীর সীমা পুড়বে না, সঙ্গে সঙ্গে আবার
+    // পাঠানো যাবে। ফেরত ব্যর্থ হলেও mail_failed উত্তরই যাবে।
+    try {
+      await rpc("registration_mail_failed",
+        { p_registration_id: issued.registration_id });
+    } catch (_) { /* count ফেরত না হলেও উত্তর একই */ }
     return fail(res, 502, "mail_failed",
-      "ইমেইল পাঠানো যায়নি। এক মিনিট পর আবার কোড পাঠান।",
+      "ইমেইল পাঠানো যায়নি। আবার কোড পাঠান।",
       { registration_id: issued.registration_id,
         email: issued.email,
         resumed: issued.resumed === true });

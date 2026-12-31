@@ -5,14 +5,16 @@
 // পুরনো ঠিকানা /api/registration ও /api/call-ice vercel.json
 // rewrite দিয়ে এখানেই আসে, আচরণ হুবহু একই।
 const { saveLead } = require("./_lead");
-const { clientIp } = require("./_institute");
+const { clientIp, jsonBody, badJson } = require("./_institute");
 const registration = require("./_registration");
 const callIce = require("./_call-ice");
 
 const REGISTRATION_ACTIONS = ["request_code", "resend_code", "verify_code"];
 
 module.exports = async (req, res) => {
-  const body = req.body || {};
+  const parsed = jsonBody(req);
+  if (req.method === "POST" && !parsed.ok) return badJson(res);
+  const body = parsed.body;
   const kind = String((req.query && req.query.kind) || "");
   if (kind === "registration" ||
       REGISTRATION_ACTIONS.indexOf(String(body.action || "")) !== -1)

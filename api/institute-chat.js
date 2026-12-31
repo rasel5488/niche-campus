@@ -5,7 +5,8 @@
 
 const { loadSettings, activeKeys } = require("./_settings");
 const {
-  rpc, cleanSlug, parseBody, loadContext, rateLimited, clientIp, cors,
+  rpc, cleanSlug, parseBody, badJson, loadContext, rateLimited,
+  clientIp, cors,
   visitorInstruction, askGemini, historyContents
 } = require("./_institute");
 
@@ -14,7 +15,8 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "method_not_allowed" });
   }
-  const { slug, message, history } = parseBody(req);
+  const { slug, message, history, malformed } = parseBody(req);
+  if (malformed) return badJson(res);
   const clean = cleanSlug(slug);
   if (!clean) {
     return res.status(400).json({ error: "bad_slug",

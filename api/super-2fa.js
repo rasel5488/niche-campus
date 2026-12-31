@@ -21,7 +21,8 @@
 // env না থাকলে কোড বানানোর আগেই 503 ফেরত যাবে, যাতে
 // সেটআপ শেষ না হওয়া পর্যন্ত কেউ লগইনে আটকে না যায়।
 
-const { rateLimited, clientIp, cors } = require("./_institute");
+const { rateLimited, clientIp, cors, jsonBody, badJson } =
+  require("./_institute");
 
 const SUPABASE_URL = (
   process.env.INSTITUTE_SUPABASE_URL ||
@@ -124,7 +125,9 @@ module.exports = async (req, res) => {
       ok: false, code: "rate_limited",
       error: "অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।"
     });
-  const body = req.body || {};
+  const parsed = jsonBody(req);
+  if (!parsed.ok) return badJson(res);
+  const body = parsed.body;
   const challengeId = String(body.challenge_id || "").trim();
   const email = String(body.email || "").trim().toLowerCase();
   if (!/^[0-9a-f-]{36}$/i.test(challengeId) || !email)

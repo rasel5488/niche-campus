@@ -15,7 +15,8 @@ const {
   publicSettings,
   hasSettingsServiceKey
 } = require("./_settings");
-const { rateLimited, clientIp } = require("./_institute");
+const { rateLimited, clientIp, jsonBody, badJson } =
+  require("./_institute");
 
 const COOKIE = "nc_super_admin";
 
@@ -78,7 +79,9 @@ module.exports = async (req, res) => {
   }
   if (req.method !== "POST") return res.status(405).json({ error: "method_not_allowed" });
 
-  const body = req.body || {};
+  const parsed = jsonBody(req);
+  if (!parsed.ok) return badJson(res);
+  const body = parsed.body;
   const action = body.action;
 
   try {

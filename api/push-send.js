@@ -18,7 +18,8 @@
 // শুধু service_role)।
 
 const crypto = require("crypto");
-const { rateLimited, clientIp, cors, verifyAdminToken } =
+const { rateLimited, clientIp, cors, verifyAdminToken,
+  jsonBody, badJson } =
   require("./_institute");
 const push = require("./_push");
 
@@ -61,11 +62,7 @@ function secretOk(given, expected) {
 }
 
 function bodyOf(req) {
-  if (req.body && typeof req.body === "object") return req.body;
-  if (typeof req.body === "string" && req.body.trim()) {
-    try { return JSON.parse(req.body); } catch (_) { return {}; }
-  }
-  return {};
+  return jsonBody(req).body;
 }
 
 async function authorized(req) {
@@ -121,6 +118,7 @@ module.exports = async (req, res) => {
   if (req.method !== "POST" && req.method !== "GET") {
     return res.status(405).json({ error: "method_not_allowed" });
   }
+  if (req.method === "POST" && !jsonBody(req).ok) return badJson(res);
   if (rateLimited("push-send:" + clientIp(req), 120, 60 * 1000)) {
     return res.status(429).json({ error: "rate_limited" });
   }

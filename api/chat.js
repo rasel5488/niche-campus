@@ -6,7 +6,8 @@
 const { loadSettings, activeKeys } = require("./_settings");
 const { INFO_PACKET } = require("./_info");
 const { saveLead } = require("./_lead");
-const { rateLimited, clientIp, fetchWithTimeout } = require("./_institute");
+const { rateLimited, clientIp, fetchWithTimeout, jsonBody, badJson } =
+  require("./_institute");
 
 
 
@@ -124,7 +125,9 @@ async function askGemini(apiKey, model, contents, page) {
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ error: "method_not_allowed" });
 
-  const { message, history, page } = req.body || {};
+  const parsed = jsonBody(req);
+  if (!parsed.ok) return badJson(res);
+  const { message, history, page } = parsed.body;
   if (!message || typeof message !== "string" || message.length > 1000) {
     return res.status(400).json({ error: "bad_message" });
   }

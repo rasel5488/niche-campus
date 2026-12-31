@@ -8,7 +8,8 @@
 
 const { loadSettings, activeKeys } = require("./_settings");
 const {
-  rpc, cleanSlug, parseBody, loadContext, dropContextCache, rateLimited,
+  rpc, cleanSlug, parseBody, badJson, loadContext, dropContextCache,
+  rateLimited,
   clientIp, cors, contextText, askGemini, historyContents,
   verifyAdminToken, madrasaIdBySlug
 } = require("./_institute");
@@ -45,7 +46,8 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "method_not_allowed" });
   }
-  const { slug, token, message, history } = parseBody(req);
+  const { slug, token, message, history, malformed } = parseBody(req);
+  if (malformed) return badJson(res);
   const clean = cleanSlug(slug);
   if (!clean) {
     return fail(res, 400, "bad_slug",

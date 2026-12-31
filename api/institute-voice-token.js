@@ -6,6 +6,7 @@
 const { loadSettings, activeKeys } = require("./_settings");
 const {
   rpc, cleanSlug, loadContext, rateLimited, clientIp, cors,
+  jsonBody, badJson,
   visitorInstruction, fetchWithTimeout
 } = require("./_institute");
 
@@ -83,7 +84,9 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "method_not_allowed" });
   }
-  const clean = cleanSlug((req.body || {}).slug);
+  const parsed = jsonBody(req);
+  if (!parsed.ok) return badJson(res);
+  const clean = cleanSlug(parsed.body.slug);
   if (!clean) return res.status(400).json({ error: "bad_slug" });
   // এক IP থেকে ঘণ্টায় ৬ বার ভয়েস শুরু (দোকানের মতোই)
   if (rateLimited("voice:" + clientIp(req), 6, 60 * 60 * 1000)) {
