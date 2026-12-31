@@ -181,8 +181,28 @@
       "destination": "/demo.html"
     },
     {
-      "source": "/demo/:role(admin|teacher|guardian)",
-      "destination": "/demo.html?role=:role"
+      "source": "/demo/admin",
+      "destination": "/demo.html"
+    },
+    {
+      "source": "/demo/teacher",
+      "destination": "/demo.html"
+    },
+    {
+      "source": "/demo/guardian",
+      "destination": "/demo.html"
+    },
+    {
+      "source": "/demo/admin/",
+      "destination": "/demo.html"
+    },
+    {
+      "source": "/demo/teacher/",
+      "destination": "/demo.html"
+    },
+    {
+      "source": "/demo/guardian/",
+      "destination": "/demo.html"
     },
     {
       "source": "/:slug([a-z0-9-]+)",
