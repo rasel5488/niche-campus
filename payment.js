@@ -10,9 +10,9 @@
 // পণ্যের পছন্দ: শুধু ওয়েবসাইট / শুধু অ্যাপ / দুটোই (ডিফল্ট), দাম একই।
 (function () {
   var PACKAGES = {
-    small:  { name: "ছোট প্যাকেজ",   limit: "২০০ শিক্ষার্থী পর্যন্ত",   monthly: 590,  yearly: 5300 },
-    medium: { name: "মাঝারি প্যাকেজ", limit: "৭০০ শিক্ষার্থী পর্যন্ত",   monthly: 890,  yearly: 7500 },
-    large:  { name: "বড় প্যাকেজ",    limit: "৭০০-এর বেশি শিক্ষার্থী", monthly: 1390, yearly: 10800 }
+    small:  { name: "Basic", limit: "২০০ শিক্ষার্থী পর্যন্ত", monthly: 625, half_yearly: 3563, yearly: 6750, coupon: {monthly:499,half_yearly:2844,yearly:5389} },
+    medium: { name: "Standard", limit: "৫০০ শিক্ষার্থী পর্যন্ত", monthly: 930, half_yearly: 5301, yearly: 10044, coupon: {monthly:699,half_yearly:3984,yearly:7549} },
+    large:  { name: "Pro", limit: "৫০০-এর বেশি শিক্ষার্থী", monthly: 1425, half_yearly: 8123, yearly: 15390, coupon: {monthly:999,half_yearly:5694,yearly:10789} }
   };
   var PRODUCTS = {
     website: "শুধু ওয়েবসাইট",
@@ -55,7 +55,7 @@
   var params = new URLSearchParams(location.search);
   var selected = {
     package: PACKAGES[params.get("package")] ? params.get("package") : "medium",
-    billing: params.get("billing") === "monthly" ? "monthly" : "yearly",
+    billing: ["monthly","half_yearly","yearly"].includes(params.get("billing")) ? params.get("billing") : "yearly", coupon: (params.get("coupon")||"").toUpperCase(), couponOk: !!params.get("coupon"),
     product: PRODUCTS[params.get("product")] ? params.get("product") : "both"
   };
   var order = null;       // { order_id, order_code, amount }
@@ -67,7 +67,7 @@
   var billingBtns = document.querySelectorAll("[data-pay-billing]");
   var productBtns = document.querySelectorAll("[data-pay-product]");
 
-  function expectedAmount() { return PACKAGES[selected.package][selected.billing]; }
+  function expectedAmount() { return selected.couponOk ? PACKAGES[selected.package].coupon[selected.billing] : PACKAGES[selected.package][selected.billing]; }
 
   function renderSelection() {
     pkgBtns.forEach(function (b) {
@@ -87,7 +87,7 @@
     });
     var p = PACKAGES[selected.package];
     $("sum-package").textContent = p.name + " (" + p.limit + ")";
-    $("sum-billing").textContent = selected.billing === "yearly" ? "বার্ষিক" : "মাসিক";
+    $("sum-billing").textContent = selected.billing === "yearly" ? "১ বছর (১০% ছাড়)" : selected.billing === "half_yearly" ? "৬ মাস (৫% ছাড়)" : "১ মাস";
     $("sum-product").textContent = PRODUCTS[selected.product];
     $("sum-amount").textContent = taka(expectedAmount());
     try {
@@ -421,7 +421,7 @@
       action: "create", institution: institution, contact: contact, phone: phone,
       package: selected.package, billing: selected.billing,
       product: selected.product,
-      institution_code: renew && renew.confirmed ? renew.code : null
+      institution_code: renew && renew.confirmed ? renew.code : null, coupon: selected.couponOk ? selected.coupon : null
     }).then(function (data) {
       order = {
         order_id: data.order_id,
@@ -691,7 +691,7 @@
     var saved = JSON.parse(sessionStorage.getItem("pa_payment_order") || "null");
     if (saved && saved.order && saved.order.order_id != null && orderReady) {
       if (PACKAGES[saved.package]) selected.package = saved.package;
-      if (saved.billing === "monthly" || saved.billing === "yearly") selected.billing = saved.billing;
+      if (["monthly","half_yearly","yearly"].includes(saved.billing)) selected.billing = saved.billing;
       if (PRODUCTS[saved.product]) selected.product = saved.product;
       if (saved.renew && saved.renew.confirmed && saved.renew.code && saved.renew.name) {
         renew = saved.renew;
@@ -718,4 +718,7 @@
       }
     }
   } catch (err) {}
+  var couponInput=$("pay-coupon"); if(couponInput) couponInput.value=selected.coupon||"";
+  var couponBtn=$("pay-coupon-apply"); if(couponBtn) couponBtn.addEventListener("click",function(){var code=couponInput.value.trim().toUpperCase(); if(!code)return;
+    postPayment({action:"check_coupon",coupon:code,package:selected.package,billing:selected.billing}).then(function(d){selected.coupon=code;selected.couponOk=!!d.ok;$("pay-coupon-msg").textContent=d.message_bn||"";renderSelection();}).catch(function(e){selected.couponOk=false;$("pay-coupon-msg").textContent=e.message;renderSelection();});});
 })();
