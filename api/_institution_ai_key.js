@@ -55,8 +55,13 @@ module.exports = async (req, res) => {
       return fail(res, 503, "not_configured",
         "এখন key বসানো যাচ্ছে না। পরে চেষ্টা করুন।");
     }
-    return fail(res, 502, "upstream",
-      "এখন যাচাই করা যাচ্ছে না। আবার চেষ্টা করুন।");
+    // আসল কারণ code-এ (token/key নয়): supabase_403 মানে
+    // সার্ভারের table অনুমতি/config সমস্যা, key-র দোষ নয়।
+    const code = (e && /^supabase_\d+$/.test(e.message || ""))
+      ? e.message : "upstream";
+    return fail(res, 502, code,
+      "সার্ভার থেকে যাচাই করা যাচ্ছে না (" + code + ")। " +
+      "এটা API key-র সমস্যা নয়; পাঠাঙ্গনকে জানান।");
   }
   if (!admin || admin.role !== "muhtamim" || !admin.madrasaId) {
     return fail(res, 403, "not_admin",
@@ -113,7 +118,10 @@ module.exports = async (req, res) => {
       return fail(res, 503, "not_configured",
         "এখন key বসানো যাচ্ছে না। পরে চেষ্টা করুন।");
     }
-    return fail(res, 502, "upstream",
-      "সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।");
+    const code = (e && /^(key_(save|delete|read)_failed_\d+|supabase_\d+)$/
+      .test(e.message || "")) ? e.message : "upstream";
+    return fail(res, 502, code,
+      "সংরক্ষণ করা যায়নি (" + code + ")। " +
+      "এটা API key-র সমস্যা নয়; পাঠাঙ্গনকে জানান।");
   }
 };

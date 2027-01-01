@@ -95,15 +95,37 @@ async function validateGeminiKey(apiKey, fetchImpl) {
     return { ok: false, code: "network",
       message_bn: "Gemini-তে পৌঁছানো যায়নি। আবার চেষ্টা করুন।" };
   }
-  if (r.status === 400 || r.status === 401 || r.status === 403) {
-    return { ok: false, code: "bad_key",
-      message_bn: "এই API key ঠিক নয়। Google AI Studio থেকে " +
-        "key-টা আবার কপি করে বসান।" };
-  }
   if (!r.ok) {
+    // Google-এর আসল কারণ পড়া (key কখনো log/ফেরত নয়):
+    // ভুল key, API বন্ধ, quota — আলাদা বাংলা বার্তা।
+    let gStatus = "", gMsg = "";
+    try {
+      const e = await r.json();
+      gStatus = String((e && e.error && e.error.status) || "");
+      gMsg = String((e && e.error && e.error.message) || "");
+    } catch { /* body না থাকলে status দিয়েই */ }
+    if (/API_KEY_INVALID|API key not valid/i.test(gStatus + " " + gMsg) ||
+        r.status === 401) {
+      return { ok: false, code: "bad_key",
+        message_bn: "এই API key ঠিক নয়। Google AI Studio থেকে " +
+          "key-টা আবার কপি করে বসান।" };
+    }
+    if (r.status === 403 ||
+        /PERMISSION_DENIED|SERVICE_DISABLED|has not been used/i
+          .test(gStatus + " " + gMsg)) {
+      return { ok: false, code: "key_no_permission",
+        message_bn: "key ঠিক আছে, কিন্তু এই key-র project-এ " +
+          "Gemini API চালু নেই। Google AI Studio-তে key বানানো " +
+          "project-এ Gemini API enable করে আবার চেষ্টা করুন।" };
+    }
+    if (r.status === 429 || /RESOURCE_EXHAUSTED/i.test(gStatus)) {
+      return { ok: false, code: "key_quota",
+        message_bn: "key ঠিক আছে, কিন্তু এখন quota শেষ/সীমা " +
+          "ছাড়িয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।" };
+    }
     return { ok: false, code: "upstream_" + r.status,
       message_bn: "key পরীক্ষা করা যায়নি (Gemini " + r.status +
-        ")। আবার চেষ্টা করুন।" };
+        (gStatus ? ", " + gStatus : "") + ")। আবার চেষ্টা করুন।" };
   }
   let names = [];
   try {
