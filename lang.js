@@ -122,6 +122,8 @@
       });
       wrap.appendChild(b);
     });
+    var demoBar = document.getElementById("pa-demo-bar");
+    if (demoBar) { demoBar.appendChild(wrap); return; }
     var header = document.querySelector("header");
     if (header) {
       var nav = header.querySelector("nav");

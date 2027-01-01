@@ -50,6 +50,17 @@
     border-radius:10px;background:#FEF2F2;color:#B91C1C;font-size:.93rem;
     text-align:left}
   .pa-demo-login-foot{margin:18px 0 0;color:#9CA3AF;font-size:.85rem}
+  .pa-demo-role-btn{display:block;margin-top:12px;padding:14px;border:1.5px solid #0B7A1E;
+    border-radius:12px;color:#065C14;font-weight:700;text-decoration:none;background:#EDF6DE}
+  .pa-demo-role-btn:hover{background:#0B7A1E;color:#fff}
+  #pa-hajira-ring{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:10000;
+    background:#065C14;color:#fff;border-radius:16px;padding:16px 20px;text-align:center;
+    font-family:"Hind Siliguri",sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.3);max-width:92vw}
+  #pa-hajira-ring button{margin-top:10px;border:0;border-radius:999px;padding:8px 22px;
+    background:#F5820B;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+  #pa-demo-toast{position:fixed;left:50%;transform:translateX(-50%);top:48px;z-index:10000;
+    background:#92400E;color:#fff;border-radius:12px;padding:12px 18px;text-align:center;
+    font-family:"Hind Siliguri",sans-serif;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.25)}
   
 </style>
 </head>
@@ -57,9 +68,11 @@
 <div id="pa-demo-bar">
   <span>ডেমো প্রতিষ্ঠান</span>
   <span>লগইন: <b dir="ltr">01606446847</b> · PIN: <b>123456</b></span>
+  <span>Coupon: <b dir="ltr">DEMO10</b> (১০% ছাড়)</span>
   <button type="button" id="pa-demo-reset">ডেমো রিসেট</button>
 </div>
 <div id="app"><div class="spinner">লোড হচ্ছে…</div></div>
+<div id="pa-hajira-ring" hidden></div>
 <script>
 "use strict";
 /* ============================================================
@@ -69,7 +82,12 @@
    window.API এখানেই বসানো, fetch-এর /api/* ডাকও আটকানো।
    ============================================================ */
 var DEMO_NUMBER = "01606446847", DEMO_PIN = "123456";
-var demoRole = (location.pathname.match(/^\/demo\/(admin|teacher|guardian)\/?$/) || [])[1] || null;
+var demoRole = (location.pathname.match(/^\/demo\/(admin|teacher|accountant|guardian)\/?$/) || [])[1] || null;
+var DEMO_COUPON = "DEMO10", DEMO_COUPON_PERCENT = 10;
+var DEMO_PACKAGES = {
+  small:{monthly:550,half_yearly:3135,yearly:5940},
+  medium:{monthly:780,half_yearly:4446,yearly:8424},
+  large:{monthly:1390,half_yearly:7923,yearly:15012}};
 
 /* আসল প্যানেলের session (localStorage mm_admin/mm_guardian)
    ডেমো ছোঁবে না — ওই key গুলো sessionStorage-এ ঘুরিয়ে দেওয়া। */
@@ -207,11 +225,13 @@ function seed() {
       {id:"d1",subject:"কুরআন",student_id:null,student_name:null,class_id:"c1",
        class_name:"হিফজ বিভাগ",class_section:"ক",diary_date:iso(0),
        teacher_name:"হাফেজ আব্দুর রহমান",homework:"সূরা আল-মুলক ১–১০ আয়াত মুখস্থ।",
-       note:"",comment_count:1,mine:true},
+       note:"",comment_count:1,mine:true,
+       holiday_closed:iso(7),holiday_open:iso(14)},
       {id:"d2",subject:"গণিত",student_id:null,student_name:null,class_id:"c2",
        class_name:"নূরানী বিভাগ",class_section:"ক",diary_date:iso(0),
        teacher_name:"মোছা. ফারহানা আক্তার",homework:"পৃষ্ঠা ৪২-এর অঙ্কগুলো বাড়ির কাজ।",
-       note:"",comment_count:0,mine:false}],
+       note:"",comment_count:0,mine:false,
+       holiday_closed:null,holiday_open:null}],
     diaryComments:{ d1:[{id:"dc1",body:"জাযাকাল্লাহু খাইরান, বাড়িতে পড়ানো হয়েছে।",
       created_at:iso(0)+"T15:00:00",student_name:"মো. আব্দুল্লাহ হাসান",
       class_name:"হিফজ বিভাগ",guardian_name:"মো. করিম উদ্দিন"}] },
@@ -328,6 +348,12 @@ function seed() {
     smsSettings:{ device_name:"ডেমো ফোন", device_id:"demo", gateway_name:"",
       gateway_url:"", send_on_entry:false, send_on_exit:false,
       entry_message:"", exit_message:"" },
+    feeItems:[
+      {id:"fi1",class_id:"c1",title:"মাসিক বেতন",amount:800},
+      {id:"fi2",class_id:"c2",title:"মাসিক বেতন",amount:600},
+      {id:"fi3",class_id:"c3",title:"মাসিক বেতন",amount:1000},
+      {id:"fi4",class_id:null,title:"ভর্তি ফি",amount:1000}],
+    subscription:{package:"small",billing:"monthly",product:"both",amount:550},
     monthlyFeeDay: 1,
     order: null, orderPolls: 0,
 
@@ -335,13 +361,13 @@ function seed() {
 }
 function loadState() {
   try {
-    var s = JSON.parse(sessionStorage.getItem("pa_demo_state_v3") || "null");
+    var s = JSON.parse(sessionStorage.getItem("pa_demo_state_v4") || "null");
     if (!s || Date.now() - s.ts > 30 * 60 * 1000) { s = seed(); saveState(s); }
     return s;
   } catch (e) { return seed(); }
 }
 function saveState(s) {
-  try { sessionStorage.setItem("pa_demo_state_v3", JSON.stringify(s)); } catch (e) {}
+  try { sessionStorage.setItem("pa_demo_state_v4", JSON.stringify(s)); } catch (e) {}
 }
 var S = loadState();
 function save() { saveState(S); }
@@ -453,11 +479,12 @@ var RPC = {
     if (id !== DEMO_NUMBER || String(a.p_pin || "") !== DEMO_PIN)
       return { ok:false, error:"ডেমো নম্বর বা PIN মেলেনি। উপরে দেওয়া নম্বর ও PIN দিন।" };
     if (!demoRole)
-      return { ok:false, error:"ডেমো পেজ থেকে অ্যাডমিন, শিক্ষক বা অভিভাবক বেছে ঢুকুন।" };
+      return { ok:false, error:"ডেমো পেজ থেকে অ্যাডমিন, শিক্ষক, হিসাবরক্ষক বা অভিভাবক বেছে ঢুকুন।" };
     var role = demoRole === "admin" ? "muhtamim" : demoRole;
     return { ok:true, token:"demo-token-" + role, role:role, slug:"demo",
       display_name: role === "muhtamim" ? "মাওলানা মুহাম্মদ আব্দুল হালিম"
-        : role === "teacher" ? "হাফেজ আব্দুর রহমান" : "মো. করিম উদ্দিন",
+        : role === "teacher" ? "হাফেজ আব্দুর রহমান"
+        : role === "accountant" ? "মো. সাইফুল ইসলাম" : "মো. করিম উদ্দিন",
       duties: role === "teacher"
         ? ["attendance","diary","ai_scan","guardian_call"] : [],
       must_change_pin:false, activation_status:"active",
@@ -470,8 +497,11 @@ var RPC = {
     return { institution_name:S.settings.name, public_code:"PA-DEMO",
       slug:"demo", institution_type:"madrasa", status:"active",
       days_left:300, subscription_expires_at:iso(300),
-      has_package:true, package:"small", billing:"yearly", product:"both",
-      amount:5300, is_trial:false, website_enabled:true,
+      has_package:true, package:(S.subscription||{}).package || "small",
+      billing:(S.subscription||{}).billing || "monthly",
+      product:(S.subscription||{}).product || "both",
+      amount:(S.subscription||{}).amount || 550,
+      is_trial:false, website_enabled:true,
       website_url:"https://pathangon.com/demo", site_template:"madrasa-1",
       activation_status:"active", payment_pending:false,
       student_count:S.students.length, suggested_package:"small" };
@@ -588,7 +618,14 @@ var RPC = {
         return x.id === (r.student_id || r.id); });
       if (s) { s.present = r.status === "present"; n++; }
     });
-    save(); return { saved:n || rows.length };
+    save();
+    rows.forEach(function (r) {
+      if ((r.student_id || r.id) === "s1" && S.hajira.is_enabled)
+        demoSendMsg({ type:"hajira-ring",
+          status:r.status === "present" ? "present" : "absent",
+          student_name:S.students[0].name });
+    });
+    return { saved:n || rows.length };
   },
   admin_attendance_calendar: function () { return calendarOf(guardianChild()); },
   admin_attendance_month: function () { return { students:[] }; },
@@ -617,8 +654,9 @@ var RPC = {
     return { total_due:dueOf(s)+pays.reduce(function(x,p){return x+p.amount;},0),
       total_paid:pays.reduce(function(x,p){return x+p.amount;},0),
       balance:dueOf(s), advance:0,
-      fee_items:[{title:"মাসিক বেতন",amount:s.monthly_fee},
-                 {title:"ভর্তি ফি",amount:s.admission_fee}],
+      fee_items:(S.feeItems || []).filter(function(f){
+          return !f.class_id || f.class_id === s.class_id; })
+        .map(function(f){return {title:f.title,amount:f.amount};}),
       payments:pays, monthly_fees:monthlyFeesOf(s),
       running_month:{ month_label:monthLabel(0), amount:s.monthly_fee,
         charged:true, due_amount:s.due_running, due_day:S.monthlyFeeDay } };
@@ -652,12 +690,27 @@ var RPC = {
       message:"বেতন ওঠার তারিখ বসানো হয়েছে।" };
   },
   admin_list_class_fees: function () {
-    return S.classes.map(function(c){
-      return { class_id:c.id, class_name:className(c.id),
-        admission_fee:1000, monthly_fee:800 }; });
+    return (S.feeItems || []).map(function(f){
+      return { id:f.id, class_id:f.class_id,
+        class_name:f.class_id ? className(f.class_id) : "সব জামাত",
+        title:f.title, amount:f.amount }; });
   },
-  admin_save_class_fee: function () { return { ok:true }; },
-  admin_delete_class_fee: function () { return { ok:true }; },
+  admin_save_class_fee: function (a) {
+    var p = a.p || {};
+    if (!S.feeItems) S.feeItems = [];
+    if (p.id) { var f = S.feeItems.find(function(x){return x.id===p.id;});
+      if (f) { f.class_id = p.class_id || null;
+        f.title = p.title || f.title;
+        f.amount = Number(p.amount) || 0; } }
+    else S.feeItems.push({ id:nid("fi"), class_id:p.class_id || null,
+      title:p.title || "ফি খাত", amount:Number(p.amount) || 0 });
+    save(); return { ok:true };
+  },
+  admin_delete_class_fee: function (a) {
+    S.feeItems = (S.feeItems || []).filter(function(f){
+      return f.id !== (a.p_id || a.p_fee_id); });
+    save(); return { ok:true };
+  },
   admin_list_notices: function () { return S.notices; },
   admin_notice_targets: function () {
     return { teachers:S.teachers, classes:S.classes,
@@ -1186,25 +1239,88 @@ Object.assign(RPC, {
     return { ok:true, counts:{ students:S.students.length,
       fee_payments:S.payments.length, teachers:S.teachers.length } };
   },
-  admin_payment_create_order: function (a) {
-    var p = a.p || {};
-    S.order = { order_no:"PA-DEMO-"+(++S.seq),
-      amount:Number(p.amount) || 5300, status:"pending" };
-    S.orderPolls = 0; save();
-    return { ok:true, order_no:S.order.order_no, amount:S.order.amount,
-      institution_name:S.settings.name, public_code:"PA-DEMO" };
+  payment_coupon_check: function (a) {
+    var code = String(a.p_code || "").trim().toUpperCase();
+    var pkg = DEMO_PACKAGES[a.p_package] || DEMO_PACKAGES.small;
+    var base = pkg[a.p_billing] || pkg.monthly;
+    if (code !== DEMO_COUPON)
+      return { ok:false, amount:null,
+        message_bn:"এই coupon code ঠিক নয়। ডেমোতে DEMO10 লিখুন (১০% ছাড়)।" };
+    var amount = Math.round(base * (100 - DEMO_COUPON_PERCENT) / 100);
+    return { ok:true, amount:amount, base_amount:base,
+      discount_percent:DEMO_COUPON_PERCENT,
+      message_bn:"ডেমো coupon চালু হয়েছে — ১০% ছাড়ে ৳" +
+        bnNum(amount) + " দিতে হবে।" };
   },
-  payment_submit_trx: function () {
-    if (S.order) S.order.status = "verifying";
-    save(); return { ok:true, status:"verifying" };
+  admin_payment_create_order: function (a) {
+    var pkgKey = DEMO_PACKAGES[a.p_package] ? a.p_package : "small";
+    var billing = DEMO_PACKAGES[pkgKey][a.p_billing] ? a.p_billing : "monthly";
+    var amount = DEMO_PACKAGES[pkgKey][billing];
+    var coupon = a.p_coupon ? String(a.p_coupon).trim().toUpperCase() : null;
+    if (coupon) {
+      if (coupon !== DEMO_COUPON)
+        throw new Error("Coupon code ঠিক নয়। ডেমোতে DEMO10 লিখুন।");
+      amount = Math.round(amount * (100 - DEMO_COUPON_PERCENT) / 100);
+    }
+    var seq = ++S.seq;
+    S.order = { order_id:"demo-order-" + seq,
+      order_code:"PA-DEMO-" + seq, order_no:"PA-DEMO-" + seq,
+      amount:amount, package:pkgKey, billing:billing,
+      product:a.p_product || "both", coupon:coupon, status:"pending" };
+    S.orderPolls = 0; save();
+    return { ok:true, order_id:S.order.order_id, id:S.order.order_id,
+      order_code:S.order.order_code, order_no:S.order.order_no,
+      amount:amount, institution_name:S.settings.name,
+      public_code:"PA-DEMO" };
+  },
+  payment_submit_trx: function (a) {
+    if (!S.order) throw new Error("আগে অর্ডার তৈরি করুন।");
+    S.order.status = "verifying";
+    S.order.trx_id = a.p_trx_id || "";
+    S.order.sender = a.p_sender || "";
+    S.order.method = a.p_method || "bkash";
+    save(); return { ok:true, status:"verifying",
+      message_bn:"পেমেন্ট যাচাই হচ্ছে…" };
   },
   payment_order_status: function () {
     S.orderPolls++;
-    if (S.order && S.orderPolls >= 2) S.order.status = "matched";
+    if (S.order && S.orderPolls >= 2 && S.order.status !== "matched") {
+      S.order.status = "matched";
+      S.subscription = { package:S.order.package,
+        billing:S.order.billing, product:S.order.product,
+        amount:S.order.amount };
+    }
     save();
+    var days = !S.order ? 30 : S.order.billing === "yearly" ? 365
+      : S.order.billing === "half_yearly" ? 182 : 30;
     return { ok:true, status:S.order ? S.order.status : "pending",
-      order_no:S.order ? S.order.order_no : "",
-      subscription_expires_at:iso(365) };
+      order_id:S.order ? S.order.order_id : "",
+      order_code:S.order ? S.order.order_code : "",
+      amount:S.order ? S.order.amount : null,
+      subscription_until:iso(days),
+      subscription_expires_at:iso(days),
+      activation_status:"live",
+      website_enabled:!S.order || S.order.product !== "app" };
+  },
+  /* super panel ডেমোতে নেই — তবু RPC আকার ঠিক থাকায় crash হবে না */
+  super_list_madrasas: function () {
+    return [{ id:"demo", name:S.settings.name, slug:"demo",
+      institution_type:"madrasa", student_count:S.students.length,
+      is_active:true, activation_status:"active" }];
+  },
+  super_counts: function () { return {}; },
+  super_list_leads: function () { return { leads:[], new_count:0 }; },
+  super_registration_list: function () { return []; },
+  super_list_admins: function () { return []; },
+  super_list_audit: function () { return []; },
+  super_payment_list: function () { return { orders:[], sms:[] }; },
+  super_coupon_list: function () {
+    return [{ id:"demo-coupon", code:DEMO_COUPON, package:null,
+      discount_percent:DEMO_COUPON_PERCENT, expires_at:null,
+      used_count:0, max_uses:null, active:true }];
+  },
+  sms_outbox_status: function () {
+    return { queued:0, sending:0, sent_today:0, failed_today:0 };
   }
 });
 function calendarOf(s) {
@@ -1233,6 +1349,17 @@ Object.assign(RPC, {
       attendance:{ present:20, absent:2, leave:0 },
       fees:{ balance:dueOf(s), advance:0 },
       latest_exam:{ name:"বার্ষিক পরীক্ষা", obtained:265, full_total:300 } };
+  },
+  guardian_hajira_call: function () {
+    var s = guardianChild();
+    var status = s.present ? "present" : "absent";
+    return { date:iso(0), status:status,
+      should_call:!!S.hajira.is_enabled, is_enabled:!!S.hajira.is_enabled,
+      ring_only:true, voice_enabled:false,
+      call_key:s.id + ":" + iso(0) + ":" + status,
+      institution_name:S.settings.name, institution_type:"madrasa",
+      variant:status, text:null,
+      voice:{ status:"disabled", bucket:null, storage_path:null } };
   },
   guardian_attendance_calendar: function () {
     return calendarOf(guardianChild());
@@ -1445,6 +1572,11 @@ function demoOnMsg(msg) {
         guardian_name:demoCall.incoming.guardian_name });
     return;
   }
+  if (msg.type === "hajira-ring") {
+    if (demoRole === "guardian")
+      showHajiraRing(msg.status, msg.student_name);
+    return;
+  }
   if (msg.type === "call-start") {
     if (demoRole !== "guardian") return;
     if (demoCall.id === msg.call_id) return;
@@ -1598,17 +1730,74 @@ Object.assign(RPC, {
   }
 });
 
+/* ---------- হাজিরা ring (website guardian, ডেমো) ----------
+   Admin tab-এ হাজিরা বসালে guardian tab-এ ring বাজবে;
+   guardian নিজে ঢুকলেও আজকের হাজিরার ring একবার বাজবে।
+   শুধু ring, কোনো voice নয় (step70 নিয়ম)। */
+var hajiraRingTimer = null, hajiraAudioCtx = null;
+function stopHajiraRing() {
+  if (hajiraRingTimer) { clearInterval(hajiraRingTimer); hajiraRingTimer = null; }
+  var el = document.getElementById("pa-hajira-ring");
+  if (el) el.hidden = true;
+}
+function hajiraBeep() {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!hajiraAudioCtx) hajiraAudioCtx = new AC();
+    if (hajiraAudioCtx.state === "suspended") hajiraAudioCtx.resume();
+    var t = hajiraAudioCtx.currentTime;
+    [0, 0.35].forEach(function (off) {
+      var osc = hajiraAudioCtx.createOscillator();
+      var gain = hajiraAudioCtx.createGain();
+      osc.frequency.value = 880; gain.gain.value = 0.08;
+      osc.connect(gain); gain.connect(hajiraAudioCtx.destination);
+      osc.start(t + off); osc.stop(t + off + 0.25);
+    });
+  } catch (e) {}
+}
+function showHajiraRing(status, studentName) {
+  var el = document.getElementById("pa-hajira-ring");
+  if (!el) return;
+  el.innerHTML = "<strong>হাজিরা ring</strong><br>" +
+    (studentName || guardianChild().name) + " আজ " +
+    (status === "present" ? "উপস্থিত" : "অনুপস্থিত") +
+    ' হয়েছেন।<br><button type="button" id="pa-hajira-stop">ring থামান</button>';
+  el.hidden = false;
+  document.getElementById("pa-hajira-stop").onclick = stopHajiraRing;
+  stopHajiraRingTimerOnly();
+  hajiraBeep();
+  hajiraRingTimer = setInterval(hajiraBeep, 2000);
+  setTimeout(stopHajiraRing, 30000);
+}
+function stopHajiraRingTimerOnly() {
+  if (hajiraRingTimer) { clearInterval(hajiraRingTimer); hajiraRingTimer = null; }
+}
+function maybeStartGuardianHajira() {
+  if (demoRole !== "guardian" || !S.hajira.is_enabled) return;
+  var child = guardianChild();
+  var status = child.present ? "present" : "absent";
+  var key = "pa_demo_hajira_rung_" + iso(0) + "_" + status;
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+  } catch (e) {}
+  setTimeout(function () { showHajiraRing(status, child.name); }, 1500);
+}
+
 /* ---------- API + fetch আটকানো ---------- */
 window.API = {
   slug: "demo",
   configured: function () { return true; },
   rpc: function (name, args) {
-    return new Promise(function (resolve) {
+    return new Promise(function (resolve, reject) {
       setTimeout(function () {
-        var fn = RPC[name];
-        if (fn) { resolve(JSON.parse(JSON.stringify(fn(args || {})))); return; }
-        if (/^(admin_list|guardian_|app_jamaat)/.test(name)) resolve([]);
-        else resolve({ ok:true });
+        try {
+          var fn = RPC[name];
+          if (fn) { resolve(JSON.parse(JSON.stringify(fn(args || {})))); return; }
+          if (/^(admin_list|guardian_|app_jamaat|super_.*list)/.test(name)) resolve([]);
+          else resolve({ ok:true });
+        } catch (e) { reject(e); }
       }, 60);
     });
   }
@@ -1645,6 +1834,7 @@ window.fetch = function (url, opts) {
 /* ---------- শুরু ---------- */
 document.getElementById("pa-demo-reset").addEventListener("click", function () {
   try {
+    sessionStorage.removeItem("pa_demo_state_v4");
     sessionStorage.removeItem("pa_demo_state_v3");
     sessionStorage.removeItem("pa_demo_mm_admin");
     sessionStorage.removeItem("pa_demo_mm_guardian");
@@ -1662,7 +1852,7 @@ document.getElementById("pa-demo-reset").addEventListener("click", function () {
    ওয়েবসাইটের ফ্রেম নয়, শুধু এই কার্ড; লগইনের পর আসল
    প্যানেল আগের মতোই same-to-same। */
 var DEMO_ROLE_NAME = { admin:"অ্যাডমিন", teacher:"শিক্ষক",
-  guardian:"অভিভাবক" };
+  accountant:"হিসাবরক্ষক", guardian:"অভিভাবক" };
 function demoSession() {
   try {
     var key = demoRole === "guardian" ? "pa_demo_mm_guardian"
@@ -1671,6 +1861,7 @@ function demoSession() {
     if (!v || !v.token) return null;
     if (demoRole === "admin" && v.role !== "muhtamim") return null;
     if (demoRole === "teacher" && v.role !== "teacher") return null;
+    if (demoRole === "accountant" && v.role !== "accountant") return null;
     return v;
   } catch (e) { return null; }
 }
@@ -1745,9 +1936,49 @@ function showDemoLogin() {
     history.replaceState(null, "", location.pathname +
       (r.role === "guardian" ? "#/guardian" : "#/admin"));
     loadPanelScripts();
+    maybeStartGuardianHajira();
   });
 }
-if (demoRole && !demoSession()) {
+function showDemoRoleChooser() {
+  document.body.classList.add("pa-demo-login");
+  document.title = "ডেমো — পাঠাঙ্গন";
+  document.getElementById("app").innerHTML =
+    '<div class="pa-demo-login-wrap"><div class="pa-demo-login-card">' +
+    '<img src="/images/logo.png" alt="পাঠাঙ্গন লোগো">' +
+    "<h1>ডেমো দেখুন</h1>" +
+    '<p class="pa-demo-login-cred">ডেমো নম্বর: <b dir="ltr">' +
+      DEMO_NUMBER + "</b> · PIN: <b>" + DEMO_PIN + "</b></p>" +
+    '<p style="margin:0 0 6px;color:#374151">কোন প্যানেল দেখতে চান বেছে নিন:</p>' +
+    '<a class="pa-demo-role-btn" href="/demo/admin">অ্যাডমিন প্যানেল</a>' +
+    '<a class="pa-demo-role-btn" href="/demo/teacher">শিক্ষক প্যানেল</a>' +
+    '<a class="pa-demo-role-btn" href="/demo/accountant">হিসাবরক্ষক প্যানেল</a>' +
+    '<a class="pa-demo-role-btn" href="/demo/guardian">অভিভাবক প্যানেল</a>' +
+    '<p class="pa-demo-login-foot">ডেমো প্রতিষ্ঠান</p>' +
+    "</div></div>";
+}
+function showDemoToast(text) {
+  var old = document.getElementById("pa-demo-toast");
+  if (old) old.remove();
+  var el = document.createElement("div");
+  el.id = "pa-demo-toast"; el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(function () { el.remove(); }, 5000);
+}
+/* super admin ডেমোতে নেই — #/super খুললেও crash নয়, নিজের
+   প্যানেলে ফিরিয়ে বার্তা দেখানো হবে */
+function guardSuperHash() {
+  if (!/^#\/(super|super-login)$/.test(location.hash) &&
+      location.hash !== "#superadmin") return false;
+  history.replaceState(null, "", location.pathname +
+    (demoRole === "guardian" ? "#/guardian" : "#/admin"));
+  showDemoToast("সুপার অ্যাডমিন প্যানেল ডেমোতে নেই। অ্যাডমিন, শিক্ষক, হিসাবরক্ষক বা অভিভাবক প্যানেল দেখুন।");
+  return true;
+}
+guardSuperHash();
+window.addEventListener("hashchange", guardSuperHash);
+if (!demoRole) {
+  showDemoRoleChooser();
+} else if (!demoSession()) {
   showDemoLogin();
 } else {
   if (demoRole && (!location.hash ||
@@ -1756,6 +1987,7 @@ if (demoRole && !demoSession()) {
       (demoRole === "guardian" ? "#/guardian" : "#/admin"));
   }
   loadPanelScripts();
+  maybeStartGuardianHajira();
 }
 /* প্যানেল থেকে logout হলে ফ্রেমসহ লগইন নয়, এই সরল কার্ডই আসবে */
 window.addEventListener("hashchange", function () {
@@ -1763,5 +1995,5 @@ window.addEventListener("hashchange", function () {
       !demoSession()) location.reload();
 });
 </script>
-</body>
+<script src="/lang-dict.js?v=20270101-fakfokor"></script><script src="/lang.js?v=20270101-fakfokor"></script></body>
 </html>
