@@ -137,6 +137,11 @@ function stringData(data) {
 // ৬০ সেকেন্ড ringing থাকে বলে ttl ৬০s, collapse key job-ভিত্তিক
 // (related_id) — একই job-এর পুরোনো push নতুনটাকে ঠেকাবে না,
 // আর মেয়াদ পেরোনো job হঠাৎ বাজবে না।
+// হাজিরা ring-ও ৬০ সেকেন্ডের বেশি বাঁচবে না (আগে 600s
+// ছিল — দেরিতে পৌঁছানো পুরোনো ring রিসিভের পরও হঠাৎ
+// বাজতে পারত), আর collapse key call_key-ভিত্তিক
+// (আগে student+date একই ছিল বলে offline ফোনে একটার
+// ওপর আরেকটা মিশে যেত; এখন প্রতিবার আলাদা seq)।
 // বাকি সব notification + data (ট্যাপ করলে অ্যাপ ওই পেজ খুলবে)।
 function buildMessage(item, device) {
   const data = stringData(item.data);
@@ -151,18 +156,21 @@ function buildMessage(item, device) {
     data,
     android: {
       priority: "high",
-      // অভিভাবক কল ৪৫ সেকেন্ড, AI কল ৬০ সেকেন্ড,
-      // হাজিরা ১০ মিনিট, নোটিশ ১ দিন
-      ttl: guardianCall ? "45s" : aiCall ? "60s"
-        : hajira ? "600s" : "86400s",
+      // অভিভাবক কল ৪৫ সেকেন্ড, AI কল ও হাজিরা ring
+      // ৬০ সেকেন্ড, নোটিশ ১ দিন
+      ttl: guardianCall ? "45s" : aiCall || hajira ? "60s"
+        : "86400s",
       collapse_key: guardianCall
         ? "guardian_call_" + (data.related_id || data.call_id || "")
         : aiCall
           ? "ai_call_" + (data.related_id || data.job_id ||
               String(item.id || ""))
           : hajira
-            ? "hajira_" + (data.student_id || "") + "_" +
-              (data.date || "")
+            ? data.call_key
+              ? "hajira_" +
+                String(data.call_key).replace(/[^A-Za-z0-9_-]/g, "_")
+              : "hajira_" + (data.student_id || "") + "_" +
+                (data.date || "")
             : String(item.id || "")
     }
   };
