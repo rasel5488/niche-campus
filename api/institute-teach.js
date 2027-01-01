@@ -16,6 +16,13 @@ const {
   verifyAdminToken, madrasaIdBySlug
 } = require("./_institute");
 
+// Vercel Hobby-তে serverless function সীমা ১২টি, তাই step79-এর
+// institution-ai-key আলাদা function না করে
+// _institution_ai_key.js helper থেকে এখান দিয়েই চালানো হয়
+// (lead.js-এর একই ধাঁচ)। পুরনো ঠিকানা /api/institution-ai-key
+// vercel.json rewrite দিয়ে এখানেই আসে, আচরণ হুবহু একই।
+const institutionAiKey = require("./_institution_ai_key");
+
 function fail(res, status, error, message_bn) {
   return res.status(status).json({ error, message_bn });
 }
@@ -44,6 +51,8 @@ function parseNote(reply) {
 }
 
 module.exports = async (req, res) => {
+  const kind = String((req.query && req.query.kind) || "");
+  if (kind === "ai-key") return institutionAiKey(req, res);
   if (cors(req, res)) return;
   if (req.method !== "POST") {
     return res.status(405).json({ error: "method_not_allowed" });

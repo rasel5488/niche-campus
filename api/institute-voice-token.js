@@ -12,6 +12,15 @@ const {
   visitorInstruction, fetchWithTimeout
 } = require("./_institute");
 
+// Vercel Hobby-তে serverless function সীমা ১২টি, তাই step79-এর
+// ai-call-token ও guardian-assistant-token আলাদা function না করে
+// _ai_call_token.js/_guardian_assistant_token.js helper থেকে এখান
+// দিয়েই চালানো হয় (lead.js-এর একই ধাঁচ)। পুরনো ঠিকানা
+// /api/ai-call-token ও /api/guardian-assistant-token vercel.json
+// rewrite দিয়ে এখানেই আসে, আচরণ হুবহু একই।
+const aiCallToken = require("./_ai_call_token");
+const guardianAssistantToken = require("./_guardian_assistant_token");
+
 const SESSION_MINUTES = 5;
 
 const TOOLS = [{
@@ -82,6 +91,10 @@ async function mintToken(apiKey, model, instruction) {
 }
 
 module.exports = async (req, res) => {
+  const kind = String((req.query && req.query.kind) || "");
+  if (kind === "ai-call") return aiCallToken(req, res);
+  if (kind === "guardian-assistant")
+    return guardianAssistantToken(req, res);
   if (cors(req, res)) return;
   if (req.method !== "POST") {
     return res.status(405).json({ error: "method_not_allowed" });
