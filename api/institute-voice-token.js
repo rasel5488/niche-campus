@@ -3,7 +3,9 @@
 // না, একবারের স্বল্পমেয়াদি token-এর ভিতরে মডেল, ওই প্রতিষ্ঠানের
 // তথ্যসহ system instruction ও tool বাঁধা থাকে।
 
-const { loadSettings, activeKeys } = require("./_settings");
+const {
+  LIVE_MODEL, NO_KEY_MESSAGE, loadInstitutionKeyBySlug
+} = require("./_institution_key");
 const {
   rpc, cleanSlug, loadContext, rateLimited, clientIp, cors,
   jsonBody, badJson,
@@ -115,11 +117,29 @@ module.exports = async (req, res) => {
     return res.status(404).json({ error: "not_found" });
   }
 
-  let settings = null;
-  try { settings = await loadSettings(); } catch { settings = null; }
-  const keys = activeKeys(settings, "institute");
-  if (keys.length === 0) {
-    return res.status(503).json({ error: "not_configured" });
+  // step79: প্রতিষ্ঠানের নিজের key; না থাকলে সৎ বার্তা।
+  // কল শেষের জানান: session ছেড়ে দেওয়া (uuid-ই প্রমাণ)
+  if (parsed.body.action === "end") {
+    const sid = String(parsed.body.session_id || "").trim();
+    if (/^[0-9a-f-]{36}$/i.test(sid)) {
+      await rpc("assistant_inbound_release",
+        { p_session: sid, p_feedback: "" }).catch(() => {});
+    }
+    return res.status(200).json({ ok: true });
+  }
+  let instKey = null;
+  let madrasaId = null;
+  try {
+    const loaded = await loadInstitutionKeyBySlug(clean);
+    instKey = loaded.key;
+    madrasaId = loaded.madrasaId;
+  } catch {
+    return res.status(502).json({ error: "upstream" });
+  }
+  if (!instKey) {
+    return res.status(503).json({
+      error: "no_institution_key", message_bn: NO_KEY_MESSAGE
+    });
   }
 
   // খরচের দৈনিক সীমা (প্রতিষ্ঠানপ্রতি ভয়েস কল)
@@ -144,29 +164,53 @@ module.exports = async (req, res) => {
     return res.status(502).json({ error: "upstream" });
   }
 
-  const model = process.env.GEMINI_LIVE_MODEL ||
-    "gemini-3.1-flash-live-preview";
-  const instruction = visitorInstruction(ctx, true);
-  let lastStatus = 502;
-  for (const key of keys) {
-    try {
-      const result = await mintToken(key, model, instruction);
-      if (result.ok) {
-        return res.status(200).json({
-          token: result.token,
-          model,
-          name: ctx.name,
-          maxSeconds: SESSION_MINUTES * 60,
-          wsUrl:
-            "wss://generativelanguage.googleapis.com/ws/google.ai." +
-            "generativelanguage.v1beta.GenerativeService." +
-            "BidiGenerateContentConstrained"
-        });
-      }
-      lastStatus = result.status;
-    } catch {
-      lastStatus = 502;
+  // একসঙ্গে সীমিত inbound কল (প্রতিষ্ঠানপ্রতি ৩); বেশি হলে
+  // ভদ্র অপেক্ষার বার্তা। session মেয়াদে নিজে থেকেও ছাড়ে।
+  let sessionId = null;
+  try {
+    const acq = await rpc("assistant_inbound_acquire", {
+      p_madrasa: madrasaId, p_mobile: "", p_limit: 3
+    });
+    if (!acq || !acq.ok) {
+      return res.status(429).json({
+        error: "busy",
+        message_bn: "সহকারী এখন অন্য কারো সঙ্গে কথা বলছেন। " +
+          "একটু অপেক্ষা করে আবার কল করুন।"
+      });
     }
+    sessionId = acq.session_id;
+  } catch {
+    return res.status(502).json({ error: "upstream" });
   }
-  return res.status(502).json({ error: "upstream", status: lastStatus });
+  const model = LIVE_MODEL;
+  const instruction = visitorInstruction(ctx, true);
+  try {
+    const result = await mintToken(instKey, model, instruction);
+    if (result.ok) {
+      return res.status(200).json({
+        token: result.token,
+        session_id: sessionId,
+        model,
+        name: ctx.name,
+        maxSeconds: SESSION_MINUTES * 60,
+        wsUrl:
+          "wss://generativelanguage.googleapis.com/ws/google.ai." +
+          "generativelanguage.v1beta.GenerativeService." +
+          "BidiGenerateContentConstrained"
+      });
+    }
+    await rpc("assistant_inbound_release",
+      { p_session: sessionId, p_feedback: "" }).catch(() => {});
+    return res.status(502).json({
+      error: "upstream", status: result.status,
+      message_bn: result.status === 429
+        ? "আজকের সীমা শেষ হয়ে থাকতে পারে। প্রতিষ্ঠানের " +
+          "AI Studio-তে quota দেখুন।"
+        : "ভয়েস এখন চালু করা যাচ্ছে না।"
+    });
+  } catch {
+    await rpc("assistant_inbound_release",
+      { p_session: sessionId, p_feedback: "" }).catch(() => {});
+    return res.status(502).json({ error: "upstream" });
+  }
 };

@@ -1,9 +1,12 @@
 // প্রতিষ্ঠানের ওয়েবসাইটের সহকারী — টেক্সট চ্যাট (Vercel Serverless)
 // ভূমিকা জায়গা অনুযায়ী: এখানে সহকারী ওই প্রতিষ্ঠানেরই সহকারী,
 // তথ্য শুধু ওই প্রতিষ্ঠানের (assistant_context RPC, slug দিয়ে)।
-// Key দোকানের মতোই সুপার অ্যাডমিন সেটিংস / env থেকে, ব্রাউজারে যায় না।
+// step79: key প্রতিষ্ঠানের নিজের (অ্যাডমিন প্যানেল থেকে বসানো,
+// এনক্রিপ্ট করা); ব্রাউজারে যায় না, shared fallback নেই।
 
-const { loadSettings, activeKeys } = require("./_settings");
+const {
+  TEXT_MODEL, NO_KEY_MESSAGE, loadInstitutionKeyBySlug
+} = require("./_institution_key");
 const {
   rpc, cleanSlug, parseBody, badJson, loadContext, rateLimited,
   clientIp, cors,
@@ -31,13 +34,9 @@ module.exports = async (req, res) => {
     return res.status(429).json({ error: "rate_limited" });
   }
 
-  // context ও settings একসঙ্গে (আগে একটার পর একটা, ধীর ছিল)
-  let ctx, settings = null;
+  let ctx;
   try {
-    [ctx, settings] = await Promise.all([
-      loadContext(clean),
-      loadSettings().catch(() => null)
-    ]);
+    ctx = await loadContext(clean);
   } catch {
     return res.status(502).json({ error: "upstream" });
   }
@@ -56,9 +55,18 @@ module.exports = async (req, res) => {
   if (!ctx || !ctx.found || !ctx.active) {
     return res.status(404).json({ error: "not_found" });
   }
-  const keys = activeKeys(settings, "institute");
-  if (keys.length === 0) {
-    return res.status(503).json({ error: "not_configured" });
+  // step79: প্রতিষ্ঠানের নিজের key; না থাকলে সৎ বার্তা,
+  // PathAngon-এর shared key দিয়ে চলবে না।
+  let instKey = null;
+  try {
+    instKey = (await loadInstitutionKeyBySlug(clean)).key;
+  } catch {
+    return res.status(502).json({ error: "upstream" });
+  }
+  if (!instKey) {
+    return res.status(503).json({
+      error: "no_institution_key", message_bn: NO_KEY_MESSAGE
+    });
   }
 
   // খরচের দৈনিক সীমা (প্রতিষ্ঠানপ্রতি) — ছাড়ালে আজ আর নয়
@@ -83,22 +91,21 @@ module.exports = async (req, res) => {
     return res.status(502).json({ error: "upstream" });
   }
 
-  let model =
-    (settings && settings.model) || process.env.GEMINI_MODEL ||
-    "gemini-3.5-flash-lite";
-  if (model === "gemini-2.5-flash-lite") model = "gemini-3.5-flash-lite";
+  const model = TEXT_MODEL;
   const contents = historyContents(history, message);
   const system = visitorInstruction(ctx, false);
 
-  let lastStatus = 502;
-  for (const key of keys) {
-    try {
-      const result = await askGemini(key, model, system, contents);
-      if (result.ok) return res.status(200).json({ reply: result.reply });
-      lastStatus = result.status;
-    } catch {
-      lastStatus = 502;
-    }
+  try {
+    const result = await askGemini(instKey, model, system, contents);
+    if (result.ok) return res.status(200).json({ reply: result.reply });
+    return res.status(502).json({
+      error: "upstream", status: result.status,
+      message_bn: result.status === 429
+        ? "আজকের সীমা শেষ হয়ে থাকতে পারে। প্রতিষ্ঠানের " +
+          "AI Studio-তে quota দেখুন।"
+        : "এখন উত্তর দেওয়া যাচ্ছে না।"
+    });
+  } catch {
+    return res.status(502).json({ error: "upstream" });
   }
-  return res.status(502).json({ error: "upstream", status: lastStatus });
 };

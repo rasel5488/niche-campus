@@ -6,7 +6,9 @@
 // দেবে; সার্ভার মার্কার কেটে assistant_notes-এ রেখে দেবে, তারপর
 // ভিজিটর-সহকারী সেভাবেই ডেলিভার করবে।
 
-const { loadSettings, activeKeys } = require("./_settings");
+const {
+  TEXT_MODEL, loadInstitutionKey
+} = require("./_institution_key");
 const {
   rpc, cleanSlug, parseBody, badJson, loadContext, dropContextCache,
   rateLimited,
@@ -95,13 +97,9 @@ module.exports = async (req, res) => {
     return fail(res, 403, "not_admin", "শুধু প্রতিষ্ঠানের মোহতামিম সহকারীকে শেখাতে পারবেন।");
   }
 
-  // context ও settings একসঙ্গে (আগে একটার পর একটা, ধীর ছিল)
-  let ctx, settings = null;
+  let ctx;
   try {
-    [ctx, settings] = await Promise.all([
-      loadContext(clean),
-      loadSettings().catch(() => null)
-    ]);
+    ctx = await loadContext(clean);
   } catch {
     return fail(res, 502, "upstream", "এখন উত্তর দেওয়া যাচ্ছে না, আবার চেষ্টা করুন।");
   }
@@ -120,9 +118,18 @@ module.exports = async (req, res) => {
   if (!ctx || !ctx.found || !ctx.active) {
     return fail(res, 404, "not_found", "প্রতিষ্ঠান খুঁজে পাওয়া যায়নি।");
   }
-  const keys = activeKeys(settings, "institute");
-  if (keys.length === 0) {
-    return fail(res, 503, "not_configured", "সহকারী এখনো চালু হয়নি, পরে চেষ্টা করুন।");
+  // step79: প্রতিষ্ঠানের নিজের key; না থাকলে লিখে শেখানো
+  // যাবে, চ্যাটে শেখানো key বসানোর পর।
+  let instKey = null;
+  try {
+    instKey = await loadInstitutionKey(admin.madrasaId);
+  } catch {
+    return fail(res, 502, "upstream", "এখন উত্তর দেওয়া যাচ্ছে না, আবার চেষ্টা করুন।");
+  }
+  if (!instKey) {
+    return fail(res, 503, "no_institution_key",
+      "আগে এই পেজ থেকে প্রতিষ্ঠানের নিজের Gemini API key বসান। " +
+      "key বসালে চ্যাট করে শেখানো যাবে; ততক্ষণ উপরে লিখে শেখান।");
   }
 
   try {
@@ -146,10 +153,7 @@ module.exports = async (req, res) => {
     return fail(res, 502, "upstream", "এখন উত্তর দেওয়া যাচ্ছে না, আবার চেষ্টা করুন।");
   }
 
-  let model =
-    (settings && settings.model) || process.env.GEMINI_MODEL ||
-    "gemini-3.5-flash-lite";
-  if (model === "gemini-2.5-flash-lite") model = "gemini-3.5-flash-lite";
+  const model = TEXT_MODEL;
 
   const system =
     "তুমি " + ctx.name + "-এর ওয়েবসাইট সহকারী। এখন প্রতিষ্ঠানের " +
@@ -163,10 +167,17 @@ module.exports = async (req, res) => {
   const contents = historyContents(history, message);
 
   let lastStatus = 502;
-  for (const key of keys) {
+  {
     try {
-      const result = await askGemini(key, model, system, contents);
-      if (!result.ok) { lastStatus = result.status; continue; }
+      const result = await askGemini(instKey, model, system, contents);
+      if (!result.ok) {
+        return res.status(502).json({
+          error: "upstream", status: result.status,
+          message_bn: result.status === 429
+            ? "আজকের সীমা শেষ হয়ে থাকতে পারে। AI Studio-তে quota দেখুন।"
+            : "এখন উত্তর দেওয়া যাচ্ছে না, আবার চেষ্টা করুন।"
+        });
+      }
       const parsed = parseNote(result.reply);
       let reply = parsed.reply ||
         "বুঝেছি। আর কিছু শেখাতে চাইলে বলুন।";
