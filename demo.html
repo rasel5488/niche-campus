@@ -117,6 +117,7 @@ var DEMO_PACKAGES = {
   };
 })();
 
+window.PA_DEMO = true;
 window.APP_CONFIG = {
   SUPABASE_URL: "https://demo.invalid",
   SUPABASE_ANON_KEY: "demo",
@@ -323,6 +324,28 @@ function seed() {
       {id:"ev1",title:"বার্ষিক মাহফিল",amount:500,note:"",class_id:null,
        class_name:null,due_date:iso(20),is_open:true}],
     eventClaims:[],
+    aiCallSettings:{ absence_enabled:true, absence_time:"10:00",
+      fee_enabled:true, fee_day:5, fee_time:"17:00",
+      max_retries:2, retry_gap_minutes:60, batch_size:3 },
+    aiCallReport:[
+      { id:"ac1", kind:"absence", status:"answered", attempts:1,
+        student_name:"ফাতিমা আক্তার", class_name:"নূরানী বিভাগ",
+        guardian_name:"মোছা. রহিমা বেগম",
+        reason_text:"জ্বর হয়েছে, কাল আসতে পারবে ইনশাআল্লাহ।",
+        feedback_text:"", leave_days:1, institution_informed:true,
+        created_at:iso(0)+"T10:05:00" },
+      { id:"ac2", kind:"fee", status:"answered", attempts:2,
+        student_name:"হাসান মাহমুদ", class_name:"কিতাব বিভাগ",
+        guardian_name:"মো. নুরুল ইসলাম",
+        reason_text:"আগামী সপ্তাহে বেতন দিয়ে দেবেন বলেছেন।",
+        feedback_text:"কল পেয়ে ভালো লেগেছে।",
+        created_at:iso(-1)+"T17:10:00" },
+      { id:"ac3", kind:"absence", status:"no_answer", attempts:3,
+        student_name:"মারিয়াম আক্তার", class_name:"নূরানী বিভাগ",
+        guardian_name:"মোছা. শাহানা বেগম",
+        reason_text:"", feedback_text:"",
+        created_at:iso(-1)+"T10:20:00" }
+    ],
     assistantNotes:[
       {id:"an1",body:"ভর্তির সময় সকাল ৯টা থেকে বিকাল ৪টা পর্যন্ত অফিস খোলা থাকে।",
        source:"manual",created_at:iso(-3)+"T10:00:00"}],
@@ -738,6 +761,32 @@ Object.assign(RPC, {
   },
   admin_set_website: function () { return { ok:true, website_enabled:true }; },
   admin_assistant_notes: function () { return S.assistantNotes; },
+  /* step79 ডেমো: API key বসানোর অপশন ডেমোতে নেই (PA_DEMO);
+     শুধু কল সেটিংস/রিপোর্টের নমুনা। */
+  admin_ai_call_status: function () {
+    return { ok:true, key_set:false,
+      key_last_check_ok:null, key_last_check_at:null,
+      key_last_check_note:"",
+      settings:S.aiCallSettings || { absence_enabled:true,
+        absence_time:"10:00", fee_enabled:true, fee_day:5,
+        fee_time:"17:00", max_retries:2, retry_gap_minutes:60,
+        batch_size:3 },
+      today:{ absence_absent:1, queued:0 },
+      report:S.aiCallReport || [] };
+  },
+  admin_ai_call_settings_save: function (a) {
+    S.aiCallSettings = Object.assign({}, S.aiCallSettings, a.p || {});
+    save(); return { ok:true, message_bn:"সেটিংস সংরক্ষণ হয়েছে।" };
+  },
+  admin_ai_call_send_now: function (a) {
+    return { ok:true, queued:1,
+      message_bn:"কল queue-তে বসেছে। অল্প অল্প করে অভিভাবকদের অ্যাপে/ওয়েবসাইটে রিং যাবে।" };
+  },
+  admin_ai_call_cancel: function () { return { ok:true }; },
+  guardian_ai_call_pending: function () {
+    return { ok:true, call:null };
+  },
+  guardian_ai_call_update: function () { return { ok:true }; },
   admin_assistant_add_note: function (a) {
     S.assistantNotes.unshift({ id:nid("an"),
       body:(a.p && a.p.body) || a.p_body || "", source:"manual",
@@ -1871,7 +1920,7 @@ function loadPanelScripts() {
   panelScriptsLoaded = true;
   ["/js/idcard.js?v=20261230-paypage1",
    "/js/qrcode.js?v=20261230-paypage1",
-   "/js/app.js?v=20261231-step77"].forEach(function (src) {
+   "/js/app.js?v=20270101-step79b"].forEach(function (src) {
     var sc = document.createElement("script");
     sc.src = src; sc.async = false;
     document.body.appendChild(sc);
