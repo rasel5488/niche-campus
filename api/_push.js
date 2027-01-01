@@ -127,13 +127,16 @@ function stringData(data) {
   return out;
 }
 
-// এক ফোনের FCM বার্তা। hajira_call ও guardian_call data-only
-// high priority: অ্যাপ বন্ধ/ঘুমন্ত থাকলেও জেগে রিং বাজাবে;
-// notification payload থাকলে Android নিজে দেখিয়ে অ্যাপকে
-// জাগাত না। guardian_call-এ data {type:'call', related_id,
-// caller_name, student_name} backend-ই দেয়, এখানে হুবহু থাকে;
-// কল মাত্র ৪৫ সেকেন্ড বাজে বলে ttl-ও ৪৫s —
-// দেরিতে পৌঁছানো কল যাতে পরে হঠাৎ না বাজে।
+// এক ফোনের FCM বার্তা। hajira_call, guardian_call ও ai_call
+// data-only high priority: অ্যাপ বন্ধ/ঘুমন্ত থাকলেও জেগে রিং
+// বাজাবে; notification payload থাকলে Android নিজে দেখিয়ে
+// অ্যাপকে জাগাত না। guardian_call-এ data {type:'call',
+// related_id, caller_name, student_name} backend-ই দেয়,
+// এখানে হুবহু থাকে; কল মাত্র ৪৫ সেকেন্ড বাজে বলে ttl-ও ৪৫s —
+// দেরিতে পৌঁছানো কল যাতে পরে হঠাৎ না বাজে। ai_call-এর job
+// ৬০ সেকেন্ড ringing থাকে বলে ttl ৬০s, collapse key job-ভিত্তিক
+// (related_id) — একই job-এর পুরোনো push নতুনটাকে ঠেকাবে না,
+// আর মেয়াদ পেরোনো job হঠাৎ বাজবে না।
 // বাকি সব notification + data (ট্যাপ করলে অ্যাপ ওই পেজ খুলবে)।
 function buildMessage(item, device) {
   const data = stringData(item.data);
@@ -141,19 +144,26 @@ function buildMessage(item, device) {
   data.event_type = String(item.event_type || "");
   const hajira = item.event_type === "hajira_call";
   const guardianCall = item.event_type === "guardian_call";
-  const dataOnly = hajira || guardianCall;
+  const aiCall = item.event_type === "ai_call";
+  const dataOnly = hajira || guardianCall || aiCall;
   const msg = {
     token: device.fcm_token,
     data,
     android: {
       priority: "high",
-      // অভিভাবক কল ৪৫ সেকেন্ড, হাজিরা ১০ মিনিট, নোটিশ ১ দিন
-      ttl: guardianCall ? "45s" : hajira ? "600s" : "86400s",
+      // অভিভাবক কল ৪৫ সেকেন্ড, AI কল ৬০ সেকেন্ড,
+      // হাজিরা ১০ মিনিট, নোটিশ ১ দিন
+      ttl: guardianCall ? "45s" : aiCall ? "60s"
+        : hajira ? "600s" : "86400s",
       collapse_key: guardianCall
         ? "guardian_call_" + (data.related_id || data.call_id || "")
-        : hajira
-          ? "hajira_" + (data.student_id || "") + "_" + (data.date || "")
-          : String(item.id || "")
+        : aiCall
+          ? "ai_call_" + (data.related_id || data.job_id ||
+              String(item.id || ""))
+          : hajira
+            ? "hajira_" + (data.student_id || "") + "_" +
+              (data.date || "")
+            : String(item.id || "")
     }
   };
   if (!dataOnly) {
