@@ -816,7 +816,7 @@ h1,h2,h3,.brand-text strong,.sec-title{color:#0B6D14}
 /* Header সরল ও স্থির (Rasel 2026-12-31): School/Madrasa/ID কার্ড বাটন নেই (নিচে প্রোডাক্ট আছে), সব পেজে একই header, বাটন নড়বে না */
 .topbar-in{min-height:68px;flex-wrap:nowrap}
 .nav{flex-wrap:nowrap;gap:6px;align-items:center}
-.nav a{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 15px;border-radius:999px;white-space:nowrap;font-weight:600;text-decoration:none;transition:background .15s,color .15s;transform:none}
+.nav a{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 15px;border-radius:999px;white-space:nowrap;font-weight:600;text-decoration:none;transition:none;transform:none}
 .nav a:hover{background:#EAF6DC;color:#065C14;transform:none}
 .nav a.active{background:#F5820B;color:#1E3318;font-weight:600;text-decoration:none}
 .nav .nav-login{height:40px;padding:0 16px;margin-left:6px;border:2px solid #0B7A1E;color:#065C14;background:#fff}
