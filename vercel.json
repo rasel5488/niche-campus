@@ -170,6 +170,18 @@
       "destination": "/api/lead?kind=call-ice"
     },
     {
+      "source": "/api/ai-call-token",
+      "destination": "/api/institute-voice-token?kind=ai-call"
+    },
+    {
+      "source": "/api/guardian-assistant-token",
+      "destination": "/api/institute-voice-token?kind=guardian-assistant"
+    },
+    {
+      "source": "/api/institution-ai-key",
+      "destination": "/api/institute-teach?kind=ai-key"
+    },
+    {
       "source": "/css/:path*",
       "destination": "https://institute-eight-phi.vercel.app/css/:path*"
     },
