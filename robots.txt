@@ -6,4 +6,28 @@ Disallow: /payment
 Disallow: /preview
 Disallow: /preview-
 
+User-agent: GPTBot
+Allow: /
+Disallow: /super-admin
+Disallow: /superadmin
+Disallow: /payment
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /super-admin
+Disallow: /superadmin
+Disallow: /payment
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /super-admin
+Disallow: /superadmin
+Disallow: /payment
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /super-admin
+Disallow: /superadmin
+Disallow: /payment
+
 Sitemap: https://pathangon.com/sitemap.xml

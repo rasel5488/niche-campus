@@ -1,0 +1,40 @@
+# পাঠাঙ্গন (PathAngon)
+
+> পাঠাঙ্গন বাংলাদেশের স্কুল ও মাদ্রাসার জন্য ওয়েবসাইট ও ম্যানেজমেন্ট সিস্টেম। ভর্তি, হাজিরা, মাসিক ফি ও বকেয়া, পরীক্ষা-ফলাফল, রুটিন, ডায়েরি, নোটিশ, অভিভাবক লগইন/অ্যাপ, আইডি কার্ড, আয়-ব্যয় হিসাব আর প্রতিষ্ঠানের নিজের নামে ওয়েবসাইট — এক প্যাকেজে।
+
+PathAngon is a website and management system for schools and madrasas in Bangladesh: admission, attendance, monthly fees and dues, exams and results, routine, diary, notices, guardian login/app, ID cards, income-expense accounts, and a website in the institution's own name — in one package.
+
+## দাম (Pricing)
+
+- Basic: ২০০ শিক্ষার্থী পর্যন্ত — মাসে ৳৫৫০ (up to 200 students, ৳550/month)
+- Standard: ৫০০ শিক্ষার্থী পর্যন্ত — মাসে ৳৭৮০ (up to 500 students, ৳780/month)
+- Pro: ৫০০-এর বেশি শিক্ষার্থী — মাসে ৳১,৩৯০ (more than 500 students, ৳1,390/month)
+- ৬ মাসে ৫% ছাড়, ১ বছরে ১০% ছাড় (5% off for 6 months, 10% off for 1 year)
+- প্রথম ১০টি প্রতিষ্ঠানে সেটআপ সম্পূর্ণ ফ্রি (setup free for the first 10 institutions)
+- ৭ দিনের ফ্রি ট্রায়াল, যাচাইয়ের পর হাতে চালু করা হয় (7-day free trial, activated manually after verification)
+- সব প্যাকেজে ওয়েবসাইট ও অ্যাপ দুটোই আছে (every package includes website and app)
+
+## গুরুত্বপূর্ণ পেজ (Key pages)
+
+- [হোম](https://pathangon.com/): পাঠাঙ্গন পরিচিতি
+- [মাদ্রাসা ম্যানেজমেন্ট সফটওয়্যার](https://pathangon.com/madrasa-management-software): মাদ্রাসার জন্য সুবিধা, দাম ও প্রশ্ন-উত্তর
+- [স্কুল ম্যানেজমেন্ট সফটওয়্যার](https://pathangon.com/school-management-software): স্কুলের জন্য সুবিধা, দাম ও প্রশ্ন-উত্তর
+- [দাম](https://pathangon.com/pricing): প্যাকেজ ও অনলাইনে কেনা
+- [ডেমো](https://pathangon.com/demo): ডেমো প্রতিষ্ঠান ঘুরে দেখুন
+- [রেজিস্ট্রেশন](https://pathangon.com/registration): প্রতিষ্ঠান রেজিস্ট্রেশন
+- [মাদ্রাসা সিস্টেম](https://pathangon.com/madrasa)
+- [স্কুল সিস্টেম](https://pathangon.com/school)
+- [আইডি কার্ড সিস্টেম](https://pathangon.com/id-card)
+
+## সত্যি সীমা (Honest limits)
+
+- SMS শুধু পাসওয়ার্ড ভুলে গেলে যাচাই কোডের জন্য; খরচ ব্যবহার অনুযায়ী আলাদা। ফি/হাজিরা/ফলাফলের SMS নেই।
+- ছাত্র অনুপস্থিত থাকলে অভিভাবকের অ্যাপে রিং যায়।
+- AI সহকারী ও অভিভাবক AI কল প্রতিষ্ঠানের নিজের key দিয়ে চলে; খরচ ব্যবহার অনুযায়ী।
+- নিজস্ব ডোমেইন, হোস্টেল, পরিবহন, অনলাইন ক্লাস বা বায়োমেট্রিক সুবিধা এখনো নেই।
+
+## যোগাযোগ (Contact)
+
+- WhatsApp: 01606446847 (https://wa.me/8801606446847)
+- Email: pathangon26@gmail.com
+- Website: https://pathangon.com
