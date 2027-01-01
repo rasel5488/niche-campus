@@ -85,7 +85,20 @@
   }
 
   function buildSwitch() {
-    if (document.querySelector("[data-lang-switch]")) return;
+    var existing = document.querySelector("[data-lang-switch]");
+    if (existing) {
+      existing.querySelectorAll("button[data-lang]").forEach(function (b) {
+        var active = lang === b.getAttribute("data-lang");
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+        b.style.fontWeight = active ? "700" : "500";
+        b.style.background = active ? "#04543f" : "transparent";
+        b.style.color = active ? "#fff" : "#12314e";
+        b.addEventListener("click", function () {
+          if (lang !== b.getAttribute("data-lang")) setLang(b.getAttribute("data-lang"));
+        });
+      });
+      return;
+    }
     var wrap = document.createElement("div");
     wrap.setAttribute("data-lang-switch", "");
     wrap.setAttribute("role", "group");
@@ -94,14 +107,14 @@
       "display:inline-flex;align-items:center;gap:2px;background:#e9eff6;border:1px solid #cfdce8;" +
       "border-radius:999px;padding:3px;font-family:'Hind Siliguri',sans-serif;font-size:14px;line-height:1;" +
       "flex:none;z-index:1200";
-    [["bn", "বাংলা"], ["en", "English"]].forEach(function (pair) {
+    [["bn", "BN"], ["en", "EN"]].forEach(function (pair) {
       var b = document.createElement("button");
       b.type = "button";
       b.textContent = pair[1];
       var active = lang === pair[0];
       b.setAttribute("aria-pressed", active ? "true" : "false");
       b.style.cssText =
-        "border:0;cursor:pointer;border-radius:999px;padding:6px 14px;font:inherit;font-weight:" +
+        "border:0;cursor:pointer;border-radius:999px;padding:6px 0;width:42px;text-align:center;font:inherit;font-weight:" +
         (active ? "700" : "500") + ";background:" + (active ? "#04543f" : "transparent") +
         ";color:" + (active ? "#fff" : "#12314e");
       b.addEventListener("click", function () {
