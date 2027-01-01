@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ডেমো — পাঠাঙ্গন</title>
 <meta name="robots" content="noindex, follow">
-<meta name="theme-color" content="#0D6E5C">
+<meta name="theme-color" content="#0B7A1E">
 <link rel="icon" type="image/png" href="/favicon.png">
-<link rel="stylesheet" href="/css/app.css?v=20261230-perf1">
+<link rel="stylesheet" href="/css/app.css?v=20261231-step75">
 <style>
   /* ডেমো ব্যানার — আসল প্যানেলের উপরে শুধু এই ফালিটা বাড়তি */
   #pa-demo-bar{position:fixed;top:0;left:0;right:0;z-index:9999;
@@ -20,6 +20,36 @@
     border:1px solid #F59E0B;background:#fff;color:#92400E;
     border-radius:999px;padding:2px 14px}
   body{padding-top:38px}
+  /* সরল ডেমো লগইন কার্ড — প্রতিষ্ঠান ওয়েবসাইটের ফ্রেম ছাড়া */
+  body.pa-demo-login{padding-top:0;background:#EDF6DE}
+  body.pa-demo-login #pa-demo-bar{display:none}
+  .pa-demo-login-wrap{min-height:100vh;display:flex;align-items:center;
+    justify-content:center;padding:24px 16px;box-sizing:border-box;
+    font-family:"Hind Siliguri",sans-serif}
+  .pa-demo-login-card{background:#fff;width:100%;max-width:400px;
+    border-radius:18px;box-shadow:0 12px 36px rgba(6,92,20,.14);
+    padding:34px 30px 26px;box-sizing:border-box;text-align:center}
+  .pa-demo-login-card img{width:58px;height:58px;object-fit:contain}
+  .pa-demo-login-card h1{margin:10px 0 4px;font-size:1.45rem;color:#065C14}
+  .pa-demo-login-cred{margin:0 0 20px;color:#92400E;font-size:.98rem;
+    background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:9px 10px}
+  .pa-demo-login-cred b{color:#0B7A1E}
+  .pa-demo-login-card form{text-align:left}
+  .pa-demo-login-card label{display:block;font-weight:600;color:#1F2937;
+    margin:14px 0 6px;font-size:.95rem}
+  .pa-demo-login-card input{width:100%;box-sizing:border-box;padding:12px 14px;
+    border:1.5px solid #D1D5DB;border-radius:10px;font:inherit;font-size:1rem;
+    background:#fff;color:#111827}
+  .pa-demo-login-card input:focus{outline:none;border-color:#0B7A1E;
+    box-shadow:0 0 0 3px rgba(11,122,30,.15)}
+  .pa-demo-login-card button{width:100%;margin-top:22px;padding:13px;border:0;
+    border-radius:10px;background:#F5820B;color:#fff;font:inherit;
+    font-size:1.05rem;font-weight:700;cursor:pointer}
+  .pa-demo-login-card button:disabled{opacity:.65;cursor:wait}
+  .pa-demo-login-err{display:none;margin-top:16px;padding:10px 12px;
+    border-radius:10px;background:#FEF2F2;color:#B91C1C;font-size:.93rem;
+    text-align:left}
+  .pa-demo-login-foot{margin:18px 0 0;color:#9CA3AF;font-size:.85rem}
   
 </style>
 </head>
@@ -27,8 +57,6 @@
 <div id="pa-demo-bar">
   <span>ডেমো প্রতিষ্ঠান</span>
   <span>লগইন: <b dir="ltr">01606446847</b> · PIN: <b>123456</b></span>
-  <span><a href="/demo/admin">অ্যাডমিন</a> · <a href="/demo/teacher">শিক্ষক</a> ·
-    <a href="/demo/guardian">অভিভাবক</a></span>
   <button type="button" id="pa-demo-reset">ডেমো রিসেট</button>
 </div>
 <div id="app"><div class="spinner">লোড হচ্ছে…</div></div>
@@ -1628,14 +1656,112 @@ document.getElementById("pa-demo-reset").addEventListener("click", function () {
   location.hash = demoRole === "guardian" ? "#/guardian-login" : "#/admin-login";
   location.reload();
 });
-if (demoRole && !location.hash) {
-  history.replaceState(null, "",
-    location.pathname + (demoRole === "guardian"
-      ? "#/guardian-login" : "#/admin-login"));
+/* ---------- সরল ডেমো লগইন ----------
+   link অনুযায়ী নাম: /demo/admin অ্যাডমিন, /demo/teacher শিক্ষক,
+   /demo/guardian অভিভাবক লগইন। লগইনের আগে প্রতিষ্ঠান
+   ওয়েবসাইটের ফ্রেম নয়, শুধু এই কার্ড; লগইনের পর আসল
+   প্যানেল আগের মতোই same-to-same। */
+var DEMO_ROLE_NAME = { admin:"অ্যাডমিন", teacher:"শিক্ষক",
+  guardian:"অভিভাবক" };
+function demoSession() {
+  try {
+    var key = demoRole === "guardian" ? "pa_demo_mm_guardian"
+      : "pa_demo_mm_admin";
+    var v = JSON.parse(sessionStorage.getItem(key) || "null");
+    if (!v || !v.token) return null;
+    if (demoRole === "admin" && v.role !== "muhtamim") return null;
+    if (demoRole === "teacher" && v.role !== "teacher") return null;
+    return v;
+  } catch (e) { return null; }
 }
+var panelScriptsLoaded = false;
+function loadPanelScripts() {
+  if (panelScriptsLoaded) return;
+  panelScriptsLoaded = true;
+  ["/js/idcard.js?v=20261230-paypage1",
+   "/js/qrcode.js?v=20261230-paypage1",
+   "/js/app.js?v=20261231-step77"].forEach(function (src) {
+    var sc = document.createElement("script");
+    sc.src = src; sc.async = false;
+    document.body.appendChild(sc);
+  });
+}
+function showDemoLogin() {
+  document.body.classList.add("pa-demo-login");
+  document.title = DEMO_ROLE_NAME[demoRole] + " লগইন — ডেমো পাঠাঙ্গন";
+  document.getElementById("app").innerHTML =
+    '<div class="pa-demo-login-wrap"><div class="pa-demo-login-card">' +
+    '<img src="/images/logo.png" alt="পাঠাঙ্গন লোগো">' +
+    "<h1>" + DEMO_ROLE_NAME[demoRole] + " লগইন</h1>" +
+    '<p class="pa-demo-login-cred">ডেমো নম্বর: <b dir="ltr">' +
+      DEMO_NUMBER + "</b> · PIN: <b>" + DEMO_PIN + "</b></p>" +
+    '<form id="pa-demo-login-form">' +
+    '<label for="pa-demo-id">মোবাইল নম্বর</label>' +
+    '<input id="pa-demo-id" name="id" required autocomplete="username" ' +
+      'inputmode="tel" placeholder="মোবাইল নম্বর">' +
+    '<label for="pa-demo-pin">PIN</label>' +
+    '<input id="pa-demo-pin" name="pin" type="password" required ' +
+      'inputmode="numeric" autocomplete="current-password" placeholder="PIN">' +
+    '<div class="pa-demo-login-err" id="pa-demo-login-err"></div>' +
+    '<button type="submit" id="pa-demo-login-btn">লগইন করুন</button>' +
+    "</form>" +
+    '<p class="pa-demo-login-foot">ডেমো প্রতিষ্ঠান</p>' +
+    "</div></div>";
+  var form = document.getElementById("pa-demo-login-form");
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var btn = document.getElementById("pa-demo-login-btn");
+    var err = document.getElementById("pa-demo-login-err");
+    btn.disabled = true; btn.textContent = "লগইন হচ্ছে…";
+    err.style.display = "none";
+    var r = RPC.app_login({
+      p_identifier: document.getElementById("pa-demo-id").value,
+      p_pin: document.getElementById("pa-demo-pin").value });
+    if (!r || r.ok !== true) {
+      err.textContent = (r && r.error) ||
+        "লগইন হয়নি। আবার চেষ্টা করুন।";
+      err.style.display = "block";
+      btn.disabled = false; btn.textContent = "লগইন করুন";
+      return;
+    }
+    try {
+      if (r.role === "guardian") {
+        sessionStorage.setItem("pa_demo_mm_guardian", JSON.stringify({
+          token:r.token, must_change_pin:false }));
+      } else {
+        sessionStorage.setItem("pa_demo_mm_admin", JSON.stringify({
+          token:r.token, role:r.role, display_name:r.display_name || "",
+          duties:Array.isArray(r.duties) ? r.duties : [],
+          activation_status:r.activation_status || "active",
+          payment_pending:false,
+          student_count:(r.student_count == null ? null
+            : Number(r.student_count)),
+          suggested_package:r.suggested_package || "" }));
+      }
+    } catch (e) {}
+    document.body.classList.remove("pa-demo-login");
+    document.getElementById("app").innerHTML =
+      '<div class="spinner">লোড হচ্ছে…</div>';
+    history.replaceState(null, "", location.pathname +
+      (r.role === "guardian" ? "#/guardian" : "#/admin"));
+    loadPanelScripts();
+  });
+}
+if (demoRole && !demoSession()) {
+  showDemoLogin();
+} else {
+  if (demoRole && (!location.hash ||
+      /^#\/(admin|guardian)-login$/.test(location.hash))) {
+    history.replaceState(null, "", location.pathname +
+      (demoRole === "guardian" ? "#/guardian" : "#/admin"));
+  }
+  loadPanelScripts();
+}
+/* প্যানেল থেকে logout হলে ফ্রেমসহ লগইন নয়, এই সরল কার্ডই আসবে */
+window.addEventListener("hashchange", function () {
+  if (demoRole && /^#\/(admin|guardian)-login$/.test(location.hash) &&
+      !demoSession()) location.reload();
+});
 </script>
-<script defer src="/js/idcard.js?v=20261230-paypage1"></script>
-<script defer src="/js/qrcode.js?v=20261230-paypage1"></script>
-<script defer src="/js/app.js?v=20261231-step73"></script>
 </body>
 </html>
