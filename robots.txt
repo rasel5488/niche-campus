@@ -6,28 +6,116 @@ Disallow: /payment
 Disallow: /preview
 Disallow: /preview-
 
+User-agent: Googlebot
+Allow: /
+Disallow: /super-admin
+Disallow: /superadmin
+Disallow: /payment
+Disallow: /preview
+Disallow: /preview-
+
+User-agent: Bingbot
+Allow: /
+Disallow: /super-admin
+Disallow: /superadmin
+Disallow: /payment
+Disallow: /preview
+Disallow: /preview-
+
+User-agent: Applebot
+Allow: /
+Disallow: /super-admin
+Disallow: /superadmin
+Disallow: /payment
+Disallow: /preview
+Disallow: /preview-
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /super-admin
+Disallow: /superadmin
+Disallow: /payment
+Disallow: /preview
+Disallow: /preview-
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /super-admin
+Disallow: /superadmin
+Disallow: /payment
+Disallow: /preview
+Disallow: /preview-
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /super-admin
+Disallow: /superadmin
+Disallow: /payment
+Disallow: /preview
+Disallow: /preview-
+
 User-agent: GPTBot
 Allow: /
 Disallow: /super-admin
 Disallow: /superadmin
 Disallow: /payment
+Disallow: /preview
+Disallow: /preview-
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /super-admin
 Disallow: /superadmin
 Disallow: /payment
+Disallow: /preview
+Disallow: /preview-
+
+User-agent: Claude-Web
+Allow: /
+Disallow: /super-admin
+Disallow: /superadmin
+Disallow: /payment
+Disallow: /preview
+Disallow: /preview-
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /super-admin
+Disallow: /superadmin
+Disallow: /payment
+Disallow: /preview
+Disallow: /preview-
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /super-admin
 Disallow: /superadmin
 Disallow: /payment
+Disallow: /preview
+Disallow: /preview-
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /super-admin
+Disallow: /superadmin
+Disallow: /payment
+Disallow: /preview
+Disallow: /preview-
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /super-admin
 Disallow: /superadmin
 Disallow: /payment
+Disallow: /preview
+Disallow: /preview-
+
+User-agent: Meta-ExternalAgent
+Allow: /
+Disallow: /super-admin
+Disallow: /superadmin
+Disallow: /payment
+Disallow: /preview
+Disallow: /preview-
 
 Sitemap: https://pathangon.com/sitemap.xml

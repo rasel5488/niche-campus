@@ -1,37 +1,54 @@
 # পাঠাঙ্গন (PathAngon)
 
-> পাঠাঙ্গন বাংলাদেশের স্কুল ও মাদ্রাসার জন্য ওয়েবসাইট ও ম্যানেজমেন্ট সিস্টেম। ভর্তি, হাজিরা, মাসিক ফি ও বকেয়া, পরীক্ষা-ফলাফল, রুটিন, ডায়েরি, নোটিশ, অভিভাবক লগইন/অ্যাপ, আইডি কার্ড, আয়-ব্যয় হিসাব আর প্রতিষ্ঠানের নিজের নামে ওয়েবসাইট — এক প্যাকেজে।
+> পাঠাঙ্গন বাংলাদেশের English Medium, স্কুল ও মাদ্রাসা ম্যানেজমেন্ট সিস্টেম — প্রতিষ্ঠানের নিজের নামে ওয়েবসাইট, অ্যাপ আর পুরো পরিচালনা এক জায়গায়।
+> PathAngon is a school and madrasa management system in Bangladesh — website in the institution's own name, app, and complete management in one place.
 
-PathAngon is a website and management system for schools and madrasas in Bangladesh: admission, attendance, monthly fees and dues, exams and results, routine, diary, notices, guardian login/app, ID cards, income-expense accounts, and a website in the institution's own name — in one package.
+## কাদের জন্য (Who it is for)
+
+English Medium School, বাংলা মাধ্যম প্রাথমিক ও মাধ্যমিক স্কুল (Bangla Medium Primary & High School), আলিয়া মাদ্রাসা (Alia Madrasa), কওমি মাদ্রাসা (Qawmi Madrasa), নূরানী মাদ্রাসা (Nurani Madrasa) ও হিফজ মাদ্রাসা (Hifz Madrasa) — বাংলাদেশের সব ধরনের শিক্ষাপ্রতিষ্ঠানের জন্য।
+
+## সুবিধা (Features)
+
+ভর্তি, হাজিরা ও QR স্ক্যান, অনুপস্থিতিতে অভিভাবকের অ্যাপে রিং ও হাজিরা অডিও কল, অভিভাবক AI কল, মাসভিত্তিক ফি ও বকেয়া হিসাব, পরীক্ষা ও মার্কশিট, রুটিন, ডায়েরি, জামাত/শ্রেণি গ্রুপ চ্যাট, দাতা ও আলাদা যাকাত তহবিল হিসাব, আয়-ব্যয় ও শিক্ষক বেতন, ৬ টেমপ্লেটের ছাত্র আইডি কার্ড, প্রতিষ্ঠানের নিজস্ব ওয়েবসাইট ও ২৪/৭ সহকারী।
+
+In English: admission, attendance with QR scan, guardian app ring and attendance audio call on absence, guardian AI voice calls, monthly fee and dues tracking, exams and mark sheets, class routine, student diary, jamaat/class group chat, donor records with a separate zakat fund, income-expense accounts and teacher salary, student ID cards in 6 templates, the institution's own website and a 24/7 assistant.
 
 ## দাম (Pricing)
 
-- Basic: ২০০ শিক্ষার্থী পর্যন্ত — মাসে ৳৫৫০ (up to 200 students, ৳550/month)
-- Standard: ৫০০ শিক্ষার্থী পর্যন্ত — মাসে ৳৭৮০ (up to 500 students, ৳780/month)
-- Pro: ৫০০-এর বেশি শিক্ষার্থী — মাসে ৳১,৩৯০ (more than 500 students, ৳1,390/month)
-- ৬ মাসে ৫% ছাড়, ১ বছরে ১০% ছাড় (5% off for 6 months, 10% off for 1 year)
-- প্রথম ১০টি প্রতিষ্ঠানে সেটআপ সম্পূর্ণ ফ্রি (setup free for the first 10 institutions)
-- ৭ দিনের ফ্রি ট্রায়াল, যাচাইয়ের পর হাতে চালু করা হয় (7-day free trial, activated manually after verification)
-- সব প্যাকেজে ওয়েবসাইট ও অ্যাপ দুটোই আছে (every package includes website and app)
+- Basic: ২০০ শিক্ষার্থী পর্যন্ত — মাসে ৳৫৫০ / ৬ মাসে ৳৩,১৩৫ / বছরে ৳৫,৯৪০
+- Standard: ৫০০ শিক্ষার্থী পর্যন্ত — মাসে ৳৭৮০ / ৬ মাসে ৳৪,৪৪৬ / বছরে ৳৮,৪২৪
+- Pro: ৫০০-এর বেশি শিক্ষার্থী — মাসে ৳১,৩৯০ / ৬ মাসে ৳৭,৯২৩ / বছরে ৳১৫,০১২
+- ৬ মাসে ৫% ছাড়, ১ বছরে ১০% ছাড়। ৭ দিনের ফ্রি ট্রায়াল। সব প্যাকেজে ওয়েবসাইট ও অ্যাপ দুটোই।
+
+- Basic (up to 200 students): BDT 550/month, BDT 3,135/6 months, BDT 5,940/year
+- Standard (up to 500 students): BDT 780/month, BDT 4,446/6 months, BDT 8,424/year
+- Pro (more than 500 students): BDT 1,390/month, BDT 7,923/6 months, BDT 15,012/year
+- 5% off for 6 months, 10% off for 1 year. 7-day free trial. Every package includes website and app.
 
 ## গুরুত্বপূর্ণ পেজ (Key pages)
 
-- [হোম](https://pathangon.com/): পাঠাঙ্গন পরিচিতি
-- [মাদ্রাসা ম্যানেজমেন্ট সফটওয়্যার](https://pathangon.com/madrasa-management-software): মাদ্রাসার জন্য সুবিধা, দাম ও প্রশ্ন-উত্তর
-- [স্কুল ম্যানেজমেন্ট সফটওয়্যার](https://pathangon.com/school-management-software): স্কুলের জন্য সুবিধা, দাম ও প্রশ্ন-উত্তর
-- [দাম](https://pathangon.com/pricing): প্যাকেজ ও অনলাইনে কেনা
-- [ডেমো](https://pathangon.com/demo): ডেমো প্রতিষ্ঠান ঘুরে দেখুন
-- [রেজিস্ট্রেশন](https://pathangon.com/registration): প্রতিষ্ঠান রেজিস্ট্রেশন
-- [মাদ্রাসা সিস্টেম](https://pathangon.com/madrasa)
-- [স্কুল সিস্টেম](https://pathangon.com/school)
-- [আইডি কার্ড সিস্টেম](https://pathangon.com/id-card)
+- [হোম / Home](https://pathangon.com/)
+- [স্কুল ম্যানেজমেন্ট সফটওয়্যার / School Management Software](https://pathangon.com/school-management-software)
+- [মাদ্রাসা ম্যানেজমেন্ট সফটওয়্যার / Madrasa Management Software](https://pathangon.com/madrasa-management-software)
+- [কওমি মাদ্রাসা সফটওয়্যার / Qawmi Madrasa Software](https://pathangon.com/qawmi-madrasa-management-software)
+- [আলিয়া মাদ্রাসা সফটওয়্যার / Alia Madrasa Software](https://pathangon.com/alia-madrasa-management-software)
+- [হিফজ ও নূরানী মাদ্রাসা সফটওয়্যার / Hifz & Nurani Madrasa Software](https://pathangon.com/hifz-nurani-madrasa-software)
+- [English Medium School Software](https://pathangon.com/english-medium-school-management-software)
+- [দাম / Pricing](https://pathangon.com/pricing)
+- [ডেমো / Demo](https://pathangon.com/demo)
+- [রেজিস্ট্রেশন / Registration](https://pathangon.com/registration)
+- [স্কুল সিস্টেম / School System](https://pathangon.com/school)
+- [মাদ্রাসা সিস্টেম / Madrasa System](https://pathangon.com/madrasa)
+- [আইডি কার্ড / ID Card](https://pathangon.com/id-card)
 
 ## সত্যি সীমা (Honest limits)
 
-- SMS শুধু পাসওয়ার্ড ভুলে গেলে যাচাই কোডের জন্য; খরচ ব্যবহার অনুযায়ী আলাদা। ফি/হাজিরা/ফলাফলের SMS নেই।
-- ছাত্র অনুপস্থিত থাকলে অভিভাবকের অ্যাপে রিং যায়।
-- AI সহকারী ও অভিভাবক AI কল প্রতিষ্ঠানের নিজের key দিয়ে চলে; খরচ ব্যবহার অনুযায়ী।
-- নিজস্ব ডোমেইন, হোস্টেল, পরিবহন, অনলাইন ক্লাস বা বায়োমেট্রিক সুবিধা এখনো নেই।
+- SMS শুধু পাসওয়ার্ড রিসেট কোডের জন্য; ফি/হাজিরা/ফলাফলের SMS নেই। অনুপস্থিতিতে অভিভাবকের অ্যাপে রিং ও অডিও কল যায় (অ্যাপ ও ইন্টারনেট লাগে)।
+- AI সহকারী ও অভিভাবক AI কল প্রতিষ্ঠানের নিজের Gemini key-তে চলে; ব্যবহারের খরচ প্রতিষ্ঠানের।
+- নিজস্ব কাস্টম ডোমেইন, হোস্টেল, পরিবহন, অনলাইন ক্লাস বা বায়োমেট্রিক মেশিন এখনো নেই।
+- SMS is only for password-reset codes; there is no fee/attendance/result SMS. Absence alerts go by guardian app ring and audio call (app and internet required).
+- The AI assistant and guardian AI calls run on the institution's own Gemini key; usage cost is the institution's.
+- No custom domain, hostel, transport, online class or biometric machine yet.
 
 ## যোগাযোগ (Contact)
 
