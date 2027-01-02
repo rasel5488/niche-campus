@@ -36,6 +36,9 @@ const SERVICE_ROLE_RPCS = new Set([
   // step79 inbound: চেনা অভিভাবকের context + একসঙ্গে কল সীমা
   // শুধু সার্ভার থেকে; anon ডাকলে অন্যের হিসাব/সীমা নষ্ট হতো।
   "guardian_assistant_context", "assistant_inbound_acquire",
+  "affiliate_signup", "affiliate_login", "affiliate_dashboard",
+  "affiliate_update_bkash", "affiliate_withdraw",
+  "affiliate_attach_registration",
   "assistant_inbound_release"
 ]);
 

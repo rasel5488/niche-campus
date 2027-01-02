@@ -8,6 +8,7 @@ const { saveLead } = require("./_lead");
 const { clientIp, jsonBody, badJson } = require("./_institute");
 const registration = require("./_registration");
 const callIce = require("./_call-ice");
+const affiliate = require("./_affiliate");
 
 const REGISTRATION_ACTIONS = ["request_code", "resend_code", "verify_code"];
 
@@ -20,6 +21,7 @@ module.exports = async (req, res) => {
       REGISTRATION_ACTIONS.indexOf(String(body.action || "")) !== -1)
     return registration(req, res);
   if (kind === "call-ice") return callIce(req, res);
+  if (kind === "affiliate") return affiliate(req, res);
   if (req.method !== "POST") return res.status(405).json({ error: "method_not_allowed" });
   const ip = clientIp(req);
   const result = await saveLead(body, ip);

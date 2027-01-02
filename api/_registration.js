@@ -171,6 +171,13 @@ module.exports = async (req, res) => {
             resumed: issued.resumed === true }
         : null);
 
+  // step90: referral code থাকলে আবেদনে affiliate বসানো
+  if (action === "request_code" && String(body.ref_code || "").trim()) {
+    try { await rpc("affiliate_attach_registration",
+      { p_registration_id: issued.registration_id,
+        p_ref_code: String(body.ref_code).trim().toLowerCase() }); }
+    catch (_) { /* affiliate বসানো ব্যর্থ হলে registration আটকাবে না */ }
+  }
   try {
     await sendMail(cfg, issued.email, issued.code);
   } catch (_) {
