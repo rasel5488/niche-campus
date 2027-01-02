@@ -20,6 +20,13 @@
     return m;
   }
 
+  function refCode() {
+    try {
+      var q = new URLSearchParams(location.search).get("ref");
+      if (q) { localStorage.setItem("pa_ref", q.toLowerCase()); return q.toLowerCase(); }
+      return localStorage.getItem("pa_ref") || "";
+    } catch (e) { return ""; }
+  }
   function api(payload) {
     return fetch("/api/lead", {
       method: "POST",
@@ -45,6 +52,7 @@
       mobile: data.mobile,
       email: data.email,
       template: data.template,
+      ref_code: refCode(),
       pin: data.pin
     });
   }

@@ -37,7 +37,7 @@
       ]
     },
     {
-      "source": "/:page(index|school|madrasa|id-card|payment|pricing|feature-institution|feature-attendance|feature-study|feature-money|feature-guardian|madrasa-management-software|madrasa-management-software-en|school-management-software|school-management-software-en|qawmi-madrasa-management-software|qawmi-madrasa-management-software-en|alia-madrasa-management-software|alia-madrasa-management-software-en|hifz-nurani-madrasa-software|hifz-nurani-madrasa-software-en|english-medium-school-management-software|english-medium-school-management-software-en|preview|super-admin|registration|login|privacy|terms|demo)",
+      "source": "/:page(index|school|madrasa|id-card|payment|pricing|feature-institution|feature-attendance|feature-study|feature-money|feature-guardian|madrasa-management-software|madrasa-management-software-en|school-management-software|school-management-software-en|qawmi-madrasa-management-software|qawmi-madrasa-management-software-en|alia-madrasa-management-software|alia-madrasa-management-software-en|hifz-nurani-madrasa-software|hifz-nurani-madrasa-software-en|english-medium-school-management-software|english-medium-school-management-software-en|preview|super-admin|registration|login|privacy|terms|demo|affiliate)",
       "headers": [
         {
           "key": "Content-Security-Policy",
@@ -162,6 +162,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/affiliate",
+      "destination": "/api/lead?kind=affiliate"
+    },
+    {
       "source": "/api/registration",
       "destination": "/api/lead?kind=registration"
     },
@@ -240,6 +244,20 @@
     {
       "source": "/:slug([a-z0-9-]+)/",
       "destination": "https://institute-eight-phi.vercel.app/"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "ref",
+          "value": "(?<ref>[a-zA-Z0-9-]+)"
+        }
+      ],
+      "destination": "/registration?ref=:ref",
+      "permanent": false
     }
   ]
 }

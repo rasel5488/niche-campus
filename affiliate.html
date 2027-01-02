@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>অ্যাফিলিয়েট প্যানেল — পাঠাঙ্গন</title>
+<meta name="description" content="পাঠাঙ্গন অ্যাফিলিয়েট: প্রতিষ্ঠান আনুন, প্রতি মাসের পেমেন্টের ১০% কমিশন পান।">
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://fonts.maateen.me">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.maateen.me/kalpurush/font.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Hind Siliguri',sans-serif;background:#EDF6DE;color:#17301b}
+h1,h2{font-family:'Kalpurush','Hind Siliguri',sans-serif}
+header{background:linear-gradient(135deg,#065C14,#0B7A1E);color:#fff;padding:18px 20px;display:flex;align-items:center;gap:14px}
+header img{width:52px;height:52px;border-radius:50%;background:#fff}
+header h1{margin:0;font-size:30px}header p{margin:2px 0 0;opacity:.92}
+.wrap{max-width:1080px;margin:24px auto;padding:0 16px 48px}
+.card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 6px 24px rgba(6,92,20,.10);margin-bottom:18px}
+.hero{text-align:center;padding:34px 22px}
+.hero h2{font-size:34px;margin:0 0 8px;color:#065C14}
+.hero .big{font-size:20px}.hero b{color:#F5820B}
+label{display:block;font-weight:600;margin:12px 0 5px}
+input{width:100%;padding:12px 14px;border:1.5px solid #cfe3c2;border-radius:12px;font:inherit;font-size:17px}
+.btn{background:#F5820B;color:#fff;border:0;border-radius:12px;padding:13px 22px;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.btn.green{background:#0B7A1E}.btn.plain{background:#eef6e6;color:#065C14}
+.btn:disabled{opacity:.6}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.stat{background:#fff;border-radius:16px;padding:18px;box-shadow:0 6px 24px rgba(6,92,20,.10)}
+.stat span{color:#5a7260}.stat strong{display:block;font-size:30px;color:#065C14}
+.linkbox{display:flex;gap:10px;flex-wrap:wrap}.linkbox input{flex:1;min-width:240px;background:#f7fbf2}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1px solid #e6f0dc;text-align:left}
+.msg{min-height:24px;color:#b3261e;font-weight:600}.ok{color:#0B7A1E}
+.tabs{display:flex;gap:10px;justify-content:center;margin:18px 0}
+.hidden{display:none!important}.muted{color:#5a7260}
+@media(max-width:640px){.hero h2{font-size:27px}th,td{font-size:14px;padding:8px 4px}}
+</style></head><body>
+<header><img src="/images/logo.png" alt="পাঠাঙ্গন"><div>
+<h1>পাঠাঙ্গন অ্যাফিলিয়েট</h1><p>প্রতিষ্ঠান আনুন, প্রতি মাসে কমিশন পান</p></div></header>
+<div class="wrap">
+<section id="auth" class="card hero">
+<h2>প্রতি মাসের পেমেন্টের <b>১০% কমিশন</b></h2>
+<p class="big">আপনার লিংক দিয়ে কোনো স্কুল বা মাদ্রাসা পাঠাঙ্গনে এলে, যতদিন তারা পেমেন্ট করবে ততদিন প্রতি মাসে ১০% আপনার।</p>
+<div class="tabs">
+<button class="btn green" id="tab-signup" type="button">নতুন অ্যাকাউন্ট</button>
+<button class="btn plain" id="tab-login" type="button">লগইন</button></div>
+<form id="signup-form" style="text-align:left;max-width:520px;margin:auto">
+<label>আপনার নাম</label><input name="name" required>
+<label>মোবাইল নম্বর</label><input name="mobile" inputmode="tel" placeholder="01XXXXXXXXX" required>
+<label>bKash নম্বর (কমিশন পাঠানোর জন্য)</label><input name="bkash_number" inputmode="tel" placeholder="01XXXXXXXXX">
+<label>PIN বসান (৪-১২ সংখ্যা)</label><input name="pin" type="password" inputmode="numeric" required>
+<p class="msg" id="signup-msg"></p>
+<button class="btn" style="width:100%">অ্যাকাউন্ট খুলুন</button></form>
+<form id="login-form" class="hidden" style="text-align:left;max-width:520px;margin:auto">
+<label>মোবাইল নম্বর</label><input name="mobile" inputmode="tel" placeholder="01XXXXXXXXX" required>
+<label>PIN</label><input name="pin" type="password" inputmode="numeric" required>
+<p class="msg" id="login-msg"></p>
+<button class="btn green" style="width:100%">লগইন করুন</button></form>
+</section>
+<section id="panel" class="hidden">
+<div class="card"><h2 id="hello" style="margin-top:0"></h2>
+<p class="muted">আপনার রেফারেল লিংক — এই লিংক দিয়ে প্রতিষ্ঠান রেজিস্ট্রেশন করলেই আপনার নামে জমা হবে:</p>
+<div class="linkbox"><input id="ref-link" readonly dir="ltr">
+<button class="btn" id="copy-btn" type="button">লিংক কপি করুন</button>
+<button class="btn plain" id="logout-btn" type="button">লগআউট</button></div>
+<p class="msg ok" id="copy-msg"></p></div>
+<div class="grid" id="stats"></div>
+<div class="card" style="margin-top:18px"><h2 style="margin-top:0">টাকা উত্তোলন</h2>
+<div class="row"><div style="flex:1;min-width:220px"><label>bKash নম্বর</label>
+<input id="bkash" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+<button class="btn plain" id="bkash-btn" type="button">নম্বর সেভ করুন</button>
+<button class="btn" id="withdraw-btn" type="button">পাওনা টাকা উত্তোলন করুন</button></div>
+<p class="msg" id="withdraw-msg"></p></div>
+<div class="card"><h2 style="margin-top:0">আমার আনা প্রতিষ্ঠান</h2><div id="institutions"></div></div>
+<div class="card"><h2 style="margin-top:0">কমিশনের হিসাব</h2><div id="commissions"></div></div>
+<div class="card"><h2 style="margin-top:0">উত্তোলনের আবেদন</h2><div id="payouts"></div></div>
+</section>
+<p class="muted" style="text-align:center">পাঠাঙ্গন — <a href="https://pathangon.com">pathangon.com</a> · WhatsApp 01606446847</p>
+</div>
+<script src="/affiliate.js?v=1"></script>
+</body></html>
