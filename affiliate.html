@@ -29,7 +29,9 @@ input{width:100%;padding:12px 14px;border:1.5px solid #cfe3c2;border-radius:12px
 .linkbox{display:flex;gap:10px;flex-wrap:wrap}.linkbox input{flex:1;min-width:240px;background:#f7fbf2}
 table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1px solid #e6f0dc;text-align:left}
 .msg{min-height:24px;color:#b3261e;font-weight:600}.ok{color:#0B7A1E}
-.tabs{display:flex;gap:10px;justify-content:center;margin:18px 0}
+.authbox{max-width:520px;margin:26px auto 0;text-align:left;background:#f7fbf2;border:1.5px solid #dceccb;border-radius:16px;padding:20px 22px 24px}
+.authbox h3{font-family:'Kalpurush','Hind Siliguri',sans-serif;font-size:25px;margin:0;color:#065C14;text-align:center}
+.authbox p.sub{text-align:center;margin:4px 0 6px;color:#5a7260}
 .hidden{display:none!important}.muted{color:#5a7260}
 @media(max-width:640px){.hero h2{font-size:27px}th,td{font-size:14px;padding:8px 4px}}
 </style></head><body>
@@ -39,21 +41,26 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1
 <section id="auth" class="card hero">
 <h2>প্রতি মাসের পেমেন্টের <b>১০% কমিশন</b></h2>
 <p class="big">আপনার লিংক দিয়ে কোনো স্কুল বা মাদ্রাসা পাঠাঙ্গনে এলে, যতদিন তারা পেমেন্ট করবে ততদিন প্রতি মাসে ১০% আপনার।</p>
-<div class="tabs">
-<button class="btn green" id="tab-signup" type="button">নতুন অ্যাকাউন্ট</button>
-<button class="btn plain" id="tab-login" type="button">লগইন</button></div>
-<form id="signup-form" style="text-align:left;max-width:520px;margin:auto">
+<div class="authbox">
+<h3>লগইন করুন</h3>
+<p class="sub">আগে অ্যাকাউন্ট থাকলে মোবাইল নম্বর ও PIN দিয়ে ঢুকুন</p>
+<form id="login-form">
+<label>মোবাইল নম্বর</label><input name="mobile" inputmode="tel" placeholder="01XXXXXXXXX" required>
+<label>PIN</label><input name="pin" type="password" inputmode="numeric" required>
+<p class="msg" id="login-msg"></p>
+<button class="btn green" style="width:100%">লগইন করুন</button></form>
+</div>
+<div class="authbox">
+<h3>নতুন অ্যাকাউন্ট খুলুন (রেজিস্ট্রেশন)</h3>
+<p class="sub">অ্যাকাউন্ট না থাকলে এখান থেকে খুলে নিজের রেফারেল লিংক নিন</p>
+<form id="signup-form">
 <label>আপনার নাম</label><input name="name" required>
 <label>মোবাইল নম্বর</label><input name="mobile" inputmode="tel" placeholder="01XXXXXXXXX" required>
 <label>bKash নম্বর (কমিশন পাঠানোর জন্য)</label><input name="bkash_number" inputmode="tel" placeholder="01XXXXXXXXX">
 <label>PIN বসান (৪-১২ সংখ্যা)</label><input name="pin" type="password" inputmode="numeric" required>
 <p class="msg" id="signup-msg"></p>
 <button class="btn" style="width:100%">অ্যাকাউন্ট খুলুন</button></form>
-<form id="login-form" class="hidden" style="text-align:left;max-width:520px;margin:auto">
-<label>মোবাইল নম্বর</label><input name="mobile" inputmode="tel" placeholder="01XXXXXXXXX" required>
-<label>PIN</label><input name="pin" type="password" inputmode="numeric" required>
-<p class="msg" id="login-msg"></p>
-<button class="btn green" style="width:100%">লগইন করুন</button></form>
+</div>
 </section>
 <section id="panel" class="hidden">
 <div class="card"><h2 id="hello" style="margin-top:0"></h2>
@@ -75,5 +82,5 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1
 </section>
 <p class="muted" style="text-align:center">পাঠাঙ্গন — <a href="https://pathangon.com">pathangon.com</a> · WhatsApp 01606446847</p>
 </div>
-<script src="/affiliate.js?v=1"></script>
+<script src="/affiliate.js?v=2"></script>
 </body></html>

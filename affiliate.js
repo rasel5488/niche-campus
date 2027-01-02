@@ -67,12 +67,6 @@
   function formData(form) {
     var o = {}; new FormData(form).forEach(function (v, k) { o[k] = String(v).trim(); }); return o;
   }
-  $("tab-signup").onclick = function () {
-    $("signup-form").classList.remove("hidden"); $("login-form").classList.add("hidden");
-    $("tab-signup").className = "btn green"; $("tab-login").className = "btn plain"; };
-  $("tab-login").onclick = function () {
-    $("login-form").classList.remove("hidden"); $("signup-form").classList.add("hidden");
-    $("tab-login").className = "btn green"; $("tab-signup").className = "btn plain"; };
   $("signup-form").addEventListener("submit", function (e) {
     e.preventDefault(); var d = formData(e.target); d.action = "signup";
     $("signup-msg").textContent = "অ্যাকাউন্ট খোলা হচ্ছে…";
