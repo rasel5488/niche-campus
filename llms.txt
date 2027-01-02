@@ -41,6 +41,15 @@ In English: admission, attendance with QR scan, guardian app ring and attendance
 - [মাদ্রাসা সিস্টেম / Madrasa System](https://pathangon.com/madrasa)
 - [আইডি কার্ড / ID Card](https://pathangon.com/id-card)
 
+## English pages
+
+- [School Management Software (English)](https://pathangon.com/school-management-software-en)
+- [Madrasa Management Software (English)](https://pathangon.com/madrasa-management-software-en)
+- [Qawmi Madrasa Software (English)](https://pathangon.com/qawmi-madrasa-management-software-en)
+- [Alia Madrasa Software (English)](https://pathangon.com/alia-madrasa-management-software-en)
+- [Hifz & Nurani Software (English)](https://pathangon.com/hifz-nurani-madrasa-software-en)
+- [English Medium School Software (English)](https://pathangon.com/english-medium-school-management-software-en)
+
 ## সত্যি সীমা (Honest limits)
 
 - SMS শুধু পাসওয়ার্ড রিসেট কোডের জন্য; ফি/হাজিরা/ফলাফলের SMS নেই। অনুপস্থিতিতে অভিভাবকের অ্যাপে রিং ও অডিও কল যায় (অ্যাপ ও ইন্টারনেট লাগে)।

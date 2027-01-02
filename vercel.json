@@ -37,7 +37,7 @@
       ]
     },
     {
-      "source": "/:page(index|school|madrasa|id-card|payment|pricing|feature-institution|feature-attendance|feature-study|feature-money|feature-guardian|madrasa-management-software|school-management-software|qawmi-madrasa-management-software|alia-madrasa-management-software|hifz-nurani-madrasa-software|english-medium-school-management-software|preview|super-admin|registration|login|privacy|terms|demo)",
+      "source": "/:page(index|school|madrasa|id-card|payment|pricing|feature-institution|feature-attendance|feature-study|feature-money|feature-guardian|madrasa-management-software|madrasa-management-software-en|school-management-software|school-management-software-en|qawmi-madrasa-management-software|qawmi-madrasa-management-software-en|alia-madrasa-management-software|alia-madrasa-management-software-en|hifz-nurani-madrasa-software|hifz-nurani-madrasa-software-en|english-medium-school-management-software|english-medium-school-management-software-en|preview|super-admin|registration|login|privacy|terms|demo)",
       "headers": [
         {
           "key": "Content-Security-Policy",
